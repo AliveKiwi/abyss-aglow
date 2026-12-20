@@ -37,6 +37,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-019 | [Add all winning lines once](AA-019.md) | Three lines paid on the same two Octopuses. Combining wins by position would lose 10 credits. |
 | AA-020 | [Count scatters anywhere](AA-020.md) | Two scatters paid zero, but an empty result lost both positions. Five aligned scatters paid once for the screen. |
 | AA-021 | [Check the 24 supplied windows](AA-021.md) | Window 21 had all three line wins, but its 40-credit scatter award and 100-credit total were missing. |
+| AA-022 | [Resolve a paid spin from its five stops](AA-022.md) | Two spins paid 55 credits through different combinations of symbols. Only one awarded free spins. |
 
 ## Find a card in Git
 

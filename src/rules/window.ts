@@ -1,4 +1,4 @@
-type ReelStrip = readonly string[]
+export type ReelStrip = readonly string[]
 export type ReelWindow = readonly (readonly string[])[]
 
 export function readReel(strip: ReelStrip, topStop: number) {
