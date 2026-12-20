@@ -1,8 +1,55 @@
 # Abyss Aglow walkthroughs
 
-Start with [card 001](AA-001.md). Each walkthrough follows the original chat through the failing test, the fix, the refactor and the checks we ran. The code samples and results describe the project at that commit.
+If this is your first slot game, start with [card 001](AA-001.md). If you've reached the balance screen in [card 012](AA-012.md), start with the spin below. The lessons answer three questions.
+
+| Question | Where to start |
+|---|---|
+| How does the game open and reach the server? | [001–006 · Boot](AA-001.md) |
+| Where does the player's balance come from? | [007–012 · First session](AA-007.md) |
+| How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
+
+Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
+
+The failures and test counts in each lesson describe that card's original build. File links open your current checkout. See the [setup instructions](../../README.md#set-up) to install the project and [run it locally](../../README.md#run-locally).
+
+## Follow one spin
+
+Imagine a player opens Abyss Aglow and sees **$1,250.00**. That's their simulated **balance**, the money available to play. Card 012 puts it on the page. Cards 013–022 build the calculations behind a future Spin button. You can run them in tests while the page still shows only the balance.
+
+### How much would the player spend?
+
+A **reel** is one vertical column of symbols. A **payline** is a fixed path that picks one symbol from each of the five reels. Paths can bend and overlap, so three visible rows can support 20 different paths. Every paid spin plays all 20.
+
+At the default setting, the **line bet** is 5 cents. The **stake** is the price of one paid spin, 20 × 5 cents = **$1.00**. The rules measure wins in **credits**. In this game one credit is worth one line bet, so 20 credits equal one stake at any allowed bet.
+
+### What lands on the reels?
+
+Use **spin 5**, the fifth example in `baseSpins` in [the test data](../../tests/fixtures/test-vectors.json). Each reel has an ordered list of symbols called a **strip**. A **stop** is the position of the top visible symbol on that strip, counting from zero. Read that position and the next two on each reel. The 15 visible symbols together are the **window**.
+
+```text
+Reel       1     2     3     4     5
+Stop      13    45    11    28    33
+Top        J    H3    TEN   SC    H1
+Middle    H1    WD    TEN   H2     A
+Bottom     A     A    SC    H4    SC
+```
+
+The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so we can write down a screen before we have artwork. `H1` through `H4` are Octopus, Jellyfish, Turtle and Seahorse. `A`, `J` and `TEN` are playing card ranks. The two special symbols in this example are `WD` (wild) and `SC` (scatter).
+
+### Why does this screen pay?
+
+1. **Read the middle row from the left.** The Octopus (`H1`) is followed by an Angler Wild (`WD`). A wild can stand in for an Octopus. The Ten ends the match. The **paytable**, our list of rewards for matching symbols, pays 5 credits for that pair.
+2. **Check the other paths.** Lines 1, 16 and 17 all start on that pair, then take different rows on reel three. No other lines win. That's 3 × 5 = **15 line credits**.
+3. **Look across the entire window.** A Bathysphere Scatter (`SC`) counts wherever it lands. Find all three. Together they pay two whole stakes, or **40 credits**, and award **10 free spins**. Those spins can be played without another stake.
+4. **Keep the units separate.** The paid spin awards 15 + 40 = **55 credits**, worth **$2.75** at 5 cents per credit. That's the payout for this spin before subtracting any cost. A **round** includes the paid spin and any free spins it awards, so we still need those 10 results to know the final round payout.
+
+To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
+
+**Through card 022**, the browser can open a practice session. Given the same stops, strips and rules, the scoring code produces the same result every time. The server still needs to draw stops, charge the stake and settle the round. The browser still needs to show the reels.
 
 ## Milestone 01 — Boot
+
+Follow a request from the page to the local service. By the end you can tell whether a blank game comes from a missing file, an unreachable server or a request going to the wrong place.
 
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
@@ -15,6 +62,8 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 
 ## Milestone 02 — First session
 
+Trace `125000` from the server's session store through the startup reply to `$1,250.00` on screen. See why a missing reply and a confirmed zero balance need different displays.
+
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-007 | [Read the public bet settings](AA-007.md) | The public response exposed internal fields and shared a mutable array. |
@@ -25,6 +74,8 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-012 | [Show a real balance on the blank page](AA-012.md) | The unit tests passed while the page still made no startup request. |
 
 ## Milestone 03 — Base rules
+
+Use the same example throughout. Cards 013–015 establish the cost and screen, 016–019 explain each line win, and 020–022 complete the paid spin. The individual tests also use smaller examples so you can isolate each rule.
 
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
@@ -41,7 +92,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 
 ## Find a card in Git
 
-The commit IDs marked **original** are the ones recorded in chat. To see the current IDs, run this from the repository root.
+The commit IDs marked **original** come from an earlier version of the project history. To see the current IDs, run this from the repository root.
 
 ```sh
 git log --reverse --oneline --diff-filter=A -- 'docs/walkthroughs/AA-*.md'
@@ -55,4 +106,8 @@ git show 'HEAD^{/^AA-001 }:src/client/main.ts'
 
 ## Add the next card
 
-Save the full chat walkthrough in `docs/walkthroughs/AA-NNN.md` with the card’s three-digit number. Keep the Markdown headings, examples, failures, diagrams, test results and TDD lesson. Use relative file links. Add a row here and commit both documents with the card’s code and tests.
+Teach each card in chat and save the same full lesson in `docs/walkthroughs/AA-NNN.md`. Use [card 012](AA-012.md) and [card 022](AA-022.md) as examples.
+
+- Start with `## 1. Understand what we're building` before any test or review. Explain the player's situation, the previous step, the gap this card fills and what comes later. Assume this is the reader's first slot game.
+- Define new terms and work through one input, decision and result by hand. Show who owns it and name the units, coordinates or states. Connect the example to the important code, actual failures, fixes, checks and TDD lesson. For a manual review, show what you observed and why it matters.
+- Write for a public repository. Use a second example or a mistake to illustrate the design choice. Close with what now works and how the next card builds on it. Keep useful diagrams, use relative links, add a milestone row here and commit both documents with the card's work.
