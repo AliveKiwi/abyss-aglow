@@ -19,3 +19,13 @@ export function buildWindow(strips: readonly ReelStrip[], stops: readonly number
 
   return strips.map((strip, reelIndex) => readReel(strip, stops[reelIndex]))
 }
+
+export function findSymbolPositions(window: ReelWindow, target: string) {
+  const positions = []
+  for (const [reel, column] of window.entries()) {
+    for (const [row, symbol] of column.entries()) {
+      if (symbol === target) positions.push([reel, row] as const)
+    }
+  }
+  return positions
+}

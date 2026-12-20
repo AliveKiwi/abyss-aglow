@@ -1,11 +1,12 @@
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { scoreLine } from './line-win'
 import { tracePayline } from './paylines'
-import type { ReelWindow } from './window'
+import { scoreScatters } from './scatters'
+import { findSymbolPositions, type ReelWindow } from './window'
 
 const { paylines, paytable } = gameData
 
-export function scoreWindow(window: ReelWindow) {
+function scoreLines(window: ReelWindow) {
   const lineWins = []
   let lineCredits = 0
 
@@ -19,4 +20,21 @@ export function scoreWindow(window: ReelWindow) {
   }
 
   return { lineWins, lineCredits }
+}
+
+export function scoreWindow(window: ReelWindow) {
+  const { lineWins, lineCredits } = scoreLines(window)
+  const { scatter, scatterPositions, freeSpinsAwarded } = scoreScatters(window)
+  const wildPositions = findSymbolPositions(window, gameData.wild.symbol)
+
+  return {
+    lineWins,
+    lineCredits,
+    scatter,
+    scatterPositions,
+    freeSpinsAwarded,
+    wildPositions,
+    wildCount: wildPositions.length,
+    totalWin: lineCredits + (scatter?.pay ?? 0),
+  }
 }

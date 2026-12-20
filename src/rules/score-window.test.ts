@@ -11,6 +11,39 @@ function baseWindow(id: string) {
   return buildWindow(gameData.reelSets.base, scenario.stops)
 }
 
+test('the handoff supplies all 24 window examples', () => {
+  expect(vectors.windowEvaluation).toHaveLength(24)
+})
+
+test.each(vectors.windowEvaluation)('Window %$ — $description', ({ window, expect: expected }) => {
+  const input = structuredClone(window)
+  const { lineCredits, wildPositions, scatterPositions, ...evaluation } = scoreWindow(input)
+
+  expect(input).toStrictEqual(window)
+  expect(evaluation).toStrictEqual(expected)
+  expect(lineCredits).toBe(expected.lineWins.reduce((sum, win) => sum + win.pay, 0))
+  expect(wildPositions).toHaveLength(expected.wildCount)
+  if (expected.scatter) expect(scatterPositions).toEqual(expected.scatter.positions)
+})
+
+test('unpaid wilds and scatters stay in reel and row order', () => {
+  const window = [
+    ['SC', 'A', 'J'],
+    ['K', 'Q', 'SC'],
+    ['WD', 'TEN', 'WD'],
+    ['WD', 'H2', 'H3'],
+    ['K', 'WD', 'A'],
+  ]
+
+  expect(scoreWindow(window)).toMatchObject({
+    wildPositions: [[2, 0], [2, 2], [3, 0], [4, 1]],
+    wildCount: 4,
+    scatterPositions: [[0, 0], [1, 2]],
+    scatter: null,
+    totalWin: 0,
+  })
+})
+
 test('seven winning lines add up to 55 credits', () => {
   const { lineWins, lineCredits } = scoreWindow(baseWindow('base_win_medium'))
 
@@ -21,7 +54,11 @@ test('seven winning lines add up to 55 credits', () => {
 })
 
 test('a clean loss has no winning lines and pays zero', () => {
-  expect(scoreWindow(baseWindow('base_no_win'))).toEqual({ lineWins: [], lineCredits: 0 })
+  expect(scoreWindow(baseWindow('base_no_win'))).toStrictEqual({
+    lineWins: [], lineCredits: 0,
+    scatterPositions: [], scatter: null, freeSpinsAwarded: 0,
+    wildPositions: [], wildCount: 0, totalWin: 0,
+  })
 })
 
 test('line 10 keeps the wild in the four winning Queen positions', () => {
@@ -37,5 +74,7 @@ test('lines 1, 16 and 17 each pay for the same two Octopuses', () => {
     example => example.description === 'H1 pays from 2 of a kind',
   )!
 
-  expect(scoreWindow(pair.window)).toEqual({ lineWins: pair.expect.lineWins, lineCredits: 15 })
+  expect(scoreWindow(pair.window)).toStrictEqual({
+    ...pair.expect, lineCredits: 15, scatterPositions: [], wildPositions: [],
+  })
 })
