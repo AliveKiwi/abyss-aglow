@@ -24,6 +24,12 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-011 | [Format money once](AA-011.md) | Formatting the largest safe integer lost one cent. |
 | AA-012 | [Show a real balance on the blank page](AA-012.md) | The unit tests passed while the page still made no startup request. |
 
+## Milestone 03 — Base rules
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-013 | [Convert a line bet to a total stake](AA-013.md) | Both a fraction and a bet between levels produced whole totals, so we had to check the input first. |
+
 ## Find a card in Git
 
 The commit IDs marked **original** are the ones recorded in chat. To see the current IDs, run this from the repository root.
