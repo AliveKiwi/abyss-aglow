@@ -18,6 +18,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-007 | [Read the public bet settings](AA-007.md) | The public response exposed internal fields and shared a mutable array. |
+| AA-008 | [Open a practice session](AA-008.md) | A second player inherited the first player’s balance. |
 
 ## Find a card in Git
 
