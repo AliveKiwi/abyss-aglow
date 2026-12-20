@@ -1,0 +1,109 @@
+{
+  "note": "All player-facing text for Abyss Aglow, English. Nothing in the UI art has text baked in except the painted lettering (logo, WILD, SCATTER, BIG/MEGA/EPIC WIN, DEEP DIVE FREE SPINS), which is English-only in this release. {placeholders} are filled in by the game. Amounts are always formatted by the currency formatter, never concatenated by hand.",
+  "ui": {
+    "balance": "BALANCE",
+    "totalBet": "TOTAL BET",
+    "win": "WIN",
+    "lureMultiplier": "LURE MULTIPLIER",
+    "freeSpins": "FREE SPINS",
+    "freeSpinsCount": "{played}/{total}",
+    "multiplierValue": "x{value}",
+    "autoplay": "AUTOPLAY",
+    "autoplaySpinsLeft": "{count}",
+    "stop": "STOP",
+    "start": "START",
+    "continue": "CONTINUE",
+    "close": "CLOSE",
+    "maxBet": "MAX BET",
+    "loading": "LOADING {percent}%",
+    "tapToStart": "TAP TO START"
+  },
+  "messages": {
+    "idle": ["GOOD LUCK!", "3 SCATTERS START THE DEEP DIVE", "EVERY WILD GROWS THE LURE MULTIPLIER IN FREE SPINS"],
+    "spinning": "GOOD LUCK!",
+    "lineWin": "LINE {line} PAYS {amount}",
+    "scatterWin": "{count} SCATTERS PAY {amount}",
+    "totalWin": "YOU WON {amount}",
+    "featureTriggered": "{count} SCATTERS! DEEP DIVE FREE SPINS",
+    "freeSpinNumber": "FREE SPIN {current} OF {total}",
+    "freeSpinWin": "{base} x{multiplier} = {amount}",
+    "multiplierUp": "LURE MULTIPLIER x{value}",
+    "retrigger": "+{count} FREE SPINS",
+    "lastFreeSpin": "LAST FREE SPIN",
+    "maxWin": "MAXIMUM WIN REACHED"
+  },
+  "panels": {
+    "featureIntroTitleAlt": "Deep Dive Free Spins",
+    "featureIntroCount": "{count}",
+    "featureIntroCaption": "FREE SPINS AWARDED",
+    "featureIntroHint": "Every wild adds +1 to the Lure Multiplier",
+    "featureOutroTitle": "TOTAL WIN",
+    "featureOutroCaption": "IN {count} FREE SPINS",
+    "resumeTitle": "WELCOME BACK",
+    "resumeBody": "Your free spins continue where you left off.",
+    "autoplayTitle": "AUTOPLAY",
+    "autoplayStopOnFeature": "Stop when free spins start",
+    "autoplayStopOnWin": "Stop on a single win above",
+    "autoplayStopOnBalance": "Stop if balance falls below"
+  },
+  "errors": {
+    "insufficientFunds": "Not enough balance for this bet.",
+    "connectionLost": "Connection lost. Reconnecting…",
+    "sessionExpired": "Your session has ended. Please reload the game.",
+    "generic": "Something went wrong. No bet was taken. Please try again."
+  },
+  "rules": {
+    "title": "ABYSS AGLOW — GAME RULES",
+    "pages": [
+      {
+        "heading": "HOW TO PLAY",
+        "body": [
+          "Abyss Aglow is played on 5 reels with 3 rows and 20 fixed paylines.",
+          "Choose your total bet with the + and − buttons, then press SPIN.",
+          "All 20 lines are always played. The line bet is the total bet divided by 20."
+        ]
+      },
+      {
+        "heading": "LINE WINS",
+        "body": [
+          "A line wins when matching symbols land on consecutive reels starting from the leftmost reel.",
+          "Only the highest win on each line is paid. Wins on different lines are added together.",
+          "The paytable shows wins for the current bet."
+        ]
+      },
+      {
+        "heading": "WILD",
+        "body": [
+          "The Angler is WILD and substitutes for all symbols except SCATTER.",
+          "Wilds also pay on their own. A line pays the highest single win it can make, never two wins."
+        ]
+      },
+      {
+        "heading": "SCATTER AND DEEP DIVE FREE SPINS",
+        "body": [
+          "3, 4 or 5 Bathysphere SCATTERS anywhere pay 2, 10 or 50 times the total bet and award 10, 15 or 25 free spins.",
+          "Free spins are played at the bet of the spin that won them.",
+          "The Lure Multiplier starts at x1. Every WILD that lands during free spins adds +1 to it, whether or not the wild is part of a win.",
+          "All wins in a free spin are multiplied by the Lure Multiplier, including wilds that land on that spin.",
+          "The multiplier does not go down or reset until the free spins end.",
+          "3, 4 or 5 SCATTERS during free spins award 10, 15 or 25 more free spins."
+        ]
+      },
+      {
+        "heading": "MAXIMUM WIN",
+        "body": [
+          "The most that can be won in one game round, including its free spins, is 5,000 times the total bet.",
+          "If the maximum is reached during free spins, the free spins end and the maximum is paid."
+        ]
+      },
+      {
+        "heading": "GENERAL",
+        "body": [
+          "The theoretical return to player (RTP) of this game is {rtp}.",
+          "Malfunction voids all pays and plays.",
+          "If a game round is interrupted, it is completed the next time the game is opened."
+        ]
+      }
+    ]
+  }
+}
