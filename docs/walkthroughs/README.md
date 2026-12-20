@@ -13,6 +13,12 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-005 | [Keep browser and server imports separate](AA-005.md) | The browser could import server code. |
 | AA-006 | [Run the same checks before each commit](AA-006.md) | A broken assertion had to stop the build. |
 
+## Milestone 02 — First session
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-007 | [Read the public bet settings](AA-007.md) | The public response exposed internal fields and shared a mutable array. |
+
 ## Find a card in Git
 
 The commit IDs marked **original** are the ones recorded in chat. To see the current IDs, run this from the repository root.

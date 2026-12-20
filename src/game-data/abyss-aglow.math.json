@@ -1,0 +1,217 @@
+{
+  "game": {
+    "id": "abyss-aglow",
+    "name": "Abyss Aglow",
+    "mathVersion": "1.0.0",
+    "rtpVariant": "96",
+    "theoreticalRtp": "96.06%",
+    "rtpNote": "Theoretical long-run return, before the round win cap (the cap changes it by less than 0.0001 percentage points)."
+  },
+  "grid": {
+    "reels": 5,
+    "rows": 3
+  },
+  "bet": {
+    "lines": 20,
+    "linesFixed": true,
+    "lineBetLevels": [1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 150, 200, 250, 500],
+    "defaultLineBetIndex": 4,
+    "note": "lineBetLevels are in minor currency units (e.g. cents). totalBet = lineBet x 20. defaultLineBetIndex is zero-based."
+  },
+  "symbols": [
+    {
+      "id": "WD",
+      "name": "Angler Wild",
+      "kind": "wild",
+      "asset": "sym_wild"
+    },
+    {
+      "id": "SC",
+      "name": "Bathysphere Scatter",
+      "kind": "scatter",
+      "asset": "sym_scatter"
+    },
+    {
+      "id": "H1",
+      "name": "Octopus",
+      "kind": "high",
+      "asset": "sym_h1_octopus"
+    },
+    {
+      "id": "H2",
+      "name": "Jellyfish",
+      "kind": "high",
+      "asset": "sym_h2_jellyfish"
+    },
+    {
+      "id": "H3",
+      "name": "Turtle",
+      "kind": "high",
+      "asset": "sym_h3_turtle"
+    },
+    {
+      "id": "H4",
+      "name": "Seahorse",
+      "kind": "high",
+      "asset": "sym_h4_seahorse"
+    },
+    {
+      "id": "A",
+      "name": "Ace",
+      "kind": "low",
+      "asset": "sym_l1_a"
+    },
+    {
+      "id": "K",
+      "name": "King",
+      "kind": "low",
+      "asset": "sym_l2_k"
+    },
+    {
+      "id": "Q",
+      "name": "Queen",
+      "kind": "low",
+      "asset": "sym_l3_q"
+    },
+    {
+      "id": "J",
+      "name": "Jack",
+      "kind": "low",
+      "asset": "sym_l4_j"
+    },
+    {
+      "id": "TEN",
+      "name": "Ten",
+      "kind": "low",
+      "asset": "sym_l5_10"
+    }
+  ],
+  "paytable": {
+    "WD": {
+      "2": 10,
+      "3": 100,
+      "4": 500,
+      "5": 2000
+    },
+    "H1": {
+      "2": 5,
+      "3": 50,
+      "4": 200,
+      "5": 1000
+    },
+    "H2": {
+      "3": 40,
+      "4": 120,
+      "5": 500
+    },
+    "H3": {
+      "3": 25,
+      "4": 80,
+      "5": 300
+    },
+    "H4": {
+      "3": 20,
+      "4": 60,
+      "5": 200
+    },
+    "A": {
+      "3": 10,
+      "4": 40,
+      "5": 150
+    },
+    "K": {
+      "3": 10,
+      "4": 30,
+      "5": 125
+    },
+    "Q": {
+      "3": 5,
+      "4": 25,
+      "5": 100
+    },
+    "J": {
+      "3": 5,
+      "4": 20,
+      "5": 100
+    },
+    "TEN": {
+      "3": 5,
+      "4": 15,
+      "5": 75
+    }
+  },
+  "paytableUnit": "lineBet",
+  "paylines": [
+    [1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2],
+    [0, 1, 2, 1, 0],
+    [2, 1, 0, 1, 2],
+    [1, 0, 0, 0, 1],
+    [1, 2, 2, 2, 1],
+    [0, 0, 1, 2, 2],
+    [2, 2, 1, 0, 0],
+    [1, 2, 1, 0, 1],
+    [1, 0, 1, 2, 1],
+    [0, 1, 1, 1, 0],
+    [2, 1, 1, 1, 2],
+    [0, 1, 0, 1, 0],
+    [2, 1, 2, 1, 2],
+    [1, 1, 0, 1, 1],
+    [1, 1, 2, 1, 1],
+    [0, 0, 2, 0, 0],
+    [2, 2, 0, 2, 2],
+    [0, 2, 2, 2, 0]
+  ],
+  "paylineNote": "Row index per reel, reel 1 -> reel 5. 0 = top row, 1 = middle, 2 = bottom. Line numbers are 1-based in this order.",
+  "wild": {
+    "symbol": "WD",
+    "substitutesFor": ["H1", "H2", "H3", "H4", "A", "K", "Q", "J", "TEN"]
+  },
+  "scatter": {
+    "symbol": "SC",
+    "pays": {
+      "3": 2,
+      "4": 10,
+      "5": 50
+    },
+    "paysUnit": "totalBet",
+    "freeSpins": {
+      "3": 10,
+      "4": 15,
+      "5": 25
+    }
+  },
+  "freeSpins": {
+    "reelSet": "freeSpins",
+    "startMultiplier": 1,
+    "multiplierStepPerWild": 1,
+    "multiplierAppliesTo": "allWinsInFreeSpins",
+    "retrigger": {
+      "3": 10,
+      "4": 15,
+      "5": 25
+    }
+  },
+  "winCap": {
+    "totalBetMultiple": 5000,
+    "scope": "round"
+  },
+  "stopConvention": "A stop is the strip index shown on the TOP row. The rows below show index+1 and index+2, wrapping at the end of the strip.",
+  "reelSets": {
+    "base": [
+      ["TEN", "Q", "Q", "H4", "H2", "H1", "K", "K", "Q", "Q", "TEN", "TEN", "J", "J", "H1", "A", "H4", "SC", "H1", "H3", "H2", "K", "K", "TEN", "TEN", "A", "H3", "H4", "J", "J", "H1", "A", "Q", "Q", "H3", "A", "H2", "J", "J", "WD", "H4", "A", "K", "K", "A", "H4", "SC", "H3", "H2", "TEN"],
+      ["TEN", "TEN", "H4", "H2", "A", "K", "K", "H2", "H3", "A", "H1", "J", "J", "TEN", "TEN", "WD", "H4", "A", "Q", "Q", "H3", "K", "K", "A", "H1", "H2", "TEN", "TEN", "H4", "SC", "Q", "Q", "K", "K", "H3", "A", "H4", "H2", "H1", "TEN", "J", "J", "H4", "Q", "Q", "H3", "WD", "A", "J", "J"],
+      ["A", "WD", "H4", "H2", "H1", "H2", "K", "K", "A", "J", "J", "TEN", "TEN", "SC", "H3", "H4", "A", "H3", "SC", "TEN", "TEN", "A", "Q", "Q", "J", "J", "H3", "H2", "H4", "H1", "K", "K", "WD", "A", "Q", "Q", "WD", "A", "H1", "H3", "H4", "H2", "K", "K", "TEN", "TEN", "Q", "Q", "J", "J"],
+      ["WD", "H4", "J", "J", "K", "K", "Q", "Q", "A", "WD", "H2", "H1", "TEN", "H4", "K", "K", "H3", "A", "Q", "Q", "TEN", "TEN", "H4", "H3", "H4", "H1", "J", "J", "SC", "H2", "H4", "H1", "A", "TEN", "TEN", "H3", "K", "K", "A", "WD", "J", "J", "Q", "Q", "H2", "TEN", "TEN", "A", "H3", "A"],
+      ["K", "K", "Q", "Q", "SC", "H2", "J", "J", "H4", "TEN", "TEN", "WD", "A", "H3", "H1", "H3", "K", "K", "A", "H2", "H4", "WD", "TEN", "TEN", "A", "Q", "Q", "J", "J", "H3", "H2", "K", "K", "H1", "A", "SC", "H4", "A", "Q", "Q", "H4", "H3", "H2", "J", "J", "H1", "A", "TEN", "TEN", "H4"]
+    ],
+    "freeSpins": [
+      ["K", "TEN", "J", "A", "WD", "K", "Q", "H4", "TEN", "A", "H1", "K", "A", "J", "TEN", "H3", "H4", "WD", "Q", "J", "H2", "H1", "K", "Q", "A", "J", "TEN", "H3", "SC", "J", "Q", "H4", "TEN", "J", "Q", "TEN", "K", "H2", "H3", "A", "TEN", "SC", "H1", "H4"],
+      ["Q", "H4", "H3", "TEN", "J", "K", "Q", "H4", "TEN", "A", "WD", "H2", "K", "H3", "TEN", "J", "H1", "Q", "J", "A", "SC", "H4", "TEN", "H3", "K", "A", "K", "TEN", "J", "Q", "H1", "A", "H4", "TEN", "H2", "K", "J", "WD", "TEN", "Q", "H1", "J", "A", "TEN"],
+      ["TEN", "H1", "TEN", "K", "Q", "TEN", "J", "A", "H4", "H2", "WD", "H3", "K", "J", "Q", "TEN", "J", "A", "H4", "J", "H1", "SC", "H3", "K", "TEN", "J", "Q", "K", "A", "H2", "H4", "TEN", "Q", "H1", "K", "TEN", "A", "Q", "A", "WD", "J", "H2", "H4", "H3"],
+      ["A", "K", "J", "H2", "TEN", "J", "SC", "H3", "H4", "Q", "H1", "A", "TEN", "H1", "K", "TEN", "J", "A", "H4", "Q", "H3", "J", "A", "H2", "WD", "K", "TEN", "Q", "J", "H4", "A", "Q", "TEN", "WD", "H1", "K", "H2", "TEN", "J", "K", "H4", "H3", "Q", "TEN"],
+      ["WD", "K", "Q", "H2", "J", "A", "H4", "TEN", "K", "TEN", "K", "H2", "TEN", "Q", "J", "A", "H4", "SC", "Q", "H3", "H1", "TEN", "K", "Q", "J", "A", "H2", "SC", "H4", "J", "TEN", "H1", "K", "H3", "Q", "WD", "J", "TEN", "A", "H4", "H3", "J", "H1", "A"]
+    ]
+  }
+}
