@@ -6,6 +6,8 @@ type Session = {
   round: null
 }
 
+export type SessionStore = ReturnType<typeof createSessionStore>
+
 export function createSessionStore(createId: () => string = randomUUID) {
   const sessions = new Map<string, Session>()
 

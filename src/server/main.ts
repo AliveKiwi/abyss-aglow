@@ -1,5 +1,4 @@
-import { createServer } from 'node:http'
 import { serverAddress } from './address'
-import { handleRequest } from './http/health'
+import { createGameServer } from './http/server'
 
-createServer(handleRequest).listen(serverAddress)
+createGameServer().listen(serverAddress)

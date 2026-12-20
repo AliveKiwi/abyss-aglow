@@ -19,6 +19,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 |---|---|---|
 | AA-007 | [Read the public bet settings](AA-007.md) | The public response exposed internal fields and shared a mutable array. |
 | AA-008 | [Open a practice session](AA-008.md) | A second player inherited the first player’s balance. |
+| AA-009 | [Serve the initial game settings](AA-009.md) | The same token received a different session ID on each request. |
 
 ## Find a card in Git
 

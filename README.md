@@ -19,7 +19,7 @@ npm run check
 Run `npm run check`. It runs the boot test, the Vitest suite (including
 import boundaries), strict TypeScript checks for the client, server and
 tools, then the Vite production build. It stops at the first failed step.
-The HTTP test uses a temporary loopback port. Both development servers
+The HTTP tests use temporary loopback ports. Both development servers
 can stay stopped.
 
 ## Run locally
@@ -40,5 +40,19 @@ Open the local URL printed by Vite, usually <http://localhost:5173/>.
 Append `/api/health` to the origin to check the connection to the API.
 You should see `{"ok":true}`. The API itself listens on
 <http://127.0.0.1:3000/health>.
+
+To open a practice session, send this request from a third terminal.
+Use the port printed by Vite if it differs from 5173.
+
+```sh
+curl -fsS http://localhost:5173/api/init \
+  -H 'Content-Type: application/json' \
+  -d '{"sessionToken":"practice-a","gameId":"abyss-aglow","clientVersion":"1.0.0"}'
+```
+
+The first reply includes a session ID, a balance of 125,000 minor units,
+the game settings and `round: null`. Repeat the request to reuse the ID
+and balance. Changing the token opens a separate session. Restarting the
+API clears all practice sessions.
 
 Press Ctrl+C in each terminal to stop the servers.

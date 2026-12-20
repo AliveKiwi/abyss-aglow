@@ -1,0 +1,76 @@
+import { expect, test, vi } from 'vitest'
+import type { InitRequest } from '../../protocol/init'
+import { createSessionStore } from '../session/open'
+import { createGameServer } from './server'
+import { listenForTest } from './test-listener'
+
+const sample: InitRequest = { sessionToken: 'token-a', gameId: 'abyss-aglow', clientVersion: '1.0.0' }
+
+function postInit(origin: string, body = JSON.stringify(sample)) {
+  return fetch(`${origin}/init`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+  })
+}
+
+test('POST /init returns the public startup settings for a new session', async () => {
+  await using server = createGameServer()
+  const origin = await listenForTest(server)
+  const response = await postInit(origin)
+
+  expect(response.status).toBe(200)
+  expect(response.headers.get('content-type')).toContain('application/json')
+  expect(await response.json()).toStrictEqual({
+    sessionId: expect.stringMatching(/\S/),
+    currency: { code: 'USD', symbol: '$', minorUnits: 2, symbolBefore: true },
+    balance: 125_000,
+    bet: {
+      lines: 20,
+      lineBetLevels: [1, 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 150, 200, 250, 500],
+      defaultLineBetIndex: 4,
+    },
+    math: { id: 'abyss-aglow', version: '1.0.0', rtp: '96.06%' },
+    settings: {
+      minSpinTimeMs: 0,
+      autoplayAllowed: true,
+      quickSpinAllowed: true,
+      slamStopAllowed: true,
+      celebrateWinsBelowBet: true,
+    },
+    round: null,
+  })
+})
+
+test('POST /init reopens the same session and separates different tokens', async () => {
+  let nextId = 1
+  const sessions = createSessionStore(() => `s-${nextId++}`)
+  await using server = createGameServer(sessions)
+  const origin = await listenForTest(server)
+
+  const first = await postInit(origin)
+  expect(await first.json()).toMatchObject({ sessionId: 's-1', balance: 125_000 })
+
+  sessions.open(sample.sessionToken).balance = 124_900
+  const reopened = await postInit(origin)
+  expect(await reopened.json()).toMatchObject({ sessionId: 's-1', balance: 124_900 })
+
+  const other = await postInit(origin, JSON.stringify({ ...sample, sessionToken: 'token-b' }))
+  expect(await other.json()).toMatchObject({ sessionId: 's-2', balance: 125_000 })
+})
+
+test.each([
+  ['malformed JSON', '{'],
+  ['a blank token', JSON.stringify({ ...sample, sessionToken: ' ' })],
+  ['a different game', JSON.stringify({ ...sample, gameId: 'other-game' })],
+  ['a missing client version', JSON.stringify({ ...sample, clientVersion: undefined })],
+])('POST /init rejects %s before opening a session', async (_, body) => {
+  const sessions = createSessionStore()
+  const open = vi.spyOn(sessions, 'open')
+  await using server = createGameServer(sessions)
+  const origin = await listenForTest(server)
+
+  const response = await postInit(origin, body)
+  expect(response.status).toBe(400)
+  expect(open).not.toHaveBeenCalled()
+})
