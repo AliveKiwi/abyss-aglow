@@ -1,0 +1,27 @@
+# Abyss Aglow walkthroughs
+
+Start with [card 001](AA-001.md). Each walkthrough follows the original chat through the failing test, the fix, the refactor and the checks we ran. The code samples and results describe the project at that commit.
+
+## Milestone 01 — Boot
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-001 | [Scaffold a blank browser app](AA-001.md) | The page could name a script that didn’t exist. |
+
+## Find a card in Git
+
+The commit IDs marked **original** are the ones recorded in chat. To see the current IDs, run this from the repository root.
+
+```sh
+git log --reverse --oneline --diff-filter=A -- 'docs/walkthroughs/AA-*.md'
+```
+
+File links open the version in the checkout you’re reading. To see a file exactly as it was on card 001 without switching branches, run the following command.
+
+```sh
+git show 'HEAD^{/^AA-001 }:src/client/main.ts'
+```
+
+## Add the next card
+
+Save the full chat walkthrough in `docs/walkthroughs/AA-NNN.md` with the card’s three-digit number. Keep the Markdown headings, examples, failures, diagrams, test results and TDD lesson. Use relative file links. Add a row here and commit both documents with the card’s code and tests.
