@@ -32,6 +32,6 @@ export function init(body: unknown, sessions: SessionStore): InitReply | null {
       slamStopAllowed: true,
       celebrateWinsBelowBet: true,
     },
-    round,
+    round: structuredClone(round),
   }
 }

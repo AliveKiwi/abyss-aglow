@@ -1,10 +1,29 @@
 import { randomUUID } from 'node:crypto'
 import gameData from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
+import type { PaidSpin, Round, SavedRound } from '../../protocol/round'
 import { resolvePaidSpin } from '../../rules/paid-spin'
-import { placeBet } from './place-bet'
+import { placeBet, rejectBet } from './place-bet'
 import type { IntegerDraw } from './stops'
 
-export function playPaidSpin(session: { balance: number }, lineBet: number, draw?: IntegerDraw) {
+function startFreeSpins(awarded: number): Round['freeSpins'] {
+  if (awarded === 0) return null
+
+  return {
+    awarded,
+    played: 0,
+    remaining: awarded,
+    multiplier: gameData.freeSpins.startMultiplier,
+    featureWin: 0,
+  }
+}
+
+export function playPaidSpin(
+  session: { balance: number, round?: SavedRound | null },
+  lineBet: number,
+  draw?: IntegerDraw,
+) {
+  if (session.round?.complete === false) return rejectBet('ROUND_IN_PROGRESS')
+
   // Keep the stake local until the rules have scored the stops.
   const bet = placeBet({ balance: session.balance }, lineBet, draw)
   if ('error' in bet) return bet
@@ -13,15 +32,16 @@ export function playPaidSpin(session: { balance: number }, lineBet: number, draw
     resolvePaidSpin(bet.stops, gameData.reelSets.base)
   const toMinorUnits = (credits: number) => credits * lineBet
   const winMinorUnits = toMinorUnits(winCredits)
-  const spin = {
+  const spin: PaidSpin = {
     ...details,
     lineWins: lineWins.map(line => ({ ...line, amount: toMinorUnits(line.pay) })),
     scatter: scatter && { ...scatter, amount: toMinorUnits(scatter.pay) },
     win: winMinorUnits,
   }
 
-  const complete = spin.freeSpinsAwarded === 0
-  const round = {
+  const freeSpins = startFreeSpins(spin.freeSpinsAwarded)
+  const complete = freeSpins === null
+  const round: Round = {
     id: randomUUID(),
     lineBet,
     totalBet: bet.totalBet,
@@ -29,9 +49,10 @@ export function playPaidSpin(session: { balance: number }, lineBet: number, draw
     acknowledged: complete,
     totalWin: winMinorUnits,
     capped: false,
-    freeSpins: null,
+    freeSpins,
   }
 
+  session.round = complete ? null : structuredClone({ ...round, spins: [spin] })
   session.balance = complete ? bet.balance + winMinorUnits : bet.balance
   return { balance: session.balance, round, spin }
 }

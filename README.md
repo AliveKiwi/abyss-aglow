@@ -13,9 +13,10 @@ and continue with [the cost of a spin](docs/walkthroughs/AA-013.md).
 The browser shows the balance. In code, the server can
 [check the stake](docs/walkthroughs/AA-024.md) before it
 [draws five stops](docs/walkthroughs/AA-023.md). The rules can
-[score those stops](docs/walkthroughs/AA-022.md). For a spin without
-free spins, the server can [add the winnings to the practice balance](docs/walkthroughs/AA-025.md).
-Free-spin rounds and playing from the browser come later.
+[score those stops](docs/walkthroughs/AA-022.md). The server can
+[pay a finished round](docs/walkthroughs/AA-025.md) or
+[keep a round open](docs/walkthroughs/AA-026.md) when free spins remain.
+Playing those free spins and starting a spin from the browser come later.
 
 ## Set up
 
@@ -69,8 +70,8 @@ curl -fsS http://localhost:5173/api/init \
 ```
 
 The first reply includes a session ID, a balance of 125,000 minor units,
-the game settings and `round: null`. Repeat the request to reuse the ID
-and balance. Changing the token opens a separate session. Restarting the
-API clears all practice sessions.
+the game settings and `round: null`. Repeat the request to retrieve the
+same session's current balance and any open round. Changing the token
+opens a separate session. Restarting the API clears all practice sessions.
 
 Press Ctrl+C in each terminal to stop the servers.

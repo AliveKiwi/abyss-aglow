@@ -5,9 +5,10 @@ import { drawStops, type IntegerDraw } from './stops'
 const messages = {
   INVALID_BET: 'Invalid line bet.',
   INSUFFICIENT_FUNDS: 'Not enough balance for this bet.',
+  ROUND_IN_PROGRESS: 'A round is already in progress.',
 }
 
-function rejectBet(code: keyof typeof messages) {
+export function rejectBet(code: keyof typeof messages) {
   return { error: { code, message: messages[code], retryable: false } } as const
 }
 

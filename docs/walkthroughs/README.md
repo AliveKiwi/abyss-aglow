@@ -7,7 +7,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the game open and reach the server? | [001–006 · Boot](AA-001.md) |
 | Where does the player's balance come from? | [007–012 · First session](AA-007.md) |
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
-| How does the server draw stops, charge a stake and pay a finished spin? | [023–025 · Paid spin](AA-023.md) |
+| How does the server charge a stake and decide when to pay the round? | [023–026 · Paid spin](AA-023.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -46,7 +46,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 025**, the browser can open a practice session. In code, the server can [check the bet](AA-024.md), [draw fresh stops](AA-023.md) and [pay a finished spin](AA-025.md). Spin 5 above awards free spins, so its round still needs more work. Card 025 follows a different example where one Angler completes a line and the round ends immediately.
+**Through card 026**, the browser can open a practice session. In code, the server can [check the bet](AA-024.md), [draw fresh stops](AA-023.md) and [pay a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain. Playing those free spins comes later.
 
 ## Milestone 01 — Boot
 
@@ -100,6 +100,7 @@ Follow the server's part of a paid spin, starting with how it chooses the five p
 | AA-023 | [Draw a stop for each reel on the server](AA-023.md) | Five valid stops could come from one draw copied five times. Recording each request exposed the other four missing draws. |
 | AA-024 | [Refuse an unaffordable spin](AA-024.md) | With 99 cents left, the server drew five stops and returned −1 cent. Checking the balance first protects those 99 cents while letting exactly 100 cents play. |
 | AA-025 | [Pay a normal spin in minor units](AA-025.md) | A loss passed even with the wrong units. Adding 10 credits as 10 cents underpaid line 16 by 40 cents. |
+| AA-026 | [Keep a triggering round open](AA-026.md) | The first balance was right, but the server forgot the free spins and charged another dollar. A second request exposed the missing round. |
 
 ## Find a card in Git
 

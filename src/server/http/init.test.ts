@@ -1,6 +1,8 @@
-import { expect, test, vi } from 'vitest'
+import { assert, expect, test, vi } from 'vitest'
 import type { InitRequest } from '../../protocol/init'
+import { playPaidSpin } from '../rounds/paid'
 import { createSessionStore } from '../session/open'
+import { init } from './init'
 import { createGameServer } from './server'
 import { listenForTest } from './test-listener'
 
@@ -57,6 +59,25 @@ test('POST /init reopens the same session and separates different tokens', async
 
   const other = await postInit(origin, JSON.stringify({ ...sample, sessionToken: 'token-b' }))
   expect(await other.json()).toMatchObject({ sessionId: 's-2', balance: 125_000 })
+})
+
+test('init returns a snapshot of the open round for its session only', () => {
+  const sessions = createSessionStore()
+  const session = sessions.open(sample.sessionToken)
+  const stops = [46, 3, 13, 47, 35]
+  let reel = 0
+  playPaidSpin(session, 5, () => stops[reel++])
+
+  const reply = init(sample, sessions)
+  assert(reply?.round?.freeSpins)
+  expect(reply.balance).toBe(124_900)
+  expect(reply.round.spins[0].stops).toEqual(stops)
+  expect(init({ ...sample, sessionToken: 'token-b' }, sessions)?.round).toBeNull()
+
+  reply.round.freeSpins.remaining = 0
+  reply.round.spins[0].window[0][0] = 'A'
+  expect(session.round?.freeSpins?.remaining).toBe(10)
+  expect(session.round?.spins[0].window[0][0]).toBe('SC')
 })
 
 test.each([

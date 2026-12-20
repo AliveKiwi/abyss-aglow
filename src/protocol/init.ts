@@ -1,3 +1,5 @@
+import type { SavedRound } from './round'
+
 export type InitRequest = {
   sessionToken: string
   gameId: string
@@ -30,5 +32,5 @@ export type InitReply = {
     slamStopAllowed: boolean
     celebrateWinsBelowBet: boolean
   }
-  round: null
+  round: SavedRound | null
 }
