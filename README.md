@@ -10,9 +10,11 @@ Start with the [walkthroughs](docs/walkthroughs/README.md) to follow a
 player from opening the page to understanding a spin. If you already have
 the balance on screen, [work through one spin by hand](docs/walkthroughs/README.md#follow-one-spin)
 and continue with [the cost of a spin](docs/walkthroughs/AA-013.md).
-The browser shows the balance. You can [score a spin from five stops](docs/walkthroughs/AA-022.md)
-and [draw those stops on the server](docs/walkthroughs/AA-023.md).
-Placing a bet and changing the balance during play come later.
+The browser shows the balance. In code, the server can
+[check the stake](docs/walkthroughs/AA-024.md) before it
+[draws five stops](docs/walkthroughs/AA-023.md). The rules can
+[score those stops](docs/walkthroughs/AA-022.md). Adding winnings to
+the balance and playing from the browser come later.
 
 ## Set up
 

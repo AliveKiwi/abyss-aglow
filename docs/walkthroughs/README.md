@@ -7,7 +7,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the game open and reach the server? | [001–006 · Boot](AA-001.md) |
 | Where does the player's balance come from? | [007–012 · First session](AA-007.md) |
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
-| Where do those five numbers come from? | [023 · Paid spin](AA-023.md) |
+| Where do those five numbers come from, and when can the server draw them? | [023–024 · Paid spin](AA-023.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -46,7 +46,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 023**, the browser can open a practice session. The server can [draw fresh stops](AA-023.md) and the rules can replay them. The server still needs to check and charge the stake and settle the round. The browser still needs to show the reels.
+**Through card 024**, the browser can open a practice session. In code, the server can [check the bet](AA-024.md), [draw fresh stops](AA-023.md) and take one stake. The rules can replay the stops. Adding winnings to the balance and playing a spin from the browser come later.
 
 ## Milestone 01 — Boot
 
@@ -98,6 +98,7 @@ Follow the server's part of a paid spin, starting with how it chooses the five p
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-023 | [Draw a stop for each reel on the server](AA-023.md) | Five valid stops could come from one draw copied five times. Recording each request exposed the other four missing draws. |
+| AA-024 | [Refuse an unaffordable spin](AA-024.md) | With 99 cents left, the server drew five stops and returned −1 cent. Checking the balance first protects those 99 cents while letting exactly 100 cents play. |
 
 ## Find a card in Git
 
