@@ -3,10 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/src/client/session/balance.css">
     <title></title>
   </head>
   <body>
-    <main id="game"></main>
+    <main id="game" aria-live="polite" aria-atomic="true">
+      <div id="balance-label"></div>
+      <div id="balance-amount"></div>
+    </main>
     <script type="module" src="/src/client/main.ts"></script>
   </body>
 </html>

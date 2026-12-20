@@ -1,7 +1,8 @@
 # Abyss Aglow
 
-This practice game currently has a browser shell and a local Node server.
-The browser tab shows **Abyss Aglow**. The game area is still blank.
+This practice game loads a session from a local Node server and displays
+its simulated balance. The browser and the example below use the same
+`practice-a` token.
 
 ## Set up
 
@@ -37,6 +38,10 @@ npm run dev
 ```
 
 Open the local URL printed by Vite, usually <http://localhost:5173/>.
+The page shows **LOADING 0%** while waiting for the API, then **BALANCE**
+and **$1,250.00** for a new session. If loading fails, the page shows an
+error without an amount. Reload after the API is available.
+
 Append `/api/health` to the origin to check the connection to the API.
 You should see `{"ok":true}`. The API itself listens on
 <http://127.0.0.1:3000/health>.

@@ -22,6 +22,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-009 | [Serve the initial game settings](AA-009.md) | The same token received a different session ID on each request. |
 | AA-010 | [Reject the wrong math version](AA-010.md) | The client accepted incompatible math after a successful request. |
 | AA-011 | [Format money once](AA-011.md) | Formatting the largest safe integer lost one cent. |
+| AA-012 | [Show a real balance on the blank page](AA-012.md) | The unit tests passed while the page still made no startup request. |
 
 ## Find a card in Git
 

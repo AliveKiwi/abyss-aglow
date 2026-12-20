@@ -1,29 +1,12 @@
 import { expect, test, vi } from 'vitest'
-import gameData from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
-import type { InitReply, InitRequest } from '../../protocol/init'
+import { initReply as reply } from '../../../tests/fixtures/init'
+import type { InitRequest } from '../../protocol/init'
 import { loadSession } from './load'
 
 const input: InitRequest = {
   sessionToken: 'practice-a',
-  gameId: gameData.game.id,
+  gameId: reply.math.id,
   clientVersion: '2.0.0',
-}
-
-const { lines, lineBetLevels, defaultLineBetIndex } = gameData.bet
-const reply: InitReply = {
-  sessionId: 's-1',
-  currency: { code: 'USD', symbol: '$', minorUnits: 2, symbolBefore: true },
-  balance: 125_000,
-  bet: { lines, lineBetLevels, defaultLineBetIndex },
-  math: { id: input.gameId, version: gameData.game.mathVersion, rtp: gameData.game.theoreticalRtp },
-  settings: {
-    minSpinTimeMs: 0,
-    autoplayAllowed: true,
-    quickSpinAllowed: true,
-    slamStopAllowed: true,
-    celebrateWinsBelowBet: true,
-  },
-  round: null,
 }
 
 const expectedError = {
