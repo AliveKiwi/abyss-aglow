@@ -29,6 +29,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-013 | [Convert a line bet to a total stake](AA-013.md) | Both a fraction and a bet between levels produced whole totals, so we had to check the input first. |
+| AA-014 | [Read three symbols from one reel](AA-014.md) | A slice at the final stop returned one symbol. Wrapping the starting stop also hid invalid input. |
 
 ## Find a card in Git
 
