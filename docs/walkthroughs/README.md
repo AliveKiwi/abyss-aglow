@@ -11,6 +11,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-003 | [Answer a health check on a local server](AA-003.md) | `GET /health` returned `404`. |
 | AA-004 | [Reach the server from the browser](AA-004.md) | Vite returned HTML with `200 OK` instead of the health JSON. |
 | AA-005 | [Keep browser and server imports separate](AA-005.md) | The browser could import server code. |
+| AA-006 | [Run the same checks before each commit](AA-006.md) | A broken assertion had to stop the build. |
 
 ## Find a card in Git
 
