@@ -18,7 +18,9 @@ export function createGameServer(sessions = createSessionStore(), draw?: Integer
 
     if (request.method === 'POST' && (request.url === '/init' || request.url === '/spin')) {
       const body = await json(request).catch(() => null)
-      const reply = request.url === '/init' ? init(body, sessions) : spin(body, sessions, draw)
+      const reply = request.url === '/init'
+        ? init(body, sessions)
+        : await spin(body, sessions, draw)
       if (!reply) {
         response.writeHead(400).end()
         return

@@ -1,13 +1,14 @@
 import { expect, test } from 'vitest'
 import { createSessionStore } from './open'
 
-test('a new practice session starts with 125,000 minor units and no round', () => {
+test('a new practice session starts with 125,000 minor units, no round and no replies', () => {
   const sessions = createSessionStore()
 
   expect(sessions.open('token-a')).toEqual({
     sessionId: expect.any(String),
     balance: 125_000,
     round: null,
+    replies: new Map(),
   })
 })
 

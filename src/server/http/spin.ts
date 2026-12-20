@@ -1,5 +1,5 @@
 import type { SpinReply, SpinRequest } from '../../protocol/spin'
-import { playPaidSpin } from '../rounds/paid'
+import { requestPaidSpin } from '../rounds/requests'
 import type { IntegerDraw } from '../rounds/stops'
 import type { SessionStore } from '../session/open'
 import { hasText } from './has-text'
@@ -13,7 +13,11 @@ function isSpinRequest(body: unknown): body is SpinRequest {
     && 'lineBet' in body && typeof body.lineBet === 'number'
 }
 
-export function spin(body: unknown, sessions: SessionStore, draw?: IntegerDraw): SpinReply | null {
+export async function spin(
+  body: unknown,
+  sessions: SessionStore,
+  draw?: IntegerDraw,
+): Promise<SpinReply | null> {
   if (!isSpinRequest(body)) return null
 
   const session = sessions.findById(body.sessionId)
@@ -22,8 +26,7 @@ export function spin(body: unknown, sessions: SessionStore, draw?: IntegerDraw):
   }
 
   try {
-    const result = playPaidSpin(session, body.lineBet, draw)
-    return 'error' in result ? result : { requestId: body.requestId, ...result }
+    return await requestPaidSpin(session, body.requestId, body.lineBet, draw)
   } catch {
     return { error: { code: 'SERVER_ERROR', message: 'Could not play the spin.', retryable: true } }
   }

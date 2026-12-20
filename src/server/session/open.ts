@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { SavedRound } from '../../protocol/round'
+import type { SpinReply } from '../../protocol/spin'
 
-type Session = {
+export type Session = {
   readonly sessionId: string
   balance: number
   round: SavedRound | null
+  readonly replies: Map<string, SpinReply>
 }
 
 export type SessionStore = ReturnType<typeof createSessionStore>
@@ -18,7 +20,12 @@ export function createSessionStore(createId: () => string = randomUUID) {
       const existing = byToken.get(sessionToken)
       if (existing) return existing
 
-      const session = { sessionId: createId(), balance: 125_000, round: null }
+      const session: Session = {
+        sessionId: createId(),
+        balance: 125_000,
+        round: null,
+        replies: new Map(),
+      }
       byToken.set(sessionToken, session)
       byId.set(session.sessionId, session)
       return session

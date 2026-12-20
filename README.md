@@ -16,7 +16,8 @@ The browser shows the balance. In code, the server can
 [score those stops](docs/walkthroughs/AA-022.md). The server can
 [pay a finished round](docs/walkthroughs/AA-025.md) or
 [keep a round open](docs/walkthroughs/AA-026.md) when free spins remain.
-You can now [send a paid spin over HTTP](docs/walkthroughs/AA-027.md).
+You can [send a paid spin over HTTP](docs/walkthroughs/AA-027.md) and
+[retry it after a lost reply](docs/walkthroughs/AA-028.md).
 The Spin button and playing free spins come later.
 
 ## Set up
@@ -78,7 +79,10 @@ opens a separate session. Restarting the API clears all practice sessions.
 For a paid spin, send `POST /spin` to the API or `POST /api/spin` through
 Vite. Send the `sessionId` returned by startup, a fresh `requestId` for
 the press and the `lineBet` in cents. The server chooses the symbols.
-Each accepted request can cost a stake, even if its ID was used before.
+If the reply is lost, send the same request again with the same IDs.
+The server returns the original result without charging again. Use a
+new request ID for a new press. Saved replies last for the in-memory
+session and clear when the API restarts.
 [Replay one spin on a temporary server](docs/walkthroughs/AA-027.md#6-replay-the-requests)
 to see the result without changing the page's practice balance.
 
