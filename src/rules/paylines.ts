@@ -1,8 +1,9 @@
-type ReelColumn = readonly string[]
+import type { ReelWindow } from './window'
+
 type Payline = readonly number[]
 
 export function tracePayline(
-  window: readonly ReelColumn[],
+  window: ReelWindow,
   paths: readonly Payline[],
   lineNumber: number,
 ) {

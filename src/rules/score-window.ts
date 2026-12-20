@@ -1,8 +1,7 @@
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { scoreLine } from './line-win'
 import { tracePayline } from './paylines'
-
-type ReelWindow = Parameters<typeof tracePayline>[0]
+import type { ReelWindow } from './window'
 
 const { paylines, paytable } = gameData
 

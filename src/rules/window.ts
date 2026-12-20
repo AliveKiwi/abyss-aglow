@@ -1,4 +1,5 @@
 type ReelStrip = readonly string[]
+export type ReelWindow = readonly (readonly string[])[]
 
 export function readReel(strip: ReelStrip, topStop: number) {
   if (!Number.isInteger(topStop) || topStop < 0 || topStop >= strip.length) {
