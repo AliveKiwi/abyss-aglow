@@ -1,0 +1,3281 @@
+{
+ "game": {
+  "id": "abyss-aglow",
+  "name": "Abyss Aglow",
+  "mathVersion": "1.0.0",
+  "rtpVariant": "96",
+  "theoreticalRtp": "96.06%",
+  "rtpNote": "Theoretical long-run return, before the round win cap (the cap changes it by less than 0.0001 percentage points)."
+ },
+ "units": "credits: 1 credit = 1 line bet; total bet = 20 credits. Multiply by the line bet (minor currency units) for money.",
+ "conventions": {
+  "window": "window[reel][row], reel 0..4 left to right, row 0 = top",
+  "positions": "[reel, row], zero-based",
+  "line": "payline number, 1-based, in the order of paylines[] in the math file",
+  "stops": "strip index shown on the top row, per reel"
+ },
+ "windowEvaluation": [
+  {
+   "description": "No win at all",
+   "window": [["A", "H1", "K"], ["K", "H2", "Q"], ["Q", "H3", "J"], ["J", "H4", "TEN"], ["TEN", "A", "H1"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 0
+   }
+  },
+  {
+   "description": "Simple 3 of a kind on the middle row (line 1)",
+   "window": [["K", "A", "Q"], ["Q", "A", "J"], ["J", "A", "TEN"], ["TEN", "K", "H1"], ["H4", "Q", "H2"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 10
+   }
+  },
+  {
+   "description": "5 of a kind on the top row (line 2)",
+   "window": [["H2", "A", "K"], ["H2", "K", "Q"], ["H2", "Q", "J"], ["H2", "J", "TEN"], ["H2", "TEN", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 2,
+      "symbol": "H2",
+      "count": 5,
+      "pay": 500,
+      "positions": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 500
+   }
+  },
+  {
+   "description": "H1 pays from 2 of a kind",
+   "window": [["Q", "H1", "J"], ["J", "H1", "TEN"], ["TEN", "K", "A"], ["A", "Q", "K"], ["K", "J", "Q"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 15
+   }
+  },
+  {
+   "description": "A low symbol does NOT pay for 2 of a kind",
+   "window": [["Q", "A", "J"], ["J", "A", "TEN"], ["TEN", "K", "H2"], ["A", "Q", "K"], ["K", "J", "Q"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 0
+   }
+  },
+  {
+   "description": "Combination must start on reel 1: 4 matching symbols on reels 2-5 pay nothing",
+   "window": [["Q", "K", "J"], ["J", "H3", "TEN"], ["TEN", "H3", "A"], ["A", "H3", "K"], ["K", "H3", "Q"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 0
+   }
+  },
+  {
+   "description": "Wild substitutes in the middle of a run",
+   "window": [["Q", "H3", "J"], ["J", "WD", "TEN"], ["TEN", "H3", "A"], ["A", "H3", "K"], ["K", "Q", "Q"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "H3",
+      "count": 4,
+      "pay": 80,
+      "positions": [[0, 1], [1, 1], [2, 1], [3, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 1,
+    "totalWin": 80
+   }
+  },
+  {
+   "description": "Wild on reel 1 substitutes for the next symbol",
+   "window": [["Q", "WD", "J"], ["J", "H4", "TEN"], ["TEN", "H4", "A"], ["A", "K", "K"], ["K", "Q", "H2"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "H4",
+      "count": 3,
+      "pay": 20,
+      "positions": [[0, 1], [1, 1], [2, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 1,
+    "totalWin": 20
+   }
+  },
+  {
+   "description": "Two wilds then a low symbol: wild pair pays 10, the ace run also pays 10 -> one win, reported as A x3",
+   "window": [["Q", "WD", "J"], ["J", "WD", "TEN"], ["TEN", "A", "H3"], ["H2", "K", "Q"], ["K", "J", "Q"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "WD",
+      "count": 2,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H3",
+      "count": 3,
+      "pay": 25,
+      "positions": [[0, 1], [1, 1], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 2,
+    "totalWin": 45
+   }
+  },
+  {
+   "description": "Three wilds then two queens: wilds pay 100, Q x5 pays 100 -> one win, reported as Q x5",
+   "window": [["K", "WD", "J"], ["J", "WD", "TEN"], ["TEN", "WD", "H3"], ["H2", "Q", "A"], ["K", "Q", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "Q",
+      "count": 5,
+      "pay": 100,
+      "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]
+     },
+     {
+      "line": 10,
+      "symbol": "TEN",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 2], [2, 1]]
+     },
+     {
+      "line": 11,
+      "symbol": "J",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 1], [2, 1]]
+     },
+     {
+      "line": 13,
+      "symbol": "J",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 2], [1, 1], [2, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "WD",
+      "count": 2,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H3",
+      "count": 3,
+      "pay": 25,
+      "positions": [[0, 1], [1, 1], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 3,
+    "totalWin": 160
+   }
+  },
+  {
+   "description": "Four wilds then a ten: wild x4 (500) beats TEN x5 (75) -> pays as wilds",
+   "window": [["K", "WD", "J"], ["J", "WD", "Q"], ["A", "WD", "H3"], ["H2", "WD", "A"], ["K", "TEN", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "WD",
+      "count": 4,
+      "pay": 500,
+      "positions": [[0, 1], [1, 1], [2, 1], [3, 1]]
+     },
+     {
+      "line": 10,
+      "symbol": "Q",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 2], [2, 1]]
+     },
+     {
+      "line": 11,
+      "symbol": "J",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "K",
+      "count": 5,
+      "pay": 125,
+      "positions": [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]]
+     },
+     {
+      "line": 13,
+      "symbol": "J",
+      "count": 4,
+      "pay": 20,
+      "positions": [[0, 2], [1, 1], [2, 1], [3, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "A",
+      "count": 4,
+      "pay": 40,
+      "positions": [[0, 1], [1, 1], [2, 0], [3, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H3",
+      "count": 4,
+      "pay": 80,
+      "positions": [[0, 1], [1, 1], [2, 2], [3, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 4,
+    "totalWin": 775
+   }
+  },
+  {
+   "description": "Three wilds then H1 then K: H1 x4 (200) beats wild x3 (100)",
+   "window": [["K", "WD", "J"], ["J", "WD", "Q"], ["A", "WD", "H3"], ["H2", "H1", "A"], ["Q", "K", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "H1",
+      "count": 4,
+      "pay": 200,
+      "positions": [[0, 1], [1, 1], [2, 1], [3, 1]]
+     },
+     {
+      "line": 10,
+      "symbol": "Q",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 2], [2, 1]]
+     },
+     {
+      "line": 11,
+      "symbol": "J",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 1], [2, 1]]
+     },
+     {
+      "line": 13,
+      "symbol": "J",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 2], [1, 1], [2, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 0]]
+     },
+     {
+      "line": 17,
+      "symbol": "H3",
+      "count": 3,
+      "pay": 25,
+      "positions": [[0, 1], [1, 1], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 3,
+    "totalWin": 260
+   }
+  },
+  {
+   "description": "Five wilds on a line pay 2000",
+   "window": [["K", "WD", "J"], ["J", "WD", "Q"], ["A", "WD", "H3"], ["H2", "WD", "A"], ["Q", "WD", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "WD",
+      "count": 5,
+      "pay": 2000,
+      "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]
+     },
+     {
+      "line": 10,
+      "symbol": "Q",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 2], [2, 1]]
+     },
+     {
+      "line": 11,
+      "symbol": "J",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "K",
+      "count": 4,
+      "pay": 30,
+      "positions": [[0, 0], [1, 1], [2, 1], [3, 1]]
+     },
+     {
+      "line": 13,
+      "symbol": "J",
+      "count": 4,
+      "pay": 20,
+      "positions": [[0, 2], [1, 1], [2, 1], [3, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "A",
+      "count": 5,
+      "pay": 150,
+      "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H3",
+      "count": 5,
+      "pay": 300,
+      "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 5,
+    "totalWin": 2510
+   }
+  },
+  {
+   "description": "One wild followed by a scatter pays nothing (a single wild is not a win)",
+   "window": [["K", "WD", "J"], ["J", "SC", "Q"], ["A", "A", "H3"], ["H2", "A", "TEN"], ["Q", "A", "TEN"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 1,
+    "totalWin": 0
+   }
+  },
+  {
+   "description": "Two wilds followed by a scatter pay as a wild pair",
+   "window": [["K", "WD", "J"], ["J", "WD", "Q"], ["A", "SC", "H3"], ["H2", "A", "TEN"], ["Q", "A", "TEN"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "WD",
+      "count": 2,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "A",
+      "count": 5,
+      "pay": 150,
+      "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H3",
+      "count": 3,
+      "pay": 25,
+      "positions": [[0, 1], [1, 1], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 2,
+    "totalWin": 185
+   }
+  },
+  {
+   "description": "Scatter interrupts a run: H2 H2 SC H2 H2 pays nothing",
+   "window": [["K", "H2", "J"], ["J", "H2", "Q"], ["A", "SC", "H3"], ["TEN", "H2", "A"], ["Q", "H2", "A"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 0
+   }
+  },
+  {
+   "description": "Wild does not substitute for the scatter: only 2 scatters, no scatter pay",
+   "window": [["K", "SC", "J"], ["J", "WD", "Q"], ["A", "SC", "H3"], ["TEN", "K", "A"], ["Q", "Q", "A"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 1,
+    "totalWin": 0
+   }
+  },
+  {
+   "description": "Three scatters anywhere: pays 2 x total bet (40 credits) and awards 10 free spins",
+   "window": [["SC", "K", "J"], ["J", "Q", "TEN"], ["A", "H3", "SC"], ["TEN", "SC", "A"], ["Q", "J", "A"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": {
+     "count": 3,
+     "positions": [[0, 0], [2, 2], [3, 1]],
+     "payTotalBets": 2,
+     "pay": 40
+    },
+    "freeSpinsAwarded": 10,
+    "wildCount": 0,
+    "totalWin": 40
+   }
+  },
+  {
+   "description": "Four scatters: 10 x total bet (200 credits) and 15 free spins",
+   "window": [["SC", "K", "J"], ["J", "SC", "TEN"], ["A", "H3", "SC"], ["TEN", "SC", "A"], ["Q", "J", "A"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": {
+     "count": 4,
+     "positions": [[0, 0], [1, 1], [2, 2], [3, 1]],
+     "payTotalBets": 10,
+     "pay": 200
+    },
+    "freeSpinsAwarded": 15,
+    "wildCount": 0,
+    "totalWin": 200
+   }
+  },
+  {
+   "description": "Five scatters: 50 x total bet (1000 credits) and 25 free spins",
+   "window": [["SC", "K", "J"], ["J", "SC", "TEN"], ["A", "H3", "SC"], ["TEN", "SC", "A"], ["Q", "J", "SC"]],
+   "expect": {
+    "lineWins": [],
+    "scatter": {
+     "count": 5,
+     "positions": [[0, 0], [1, 1], [2, 2], [3, 1], [4, 2]],
+     "payTotalBets": 50,
+     "pay": 1000
+    },
+    "freeSpinsAwarded": 25,
+    "wildCount": 0,
+    "totalWin": 1000
+   }
+  },
+  {
+   "description": "Scatter pay and line wins in the same spin are added",
+   "window": [["SC", "H1", "J"], ["K", "H1", "TEN"], ["A", "H1", "SC"], ["TEN", "SC", "A"], ["Q", "J", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "H1",
+      "count": 3,
+      "pay": 50,
+      "positions": [[0, 1], [1, 1], [2, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     }
+    ],
+    "scatter": {
+     "count": 3,
+     "positions": [[0, 0], [2, 2], [3, 1]],
+     "payTotalBets": 2,
+     "pay": 40
+    },
+    "freeSpinsAwarded": 10,
+    "wildCount": 0,
+    "totalWin": 100
+   }
+  },
+  {
+   "description": "The same symbols pay on several lines: full-height stacks of K on reels 1-3",
+   "window": [["K", "K", "K"], ["K", "K", "K"], ["K", "K", "K"], ["A", "J", "H2"], ["Q", "TEN", "H3"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 1]]
+     },
+     {
+      "line": 2,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 0], [2, 0]]
+     },
+     {
+      "line": 3,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 2], [2, 2]]
+     },
+     {
+      "line": 4,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 1], [2, 2]]
+     },
+     {
+      "line": 5,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 1], [2, 0]]
+     },
+     {
+      "line": 6,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 0], [2, 0]]
+     },
+     {
+      "line": 7,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 2], [2, 2]]
+     },
+     {
+      "line": 8,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 0], [2, 1]]
+     },
+     {
+      "line": 9,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 2], [2, 1]]
+     },
+     {
+      "line": 10,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 2], [2, 1]]
+     },
+     {
+      "line": 11,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 1], [2, 1]]
+     },
+     {
+      "line": 13,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 1], [2, 1]]
+     },
+     {
+      "line": 14,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 1], [2, 0]]
+     },
+     {
+      "line": 15,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 1], [2, 2]]
+     },
+     {
+      "line": 16,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 0]]
+     },
+     {
+      "line": 17,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 2]]
+     },
+     {
+      "line": 18,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 0], [2, 2]]
+     },
+     {
+      "line": 19,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 2], [2, 0]]
+     },
+     {
+      "line": 20,
+      "symbol": "K",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 2], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 200
+   }
+  },
+  {
+   "description": "V-shaped line 4 (top, middle, bottom, middle, top)",
+   "window": [["H4", "K", "J"], ["J", "H4", "TEN"], ["A", "Q", "H4"], ["TEN", "H4", "A"], ["H4", "J", "A"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 4,
+      "symbol": "H4",
+      "count": 5,
+      "pay": 200,
+      "positions": [[0, 0], [1, 1], [2, 2], [3, 1], [4, 0]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 0,
+    "totalWin": 200
+   }
+  },
+  {
+   "description": "Only the best reading of a line is paid, but other lines still pay separately",
+   "window": [["WD", "WD", "Q"], ["WD", "WD", "J"], ["H1", "A", "TEN"], ["K", "TEN", "H2"], ["Q", "J", "H3"]],
+   "expect": {
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 1], [2, 1]]
+     },
+     {
+      "line": 2,
+      "symbol": "H1",
+      "count": 3,
+      "pay": 50,
+      "positions": [[0, 0], [1, 0], [2, 0]]
+     },
+     {
+      "line": 4,
+      "symbol": "TEN",
+      "count": 4,
+      "pay": 15,
+      "positions": [[0, 0], [1, 1], [2, 2], [3, 1]]
+     },
+     {
+      "line": 6,
+      "symbol": "H1",
+      "count": 3,
+      "pay": 50,
+      "positions": [[0, 1], [1, 0], [2, 0]]
+     },
+     {
+      "line": 8,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 0], [2, 1]]
+     },
+     {
+      "line": 11,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 1], [2, 1]]
+     },
+     {
+      "line": 14,
+      "symbol": "H1",
+      "count": 3,
+      "pay": 50,
+      "positions": [[0, 0], [1, 1], [2, 0]]
+     },
+     {
+      "line": 16,
+      "symbol": "H1",
+      "count": 3,
+      "pay": 50,
+      "positions": [[0, 1], [1, 1], [2, 0]]
+     },
+     {
+      "line": 17,
+      "symbol": "TEN",
+      "count": 4,
+      "pay": 15,
+      "positions": [[0, 1], [1, 1], [2, 2], [3, 1]]
+     },
+     {
+      "line": 18,
+      "symbol": "WD",
+      "count": 2,
+      "pay": 10,
+      "positions": [[0, 0], [1, 0]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "wildCount": 4,
+    "totalWin": 280
+   }
+  }
+ ],
+ "baseSpins": [
+  {
+   "description": "Stops all zero",
+   "stops": [0, 0, 0, 0, 0],
+   "expect": {
+    "window": [["TEN", "Q", "Q"], ["TEN", "TEN", "H4"], ["A", "WD", "H4"], ["WD", "H4", "J"], ["K", "K", "Q"]],
+    "lineWins": [
+     {
+      "line": 8,
+      "symbol": "TEN",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 0], [1, 0], [2, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "TEN",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 0], [1, 1], [2, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 10
+   }
+  },
+  {
+   "description": "Last index of every strip: the window wraps around to the start of the strip",
+   "stops": [49, 49, 49, 49, 49],
+   "expect": {
+    "window": [["TEN", "TEN", "Q"], ["J", "TEN", "TEN"], ["J", "A", "WD"], ["A", "WD", "H4"], ["H4", "K", "K"]],
+    "lineWins": [
+     {
+      "line": 4,
+      "symbol": "TEN",
+      "count": 4,
+      "pay": 15,
+      "positions": [[0, 0], [1, 1], [2, 2], [3, 1]]
+     },
+     {
+      "line": 7,
+      "symbol": "TEN",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 1], [1, 2], [2, 2]]
+     },
+     {
+      "line": 17,
+      "symbol": "TEN",
+      "count": 4,
+      "pay": 15,
+      "positions": [[0, 1], [1, 1], [2, 2], [3, 1]]
+     },
+     {
+      "line": 20,
+      "symbol": "TEN",
+      "count": 3,
+      "pay": 5,
+      "positions": [[0, 0], [1, 2], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 40
+   }
+  },
+  {
+   "description": "Second-to-last index: one row wraps",
+   "stops": [48, 48, 48, 48, 48],
+   "expect": {
+    "window": [["H2", "TEN", "TEN"], ["J", "J", "TEN"], ["J", "J", "A"], ["H3", "A", "WD"], ["TEN", "H4", "K"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Largest win seen in 3,000,000 random base spins (127x total bet)",
+   "stops": [38, 14, 34, 49, 10],
+   "expect": {
+    "window": [["J", "WD", "H4"], ["TEN", "WD", "H4"], ["Q", "Q", "WD"], ["A", "WD", "H4"], ["TEN", "WD", "A"]],
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "Q",
+      "count": 5,
+      "pay": 100,
+      "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]
+     },
+     {
+      "line": 3,
+      "symbol": "H4",
+      "count": 4,
+      "pay": 60,
+      "positions": [[0, 2], [1, 2], [2, 2], [3, 2]]
+     },
+     {
+      "line": 4,
+      "symbol": "J",
+      "count": 4,
+      "pay": 20,
+      "positions": [[0, 0], [1, 1], [2, 2], [3, 1]]
+     },
+     {
+      "line": 7,
+      "symbol": "H4",
+      "count": 5,
+      "pay": 200,
+      "positions": [[0, 1], [1, 2], [2, 2], [3, 2], [4, 1]]
+     },
+     {
+      "line": 15,
+      "symbol": "H4",
+      "count": 4,
+      "pay": 60,
+      "positions": [[0, 2], [1, 1], [2, 2], [3, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "Q",
+      "count": 5,
+      "pay": 100,
+      "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "WD",
+      "count": 5,
+      "pay": 2000,
+      "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 2540
+   }
+  },
+  {
+   "description": "3 scatters with a line win in the same spin",
+   "stops": [13, 45, 11, 28, 33],
+   "expect": {
+    "window": [["J", "H1", "A"], ["H3", "WD", "A"], ["TEN", "TEN", "SC"], ["SC", "H2", "H4"], ["H1", "A", "SC"]],
+    "lineWins": [
+     {
+      "line": 1,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     },
+     {
+      "line": 17,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 1]]
+     }
+    ],
+    "scatter": {
+     "count": 3,
+     "positions": [[2, 2], [3, 0], [4, 2]],
+     "payTotalBets": 2,
+     "pay": 40
+    },
+    "freeSpinsAwarded": 10,
+    "win": 55
+   }
+  },
+  {
+   "description": "4 scatters",
+   "stops": [9, 28, 13, 26, 2],
+   "expect": {
+    "window": [["Q", "TEN", "TEN"], ["H4", "SC", "Q"], ["SC", "H3", "H4"], ["J", "J", "SC"], ["Q", "Q", "SC"]],
+    "lineWins": [],
+    "scatter": {
+     "count": 4,
+     "positions": [[1, 1], [2, 0], [3, 2], [4, 2]],
+     "payTotalBets": 10,
+     "pay": 200
+    },
+    "freeSpinsAwarded": 15,
+    "win": 200
+   }
+  },
+  {
+   "description": "Six or more winning lines in one spin",
+   "stops": [39, 15, 36, 21, 3],
+   "expect": {
+    "window": [["WD", "H4", "A"], ["WD", "H4", "A"], ["WD", "A", "H1"], ["TEN", "H4", "H3"], ["Q", "SC", "H2"]],
+    "lineWins": [
+     {
+      "line": 2,
+      "symbol": "WD",
+      "count": 3,
+      "pay": 100,
+      "positions": [[0, 0], [1, 0], [2, 0]]
+     },
+     {
+      "line": 6,
+      "symbol": "H4",
+      "count": 3,
+      "pay": 20,
+      "positions": [[0, 1], [1, 0], [2, 0]]
+     },
+     {
+      "line": 8,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 0], [1, 0], [2, 1]]
+     },
+     {
+      "line": 9,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 2], [2, 1]]
+     },
+     {
+      "line": 14,
+      "symbol": "H4",
+      "count": 4,
+      "pay": 60,
+      "positions": [[0, 0], [1, 1], [2, 0], [3, 1]]
+     },
+     {
+      "line": 16,
+      "symbol": "H4",
+      "count": 4,
+      "pay": 60,
+      "positions": [[0, 1], [1, 1], [2, 0], [3, 1]]
+     },
+     {
+      "line": 18,
+      "symbol": "H1",
+      "count": 3,
+      "pay": 50,
+      "positions": [[0, 0], [1, 0], [2, 2]]
+     },
+     {
+      "line": 19,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 2], [2, 0]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 320
+   }
+  },
+  {
+   "description": "A line that pays as wilds",
+   "stops": [38, 15, 12, 46, 0],
+   "expect": {
+    "window": [["J", "WD", "H4"], ["WD", "H4", "A"], ["TEN", "SC", "H3"], ["TEN", "A", "H3"], ["K", "K", "Q"]],
+    "lineWins": [
+     {
+      "line": 6,
+      "symbol": "TEN",
+      "count": 4,
+      "pay": 15,
+      "positions": [[0, 1], [1, 0], [2, 0], [3, 0]]
+     },
+     {
+      "line": 11,
+      "symbol": "WD",
+      "count": 2,
+      "pay": 10,
+      "positions": [[0, 1], [1, 0]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 25
+   }
+  },
+  {
+   "description": "A single H1 pair",
+   "stops": [14, 22, 10, 10, 37],
+   "expect": {
+    "window": [["H1", "A", "H4"], ["K", "A", "H1"], ["J", "TEN", "TEN"], ["H2", "H1", "TEN"], ["A", "Q", "Q"]],
+    "lineWins": [
+     {
+      "line": 20,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 0], [1, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 5
+   }
+  },
+  {
+   "description": "5 scatters (constructed)",
+   "stops": [17, 28, 11, 28, 3],
+   "expect": {
+    "window": [["SC", "H1", "H3"], ["H4", "SC", "Q"], ["TEN", "TEN", "SC"], ["SC", "H2", "H4"], ["Q", "SC", "H2"]],
+    "lineWins": [],
+    "scatter": {
+     "count": 5,
+     "positions": [[0, 0], [1, 1], [2, 2], [3, 0], [4, 1]],
+     "payTotalBets": 50,
+     "pay": 1000
+    },
+    "freeSpinsAwarded": 25,
+    "win": 1000
+   }
+  },
+  {
+   "description": "Random spin 1",
+   "stops": [1, 5, 39, 41, 44],
+   "expect": {
+    "window": [["Q", "Q", "H4"], ["K", "K", "H2"], ["H3", "H4", "H2"], ["J", "Q", "Q"], ["J", "H1", "A"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 2",
+   "stops": [46, 26, 4, 4, 47],
+   "expect": {
+    "window": [["SC", "H3", "H2"], ["TEN", "TEN", "H4"], ["H1", "H2", "K"], ["K", "K", "Q"], ["TEN", "TEN", "H4"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 3",
+   "stops": [28, 15, 19, 6, 28],
+   "expect": {
+    "window": [["J", "J", "H1"], ["WD", "H4", "A"], ["TEN", "TEN", "A"], ["Q", "Q", "A"], ["J", "H3", "H2"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 4",
+   "stops": [19, 39, 36, 35, 48],
+   "expect": {
+    "window": [["H3", "H2", "K"], ["TEN", "J", "J"], ["WD", "A", "H1"], ["H3", "K", "K"], ["TEN", "H4", "K"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 5",
+   "stops": [40, 2, 36, 27, 23],
+   "expect": {
+    "window": [["H4", "A", "K"], ["H4", "H2", "A"], ["WD", "A", "H1"], ["J", "SC", "H2"], ["TEN", "A", "Q"]],
+    "lineWins": [
+     {
+      "line": 2,
+      "symbol": "H4",
+      "count": 3,
+      "pay": 20,
+      "positions": [[0, 0], [1, 0], [2, 0]]
+     },
+     {
+      "line": 10,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 1], [1, 2], [2, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 30
+   }
+  },
+  {
+   "description": "Random spin 6",
+   "stops": [29, 24, 28, 48, 32],
+   "expect": {
+    "window": [["J", "H1", "A"], ["H1", "H2", "TEN"], ["H4", "H1", "K"], ["H3", "A", "WD"], ["K", "H1", "A"]],
+    "lineWins": [
+     {
+      "line": 6,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 1], [1, 0]]
+     },
+     {
+      "line": 11,
+      "symbol": "H1",
+      "count": 5,
+      "pay": 1000,
+      "positions": [[0, 1], [1, 0], [2, 1], [3, 2], [4, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 1005
+   }
+  },
+  {
+   "description": "Random spin 7",
+   "stops": [1, 18, 38, 47, 44],
+   "expect": {
+    "window": [["Q", "Q", "H4"], ["Q", "Q", "H3"], ["H1", "H3", "H4"], ["A", "H3", "A"], ["J", "H1", "A"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 8",
+   "stops": [20, 18, 41, 39, 7],
+   "expect": {
+    "window": [["H2", "K", "K"], ["Q", "Q", "H3"], ["H2", "K", "K"], ["WD", "J", "J"], ["J", "H4", "TEN"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 9",
+   "stops": [1, 46, 0, 48, 37],
+   "expect": {
+    "window": [["Q", "Q", "H4"], ["WD", "A", "J"], ["A", "WD", "H4"], ["H3", "A", "WD"], ["A", "Q", "Q"]],
+    "lineWins": [
+     {
+      "line": 8,
+      "symbol": "Q",
+      "count": 5,
+      "pay": 100,
+      "positions": [[0, 0], [1, 0], [2, 1], [3, 2], [4, 2]]
+     },
+     {
+      "line": 11,
+      "symbol": "Q",
+      "count": 5,
+      "pay": 100,
+      "positions": [[0, 1], [1, 0], [2, 1], [3, 2], [4, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 200
+   }
+  },
+  {
+   "description": "Random spin 10",
+   "stops": [2, 25, 3, 39, 46],
+   "expect": {
+    "window": [["Q", "H4", "H2"], ["H2", "TEN", "TEN"], ["H2", "H1", "H2"], ["WD", "J", "J"], ["A", "TEN", "TEN"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 11",
+   "stops": [49, 4, 18, 49, 39],
+   "expect": {
+    "window": [["TEN", "TEN", "Q"], ["A", "K", "K"], ["SC", "TEN", "TEN"], ["A", "WD", "H4"], ["Q", "H4", "H3"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 12",
+   "stops": [5, 23, 45, 44, 36],
+   "expect": {
+    "window": [["H1", "K", "K"], ["A", "H1", "H2"], ["TEN", "Q", "Q"], ["H2", "TEN", "TEN"], ["H4", "A", "Q"]],
+    "lineWins": [
+     {
+      "line": 4,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 0], [1, 1]]
+     },
+     {
+      "line": 12,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 0], [1, 1]]
+     },
+     {
+      "line": 14,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 0], [1, 1]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 15
+   }
+  },
+  {
+   "description": "Random spin 13",
+   "stops": [42, 45, 48, 12, 49],
+   "expect": {
+    "window": [["K", "K", "A"], ["H3", "WD", "A"], ["J", "J", "A"], ["TEN", "H4", "K"], ["H4", "K", "K"]],
+    "lineWins": [
+     {
+      "line": 3,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 2], [2, 2]]
+     },
+     {
+      "line": 15,
+      "symbol": "A",
+      "count": 3,
+      "pay": 10,
+      "positions": [[0, 2], [1, 1], [2, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 20
+   }
+  },
+  {
+   "description": "Random spin 14",
+   "stops": [7, 23, 22, 37, 1],
+   "expect": {
+    "window": [["K", "Q", "Q"], ["A", "H1", "H2"], ["Q", "Q", "J"], ["K", "A", "WD"], ["K", "Q", "Q"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 15",
+   "stops": [28, 8, 17, 33, 21],
+   "expect": {
+    "window": [["J", "J", "H1"], ["H3", "A", "H1"], ["H3", "SC", "TEN"], ["TEN", "TEN", "H3"], ["WD", "TEN", "TEN"]],
+    "lineWins": [
+     {
+      "line": 3,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 2], [1, 2]]
+     },
+     {
+      "line": 9,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 2], [1, 2]]
+     },
+     {
+      "line": 19,
+      "symbol": "H1",
+      "count": 2,
+      "pay": 5,
+      "positions": [[0, 2], [1, 2]]
+     }
+    ],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 15
+   }
+  },
+  {
+   "description": "Random spin 16",
+   "stops": [44, 48, 16, 35, 5],
+   "expect": {
+    "window": [["A", "H4", "SC"], ["J", "J", "TEN"], ["A", "H3", "SC"], ["H3", "K", "K"], ["H2", "J", "J"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 17",
+   "stops": [39, 28, 29, 34, 8],
+   "expect": {
+    "window": [["WD", "H4", "A"], ["H4", "SC", "Q"], ["H1", "K", "K"], ["TEN", "H3", "K"], ["H4", "TEN", "TEN"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 18",
+   "stops": [2, 9, 25, 9, 20],
+   "expect": {
+    "window": [["Q", "H4", "H2"], ["A", "H1", "J"], ["J", "H3", "H2"], ["WD", "H2", "H1"], ["H4", "WD", "TEN"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 19",
+   "stops": [12, 20, 10, 49, 33],
+   "expect": {
+    "window": [["J", "J", "H1"], ["H3", "K", "K"], ["J", "TEN", "TEN"], ["A", "WD", "H4"], ["H1", "A", "SC"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  },
+  {
+   "description": "Random spin 20",
+   "stops": [30, 48, 34, 33, 20],
+   "expect": {
+    "window": [["H1", "A", "Q"], ["J", "J", "TEN"], ["Q", "Q", "WD"], ["TEN", "TEN", "H3"], ["H4", "WD", "TEN"]],
+    "lineWins": [],
+    "scatter": null,
+    "freeSpinsAwarded": 0,
+    "win": 0
+   }
+  }
+ ],
+ "rounds": [
+  {
+   "description": "10 free spins, no retrigger",
+   "baseStops": [13, 45, 11, 28, 33],
+   "freeSpinStops": [[43, 5, 33, 3, 34], [16, 13, 13, 27, 33], [34, 32, 24, 33, 26], [4, 0, 37, 17, 27], [0, 25, 24, 42, 30], [25, 5, 0, 23, 7], [43, 12, 22, 18, 2], [5, 32, 30, 39, 31], [29, 4, 18, 26, 33], [29, 5, 33, 41, 34]],
+   "expect": {
+    "spins": [
+     {
+      "type": "base",
+      "stops": [13, 45, 11, 28, 33],
+      "window": [["J", "H1", "A"], ["H3", "WD", "A"], ["TEN", "TEN", "SC"], ["SC", "H2", "H4"], ["H1", "A", "SC"]],
+      "wildsInView": 1,
+      "multiplier": 1,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 16,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 17,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       }
+      ],
+      "scatter": {
+       "count": 3,
+       "positions": [[2, 2], [3, 0], [4, 2]],
+       "payTotalBets": 2,
+       "pay": 40
+      },
+      "win": 55,
+      "freeSpinsAwarded": 10
+     },
+     {
+      "type": "free",
+      "stops": [43, 5, 33, 3, 34],
+      "window": [["H4", "K", "TEN"], ["K", "Q", "H4"], ["H1", "K", "TEN"], ["H2", "TEN", "J"], ["Q", "WD", "J"]],
+      "wildsInView": 1,
+      "multiplier": 2,
+      "lineWins": [
+       {
+        "line": 11,
+        "symbol": "K",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 20
+       }
+      ],
+      "scatter": null,
+      "win": 20,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [16, 13, 13, 27, 33],
+      "window": [["H4", "WD", "Q"], ["H3", "TEN", "J"], ["J", "Q", "TEN"], ["Q", "J", "H4"], ["H3", "Q", "WD"]],
+      "wildsInView": 2,
+      "multiplier": 4,
+      "lineWins": [
+       {
+        "line": 17,
+        "symbol": "TEN",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1], [2, 2]],
+        "multipliedPay": 20
+       }
+      ],
+      "scatter": null,
+      "win": 20,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [34, 32, 24, 33, 26],
+      "window": [["Q", "TEN", "K"], ["H4", "TEN", "H2"], ["TEN", "J", "Q"], ["WD", "H1", "K"], ["H2", "SC", "H4"]],
+      "wildsInView": 1,
+      "multiplier": 5,
+      "lineWins": [
+       {
+        "line": 16,
+        "symbol": "TEN",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1], [2, 0]],
+        "multipliedPay": 25
+       }
+      ],
+      "scatter": null,
+      "win": 25,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 7
+     },
+     {
+      "type": "free",
+      "stops": [4, 0, 37, 17, 27],
+      "window": [["WD", "K", "Q"], ["Q", "H4", "H3"], ["Q", "A", "WD"], ["A", "H4", "Q"], ["SC", "H4", "J"]],
+      "wildsInView": 2,
+      "multiplier": 7,
+      "lineWins": [
+       {
+        "line": 2,
+        "symbol": "Q",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 0], [1, 0], [2, 0]],
+        "multipliedPay": 35
+       },
+       {
+        "line": 4,
+        "symbol": "H4",
+        "count": 4,
+        "pay": 60,
+        "positions": [[0, 0], [1, 1], [2, 2], [3, 1]],
+        "multipliedPay": 420
+       },
+       {
+        "line": 18,
+        "symbol": "Q",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 0], [1, 0], [2, 2]],
+        "multipliedPay": 35
+       },
+       {
+        "line": 20,
+        "symbol": "H3",
+        "count": 3,
+        "pay": 25,
+        "positions": [[0, 0], [1, 2], [2, 2]],
+        "multipliedPay": 175
+       }
+      ],
+      "scatter": null,
+      "win": 665,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 6
+     },
+     {
+      "type": "free",
+      "stops": [0, 25, 24, 42, 30],
+      "window": [["K", "TEN", "J"], ["A", "K", "TEN"], ["TEN", "J", "Q"], ["Q", "TEN", "A"], ["TEN", "H1", "K"]],
+      "wildsInView": 0,
+      "multiplier": 7,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 5
+     },
+     {
+      "type": "free",
+      "stops": [25, 5, 0, 23, 7],
+      "window": [["J", "TEN", "H3"], ["K", "Q", "H4"], ["TEN", "H1", "TEN"], ["H2", "WD", "K"], ["TEN", "K", "TEN"]],
+      "wildsInView": 1,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 4
+     },
+     {
+      "type": "free",
+      "stops": [43, 12, 22, 18, 2],
+      "window": [["H4", "K", "TEN"], ["K", "H3", "TEN"], ["H3", "K", "TEN"], ["H4", "Q", "H3"], ["Q", "H2", "J"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [
+       {
+        "line": 3,
+        "symbol": "TEN",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 2], [1, 2], [2, 2]],
+        "multipliedPay": 40
+       },
+       {
+        "line": 11,
+        "symbol": "K",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 80
+       }
+      ],
+      "scatter": null,
+      "win": 120,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 3
+     },
+     {
+      "type": "free",
+      "stops": [5, 32, 30, 39, 31],
+      "window": [["K", "Q", "H4"], ["H4", "TEN", "H2"], ["H4", "TEN", "Q"], ["K", "H4", "H3"], ["H1", "K", "H3"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 2
+     },
+     {
+      "type": "free",
+      "stops": [29, 4, 18, 26, 33],
+      "window": [["J", "Q", "H4"], ["J", "K", "Q"], ["H4", "J", "H1"], ["TEN", "Q", "J"], ["H3", "Q", "WD"]],
+      "wildsInView": 1,
+      "multiplier": 9,
+      "lineWins": [
+       {
+        "line": 8,
+        "symbol": "J",
+        "count": 5,
+        "pay": 100,
+        "positions": [[0, 0], [1, 0], [2, 1], [3, 2], [4, 2]],
+        "multipliedPay": 900
+       }
+      ],
+      "scatter": null,
+      "win": 900,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 1
+     },
+     {
+      "type": "free",
+      "stops": [29, 5, 33, 41, 34],
+      "window": [["J", "Q", "H4"], ["K", "Q", "H4"], ["H1", "K", "TEN"], ["H3", "Q", "TEN"], ["Q", "WD", "J"]],
+      "wildsInView": 1,
+      "multiplier": 10,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 0
+     }
+    ],
+    "freeSpinsPlayed": 10,
+    "finalMultiplier": 10,
+    "totalWin": 1805,
+    "capped": false
+   }
+  },
+  {
+   "description": "10 free spins with a retrigger (extra spins are added to the remaining count, multiplier is kept)",
+   "baseStops": [13, 45, 11, 28, 33],
+   "freeSpinStops": [[41, 10, 43, 39, 6], [8, 3, 33, 14, 27], [13, 34, 5, 30, 23], [1, 16, 33, 39, 26], [19, 14, 26, 31, 18], [17, 39, 7, 23, 4], [39, 34, 19, 42, 15], [16, 8, 39, 43, 29], [1, 6, 11, 6, 11], [37, 17, 29, 17, 39], [18, 16, 33, 11, 30], [28, 24, 34, 0, 42], [31, 43, 23, 32, 36], [19, 15, 23, 35, 41], [23, 18, 18, 38, 23], [0, 38, 8, 3, 16], [5, 35, 37, 15, 43], [20, 22, 28, 16, 31], [6, 18, 43, 3, 18], [21, 28, 17, 13, 19]],
+   "expect": {
+    "spins": [
+     {
+      "type": "base",
+      "stops": [13, 45, 11, 28, 33],
+      "window": [["J", "H1", "A"], ["H3", "WD", "A"], ["TEN", "TEN", "SC"], ["SC", "H2", "H4"], ["H1", "A", "SC"]],
+      "wildsInView": 1,
+      "multiplier": 1,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 16,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 17,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       }
+      ],
+      "scatter": {
+       "count": 3,
+       "positions": [[2, 2], [3, 0], [4, 2]],
+       "payTotalBets": 2,
+       "pay": 40
+      },
+      "win": 55,
+      "freeSpinsAwarded": 10
+     },
+     {
+      "type": "free",
+      "stops": [41, 10, 43, 39, 6],
+      "window": [["SC", "H1", "H4"], ["WD", "H2", "K"], ["H3", "TEN", "H1"], ["K", "H4", "H3"], ["H4", "TEN", "K"]],
+      "wildsInView": 1,
+      "multiplier": 2,
+      "lineWins": [
+       {
+        "line": 6,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 0]],
+        "multipliedPay": 10
+       },
+       {
+        "line": 11,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 0]],
+        "multipliedPay": 10
+       }
+      ],
+      "scatter": null,
+      "win": 20,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [8, 3, 33, 14, 27],
+      "window": [["TEN", "A", "H1"], ["TEN", "J", "K"], ["H1", "K", "TEN"], ["K", "TEN", "J"], ["SC", "H4", "J"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [
+       {
+        "line": 18,
+        "symbol": "TEN",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 0], [1, 0], [2, 2]],
+        "multipliedPay": 10
+       }
+      ],
+      "scatter": null,
+      "win": 10,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [13, 34, 5, 30, 23],
+      "window": [["J", "TEN", "H3"], ["H2", "K", "J"], ["TEN", "J", "A"], ["A", "Q", "TEN"], ["Q", "J", "A"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 7
+     },
+     {
+      "type": "free",
+      "stops": [1, 16, 33, 39, 26],
+      "window": [["TEN", "J", "A"], ["H1", "Q", "J"], ["H1", "K", "TEN"], ["K", "H4", "H3"], ["H2", "SC", "H4"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 6
+     },
+     {
+      "type": "free",
+      "stops": [19, 14, 26, 31, 18],
+      "window": [["J", "H2", "H1"], ["TEN", "J", "H1"], ["Q", "K", "A"], ["Q", "TEN", "WD"], ["Q", "H3", "H1"]],
+      "wildsInView": 1,
+      "multiplier": 3,
+      "lineWins": [
+       {
+        "line": 3,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 2]],
+        "multipliedPay": 15
+       },
+       {
+        "line": 9,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 2]],
+        "multipliedPay": 15
+       },
+       {
+        "line": 19,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 2]],
+        "multipliedPay": 15
+       }
+      ],
+      "scatter": null,
+      "win": 45,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 5
+     },
+     {
+      "type": "free",
+      "stops": [17, 39, 7, 23, 4],
+      "window": [["WD", "Q", "J"], ["Q", "H1", "J"], ["A", "H4", "H2"], ["H2", "WD", "K"], ["J", "A", "H4"]],
+      "wildsInView": 2,
+      "multiplier": 5,
+      "lineWins": [
+       {
+        "line": 4,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 0], [1, 1]],
+        "multipliedPay": 25
+       },
+       {
+        "line": 12,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 0], [1, 1]],
+        "multipliedPay": 25
+       },
+       {
+        "line": 14,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 0], [1, 1]],
+        "multipliedPay": 25
+       }
+      ],
+      "scatter": null,
+      "win": 75,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 4
+     },
+     {
+      "type": "free",
+      "stops": [39, 34, 19, 42, 15],
+      "window": [["A", "TEN", "SC"], ["H2", "K", "J"], ["J", "H1", "SC"], ["Q", "TEN", "A"], ["A", "H4", "SC"]],
+      "wildsInView": 0,
+      "multiplier": 5,
+      "lineWins": [],
+      "scatter": {
+       "count": 3,
+       "positions": [[0, 2], [2, 2], [4, 2]],
+       "payTotalBets": 2,
+       "pay": 40,
+       "multipliedPay": 200
+      },
+      "win": 200,
+      "freeSpinsAwarded": 10,
+      "freeSpinsRemaining": 13
+     },
+     {
+      "type": "free",
+      "stops": [16, 8, 39, 43, 29],
+      "window": [["H4", "WD", "Q"], ["TEN", "A", "WD"], ["WD", "J", "H2"], ["TEN", "A", "K"], ["J", "TEN", "H1"]],
+      "wildsInView": 3,
+      "multiplier": 8,
+      "lineWins": [
+       {
+        "line": 6,
+        "symbol": "TEN",
+        "count": 5,
+        "pay": 75,
+        "positions": [[0, 1], [1, 0], [2, 0], [3, 0], [4, 1]],
+        "multipliedPay": 600
+       },
+       {
+        "line": 7,
+        "symbol": "H2",
+        "count": 3,
+        "pay": 40,
+        "positions": [[0, 1], [1, 2], [2, 2]],
+        "multipliedPay": 320
+       },
+       {
+        "line": 10,
+        "symbol": "WD",
+        "count": 2,
+        "pay": 10,
+        "positions": [[0, 1], [1, 2]],
+        "multipliedPay": 80
+       },
+       {
+        "line": 16,
+        "symbol": "A",
+        "count": 4,
+        "pay": 40,
+        "positions": [[0, 1], [1, 1], [2, 0], [3, 1]],
+        "multipliedPay": 320
+       },
+       {
+        "line": 19,
+        "symbol": "Q",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 2], [1, 2], [2, 0]],
+        "multipliedPay": 40
+       }
+      ],
+      "scatter": null,
+      "win": 1360,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 12
+     },
+     {
+      "type": "free",
+      "stops": [1, 6, 11, 6, 11],
+      "window": [["TEN", "J", "A"], ["Q", "H4", "TEN"], ["H3", "K", "J"], ["SC", "H3", "H4"], ["H2", "TEN", "Q"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 11
+     },
+     {
+      "type": "free",
+      "stops": [37, 17, 29, 17, 39],
+      "window": [["H2", "H3", "A"], ["Q", "J", "A"], ["H2", "H4", "TEN"], ["A", "H4", "Q"], ["H4", "H3", "J"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 10
+     },
+     {
+      "type": "free",
+      "stops": [18, 16, 33, 11, 30],
+      "window": [["Q", "J", "H2"], ["H1", "Q", "J"], ["H1", "K", "TEN"], ["A", "TEN", "H1"], ["TEN", "H1", "K"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [28, 24, 34, 0, 42],
+      "window": [["SC", "J", "Q"], ["K", "A", "K"], ["K", "TEN", "A"], ["A", "K", "J"], ["H1", "A", "WD"]],
+      "wildsInView": 1,
+      "multiplier": 9,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [31, 43, 23, 32, 36],
+      "window": [["H4", "TEN", "J"], ["TEN", "Q", "H4"], ["K", "TEN", "J"], ["TEN", "WD", "H1"], ["J", "TEN", "A"]],
+      "wildsInView": 1,
+      "multiplier": 10,
+      "lineWins": [
+       {
+        "line": 11,
+        "symbol": "TEN",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 50
+       }
+      ],
+      "scatter": null,
+      "win": 50,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 7
+     },
+     {
+      "type": "free",
+      "stops": [19, 15, 23, 35, 41],
+      "window": [["J", "H2", "H1"], ["J", "H1", "Q"], ["K", "TEN", "J"], ["K", "H2", "TEN"], ["J", "H1", "A"]],
+      "wildsInView": 0,
+      "multiplier": 10,
+      "lineWins": [
+       {
+        "line": 5,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 50
+       },
+       {
+        "line": 13,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 50
+       },
+       {
+        "line": 15,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 50
+       },
+       {
+        "line": 18,
+        "symbol": "J",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 0], [1, 0], [2, 2]],
+        "multipliedPay": 50
+       }
+      ],
+      "scatter": null,
+      "win": 200,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 6
+     },
+     {
+      "type": "free",
+      "stops": [23, 18, 18, 38, 23],
+      "window": [["Q", "A", "J"], ["J", "A", "SC"], ["H4", "J", "H1"], ["J", "K", "H4"], ["Q", "J", "A"]],
+      "wildsInView": 0,
+      "multiplier": 10,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 5
+     },
+     {
+      "type": "free",
+      "stops": [0, 38, 8, 3, 16],
+      "window": [["K", "TEN", "J"], ["TEN", "Q", "H1"], ["H4", "H2", "WD"], ["H2", "TEN", "J"], ["H4", "SC", "Q"]],
+      "wildsInView": 1,
+      "multiplier": 11,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 4
+     },
+     {
+      "type": "free",
+      "stops": [5, 35, 37, 15, 43],
+      "window": [["K", "Q", "H4"], ["K", "J", "WD"], ["Q", "A", "WD"], ["TEN", "J", "A"], ["A", "WD", "K"]],
+      "wildsInView": 3,
+      "multiplier": 14,
+      "lineWins": [
+       {
+        "line": 3,
+        "symbol": "H4",
+        "count": 3,
+        "pay": 20,
+        "positions": [[0, 2], [1, 2], [2, 2]],
+        "multipliedPay": 280
+       },
+       {
+        "line": 7,
+        "symbol": "Q",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 1], [1, 2], [2, 2]],
+        "multipliedPay": 70
+       },
+       {
+        "line": 18,
+        "symbol": "K",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 0], [2, 2]],
+        "multipliedPay": 140
+       },
+       {
+        "line": 20,
+        "symbol": "K",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 2], [2, 2]],
+        "multipliedPay": 140
+       }
+      ],
+      "scatter": null,
+      "win": 630,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 3
+     },
+     {
+      "type": "free",
+      "stops": [20, 22, 28, 16, 31],
+      "window": [["H2", "H1", "K"], ["TEN", "H3", "K"], ["A", "H2", "H4"], ["J", "A", "H4"], ["H1", "K", "H3"]],
+      "wildsInView": 0,
+      "multiplier": 14,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 2
+     },
+     {
+      "type": "free",
+      "stops": [6, 18, 43, 3, 18],
+      "window": [["Q", "H4", "TEN"], ["J", "A", "SC"], ["H3", "TEN", "H1"], ["H2", "TEN", "J"], ["Q", "H3", "H1"]],
+      "wildsInView": 0,
+      "multiplier": 14,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 1
+     },
+     {
+      "type": "free",
+      "stops": [21, 28, 17, 13, 19],
+      "window": [["H1", "K", "Q"], ["J", "Q", "H1"], ["A", "H4", "J"], ["H1", "K", "TEN"], ["H3", "H1", "TEN"]],
+      "wildsInView": 0,
+      "multiplier": 14,
+      "lineWins": [
+       {
+        "line": 20,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 0], [1, 2]],
+        "multipliedPay": 70
+       }
+      ],
+      "scatter": null,
+      "win": 70,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 0
+     }
+    ],
+    "freeSpinsPlayed": 20,
+    "finalMultiplier": 14,
+    "totalWin": 2715,
+    "capped": false
+   }
+  },
+  {
+   "description": "15 free spins from a 4-scatter trigger",
+   "baseStops": [9, 28, 13, 26, 2],
+   "freeSpinStops": [[35, 24, 38, 12, 17], [7, 10, 40, 20, 17], [40, 36, 12, 6, 13], [10, 1, 9, 16, 26], [2, 27, 30, 29, 16], [38, 24, 4, 22, 1], [29, 12, 22, 36, 4], [12, 38, 43, 33, 3], [33, 3, 14, 26, 29], [38, 18, 3, 36, 5], [24, 5, 15, 11, 10], [35, 7, 1, 35, 39], [29, 23, 11, 41, 32], [19, 39, 31, 42, 5], [2, 4, 31, 39, 28]],
+   "expect": {
+    "spins": [
+     {
+      "type": "base",
+      "stops": [9, 28, 13, 26, 2],
+      "window": [["Q", "TEN", "TEN"], ["H4", "SC", "Q"], ["SC", "H3", "H4"], ["J", "J", "SC"], ["Q", "Q", "SC"]],
+      "wildsInView": 0,
+      "multiplier": 1,
+      "lineWins": [],
+      "scatter": {
+       "count": 4,
+       "positions": [[1, 1], [2, 0], [3, 2], [4, 2]],
+       "payTotalBets": 10,
+       "pay": 200
+      },
+      "win": 200,
+      "freeSpinsAwarded": 15
+     },
+     {
+      "type": "free",
+      "stops": [35, 24, 38, 12, 17],
+      "window": [["TEN", "K", "H2"], ["K", "A", "K"], ["A", "WD", "J"], ["TEN", "H1", "K"], ["SC", "Q", "H3"]],
+      "wildsInView": 1,
+      "multiplier": 2,
+      "lineWins": [
+       {
+        "line": 10,
+        "symbol": "K",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 2], [2, 1]],
+        "multipliedPay": 20
+       },
+       {
+        "line": 11,
+        "symbol": "K",
+        "count": 4,
+        "pay": 30,
+        "positions": [[0, 1], [1, 0], [2, 1], [3, 2]],
+        "multipliedPay": 60
+       }
+      ],
+      "scatter": null,
+      "win": 80,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 14
+     },
+     {
+      "type": "free",
+      "stops": [7, 10, 40, 20, 17],
+      "window": [["H4", "TEN", "A"], ["WD", "H2", "K"], ["J", "H2", "H4"], ["H3", "J", "A"], ["SC", "Q", "H3"]],
+      "wildsInView": 1,
+      "multiplier": 3,
+      "lineWins": [
+       {
+        "line": 18,
+        "symbol": "H4",
+        "count": 3,
+        "pay": 20,
+        "positions": [[0, 0], [1, 0], [2, 2]],
+        "multipliedPay": 60
+       }
+      ],
+      "scatter": null,
+      "win": 60,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 13
+     },
+     {
+      "type": "free",
+      "stops": [40, 36, 12, 6, 13],
+      "window": [["TEN", "SC", "H1"], ["J", "WD", "TEN"], ["K", "J", "Q"], ["SC", "H3", "H4"], ["Q", "J", "A"]],
+      "wildsInView": 1,
+      "multiplier": 4,
+      "lineWins": [
+       {
+        "line": 5,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 20
+       },
+       {
+        "line": 13,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 20
+       },
+       {
+        "line": 15,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 20
+       }
+      ],
+      "scatter": null,
+      "win": 60,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 12
+     },
+     {
+      "type": "free",
+      "stops": [10, 1, 9, 16, 26],
+      "window": [["H1", "K", "A"], ["H4", "H3", "TEN"], ["H2", "WD", "H3"], ["J", "A", "H4"], ["H2", "SC", "H4"]],
+      "wildsInView": 1,
+      "multiplier": 5,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 11
+     },
+     {
+      "type": "free",
+      "stops": [2, 27, 30, 29, 16],
+      "window": [["J", "A", "WD"], ["TEN", "J", "Q"], ["H4", "TEN", "Q"], ["H4", "A", "Q"], ["H4", "SC", "Q"]],
+      "wildsInView": 1,
+      "multiplier": 6,
+      "lineWins": [
+       {
+        "line": 3,
+        "symbol": "Q",
+        "count": 5,
+        "pay": 100,
+        "positions": [[0, 2], [1, 2], [2, 2], [3, 2], [4, 2]],
+        "multipliedPay": 600
+       }
+      ],
+      "scatter": null,
+      "win": 600,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 10
+     },
+     {
+      "type": "free",
+      "stops": [38, 24, 4, 22, 1],
+      "window": [["H3", "A", "TEN"], ["K", "A", "K"], ["Q", "TEN", "J"], ["A", "H2", "WD"], ["K", "Q", "H2"]],
+      "wildsInView": 1,
+      "multiplier": 7,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [29, 12, 22, 36, 4],
+      "window": [["J", "Q", "H4"], ["K", "H3", "TEN"], ["H3", "K", "TEN"], ["H2", "TEN", "J"], ["J", "A", "H4"]],
+      "wildsInView": 0,
+      "multiplier": 7,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [12, 38, 43, 33, 3],
+      "window": [["A", "J", "TEN"], ["TEN", "Q", "H1"], ["H3", "TEN", "H1"], ["WD", "H1", "K"], ["H2", "J", "A"]],
+      "wildsInView": 1,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 7
+     },
+     {
+      "type": "free",
+      "stops": [33, 3, 14, 26, 29],
+      "window": [["J", "Q", "TEN"], ["TEN", "J", "K"], ["Q", "TEN", "J"], ["TEN", "Q", "J"], ["J", "TEN", "H1"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [
+       {
+        "line": 4,
+        "symbol": "J",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 0], [1, 1], [2, 2]],
+        "multipliedPay": 40
+       }
+      ],
+      "scatter": null,
+      "win": 40,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 6
+     },
+     {
+      "type": "free",
+      "stops": [38, 18, 3, 36, 5],
+      "window": [["H3", "A", "TEN"], ["J", "A", "SC"], ["K", "Q", "TEN"], ["H2", "TEN", "J"], ["A", "H4", "TEN"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 5
+     },
+     {
+      "type": "free",
+      "stops": [24, 5, 15, 11, 10],
+      "window": [["A", "J", "TEN"], ["K", "Q", "H4"], ["TEN", "J", "A"], ["A", "TEN", "H1"], ["K", "H2", "TEN"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 4
+     },
+     {
+      "type": "free",
+      "stops": [35, 7, 1, 35, 39],
+      "window": [["TEN", "K", "H2"], ["H4", "TEN", "A"], ["H1", "TEN", "K"], ["K", "H2", "TEN"], ["H4", "H3", "J"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [
+       {
+        "line": 12,
+        "symbol": "TEN",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 0], [1, 1], [2, 1]],
+        "multipliedPay": 40
+       }
+      ],
+      "scatter": null,
+      "win": 40,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 3
+     },
+     {
+      "type": "free",
+      "stops": [29, 23, 11, 41, 32],
+      "window": [["J", "Q", "H4"], ["H3", "K", "A"], ["H3", "K", "J"], ["H3", "Q", "TEN"], ["K", "H3", "Q"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 2
+     },
+     {
+      "type": "free",
+      "stops": [19, 39, 31, 42, 5],
+      "window": [["J", "H2", "H1"], ["Q", "H1", "J"], ["TEN", "Q", "H1"], ["Q", "TEN", "A"], ["A", "H4", "TEN"]],
+      "wildsInView": 0,
+      "multiplier": 8,
+      "lineWins": [
+       {
+        "line": 5,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 40
+       },
+       {
+        "line": 13,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 2], [1, 1]],
+        "multipliedPay": 40
+       },
+       {
+        "line": 15,
+        "symbol": "H1",
+        "count": 3,
+        "pay": 50,
+        "positions": [[0, 2], [1, 1], [2, 2]],
+        "multipliedPay": 400
+       }
+      ],
+      "scatter": null,
+      "win": 480,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 1
+     },
+     {
+      "type": "free",
+      "stops": [2, 4, 31, 39, 28],
+      "window": [["J", "A", "WD"], ["J", "K", "Q"], ["TEN", "Q", "H1"], ["K", "H4", "H3"], ["H4", "J", "TEN"]],
+      "wildsInView": 1,
+      "multiplier": 9,
+      "lineWins": [
+       {
+        "line": 9,
+        "symbol": "Q",
+        "count": 3,
+        "pay": 5,
+        "positions": [[0, 2], [1, 2], [2, 1]],
+        "multipliedPay": 45
+       }
+      ],
+      "scatter": null,
+      "win": 45,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 0
+     }
+    ],
+    "freeSpinsPlayed": 15,
+    "finalMultiplier": 9,
+    "totalWin": 1605,
+    "capped": false
+   }
+  },
+  {
+   "description": "Round win cap: every free spin lands five wilds on the middle row. The multiplier rises by 5 per spin and the round stops the moment the total reaches 5,000 x total bet (100,000 credits).",
+   "baseStops": [13, 45, 11, 28, 33],
+   "freeSpinStops": [[3, 9, 9, 23, 43], [3, 9, 9, 23, 43], [3, 9, 9, 23, 43]],
+   "expect": {
+    "spins": [
+     {
+      "type": "base",
+      "stops": [13, 45, 11, 28, 33],
+      "window": [["J", "H1", "A"], ["H3", "WD", "A"], ["TEN", "TEN", "SC"], ["SC", "H2", "H4"], ["H1", "A", "SC"]],
+      "wildsInView": 1,
+      "multiplier": 1,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 16,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 17,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       }
+      ],
+      "scatter": {
+       "count": 3,
+       "positions": [[2, 2], [3, 0], [4, 2]],
+       "payTotalBets": 2,
+       "pay": 40
+      },
+      "win": 55,
+      "freeSpinsAwarded": 10
+     },
+     {
+      "type": "free",
+      "stops": [3, 9, 9, 23, 43],
+      "window": [["A", "WD", "K"], ["A", "WD", "H2"], ["H2", "WD", "H3"], ["H2", "WD", "K"], ["A", "WD", "K"]],
+      "wildsInView": 5,
+      "multiplier": 6,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "WD",
+        "count": 5,
+        "pay": 2000,
+        "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+        "multipliedPay": 12000
+       },
+       {
+        "line": 8,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 0], [2, 1]],
+        "multipliedPay": 60
+       },
+       {
+        "line": 10,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 2], [2, 1], [3, 0], [4, 1]],
+        "multipliedPay": 3000
+       },
+       {
+        "line": 11,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 60
+       },
+       {
+        "line": 12,
+        "symbol": "A",
+        "count": 5,
+        "pay": 150,
+        "positions": [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+        "multipliedPay": 900
+       },
+       {
+        "line": 13,
+        "symbol": "K",
+        "count": 5,
+        "pay": 125,
+        "positions": [[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+        "multipliedPay": 750
+       },
+       {
+        "line": 16,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+        "multipliedPay": 3000
+       },
+       {
+        "line": 17,
+        "symbol": "H3",
+        "count": 5,
+        "pay": 300,
+        "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]],
+        "multipliedPay": 1800
+       }
+      ],
+      "scatter": null,
+      "win": 21570,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [3, 9, 9, 23, 43],
+      "window": [["A", "WD", "K"], ["A", "WD", "H2"], ["H2", "WD", "H3"], ["H2", "WD", "K"], ["A", "WD", "K"]],
+      "wildsInView": 5,
+      "multiplier": 11,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "WD",
+        "count": 5,
+        "pay": 2000,
+        "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+        "multipliedPay": 22000
+       },
+       {
+        "line": 8,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 0], [2, 1]],
+        "multipliedPay": 110
+       },
+       {
+        "line": 10,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 2], [2, 1], [3, 0], [4, 1]],
+        "multipliedPay": 5500
+       },
+       {
+        "line": 11,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 110
+       },
+       {
+        "line": 12,
+        "symbol": "A",
+        "count": 5,
+        "pay": 150,
+        "positions": [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+        "multipliedPay": 1650
+       },
+       {
+        "line": 13,
+        "symbol": "K",
+        "count": 5,
+        "pay": 125,
+        "positions": [[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+        "multipliedPay": 1375
+       },
+       {
+        "line": 16,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+        "multipliedPay": 5500
+       },
+       {
+        "line": 17,
+        "symbol": "H3",
+        "count": 5,
+        "pay": 300,
+        "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]],
+        "multipliedPay": 3300
+       }
+      ],
+      "scatter": null,
+      "win": 39545,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [3, 9, 9, 23, 43],
+      "window": [["A", "WD", "K"], ["A", "WD", "H2"], ["H2", "WD", "H3"], ["H2", "WD", "K"], ["A", "WD", "K"]],
+      "wildsInView": 5,
+      "multiplier": 16,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "WD",
+        "count": 5,
+        "pay": 2000,
+        "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+        "multipliedPay": 32000
+       },
+       {
+        "line": 8,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 0], [2, 1]],
+        "multipliedPay": 160
+       },
+       {
+        "line": 10,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 2], [2, 1], [3, 0], [4, 1]],
+        "multipliedPay": 8000
+       },
+       {
+        "line": 11,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 160
+       },
+       {
+        "line": 12,
+        "symbol": "A",
+        "count": 5,
+        "pay": 150,
+        "positions": [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+        "multipliedPay": 2400
+       },
+       {
+        "line": 13,
+        "symbol": "K",
+        "count": 5,
+        "pay": 125,
+        "positions": [[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+        "multipliedPay": 2000
+       },
+       {
+        "line": 16,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+        "multipliedPay": 8000
+       },
+       {
+        "line": 17,
+        "symbol": "H3",
+        "count": 5,
+        "pay": 300,
+        "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]],
+        "multipliedPay": 4800
+       }
+      ],
+      "scatter": null,
+      "win": 38830,
+      "uncappedWin": 57520,
+      "capReached": true,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 0
+     }
+    ],
+    "freeSpinsPlayed": 3,
+    "finalMultiplier": 16,
+    "totalWin": 100000,
+    "capped": true
+   }
+  },
+  {
+   "description": "Round win cap reached on a spin with five scatters in view. The spin is credited only up to the cap and awards NO extra free spins.",
+   "baseStops": [46, 3, 13, 47, 35],
+   "freeSpinStops": [[21, 6, 9, 8, 37], [21, 6, 9, 8, 37], [21, 6, 9, 8, 37], [21, 6, 9, 8, 37], [3, 9, 9, 23, 43], [3, 9, 9, 23, 43], [28, 20, 21, 6, 17]],
+   "expect": {
+    "spins": [
+     {
+      "type": "base",
+      "stops": [46, 3, 13, 47, 35],
+      "window": [["SC", "H3", "H2"], ["H2", "A", "K"], ["SC", "H3", "H4"], ["A", "H3", "A"], ["SC", "H4", "A"]],
+      "wildsInView": 0,
+      "multiplier": 1,
+      "lineWins": [],
+      "scatter": {
+       "count": 3,
+       "positions": [[0, 0], [2, 0], [4, 0]],
+       "payTotalBets": 2,
+       "pay": 40
+      },
+      "win": 40,
+      "freeSpinsAwarded": 10
+     },
+     {
+      "type": "free",
+      "stops": [21, 6, 9, 8, 37],
+      "window": [["H1", "K", "Q"], ["Q", "H4", "TEN"], ["H2", "WD", "H3"], ["H4", "Q", "H1"], ["TEN", "A", "H4"]],
+      "wildsInView": 1,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [21, 6, 9, 8, 37],
+      "window": [["H1", "K", "Q"], ["Q", "H4", "TEN"], ["H2", "WD", "H3"], ["H4", "Q", "H1"], ["TEN", "A", "H4"]],
+      "wildsInView": 1,
+      "multiplier": 3,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [21, 6, 9, 8, 37],
+      "window": [["H1", "K", "Q"], ["Q", "H4", "TEN"], ["H2", "WD", "H3"], ["H4", "Q", "H1"], ["TEN", "A", "H4"]],
+      "wildsInView": 1,
+      "multiplier": 4,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 7
+     },
+     {
+      "type": "free",
+      "stops": [21, 6, 9, 8, 37],
+      "window": [["H1", "K", "Q"], ["Q", "H4", "TEN"], ["H2", "WD", "H3"], ["H4", "Q", "H1"], ["TEN", "A", "H4"]],
+      "wildsInView": 1,
+      "multiplier": 5,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 6
+     },
+     {
+      "type": "free",
+      "stops": [3, 9, 9, 23, 43],
+      "window": [["A", "WD", "K"], ["A", "WD", "H2"], ["H2", "WD", "H3"], ["H2", "WD", "K"], ["A", "WD", "K"]],
+      "wildsInView": 5,
+      "multiplier": 10,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "WD",
+        "count": 5,
+        "pay": 2000,
+        "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+        "multipliedPay": 20000
+       },
+       {
+        "line": 8,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 0], [2, 1]],
+        "multipliedPay": 100
+       },
+       {
+        "line": 10,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 2], [2, 1], [3, 0], [4, 1]],
+        "multipliedPay": 5000
+       },
+       {
+        "line": 11,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 100
+       },
+       {
+        "line": 12,
+        "symbol": "A",
+        "count": 5,
+        "pay": 150,
+        "positions": [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+        "multipliedPay": 1500
+       },
+       {
+        "line": 13,
+        "symbol": "K",
+        "count": 5,
+        "pay": 125,
+        "positions": [[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+        "multipliedPay": 1250
+       },
+       {
+        "line": 16,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+        "multipliedPay": 5000
+       },
+       {
+        "line": 17,
+        "symbol": "H3",
+        "count": 5,
+        "pay": 300,
+        "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]],
+        "multipliedPay": 3000
+       }
+      ],
+      "scatter": null,
+      "win": 35950,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 5
+     },
+     {
+      "type": "free",
+      "stops": [3, 9, 9, 23, 43],
+      "window": [["A", "WD", "K"], ["A", "WD", "H2"], ["H2", "WD", "H3"], ["H2", "WD", "K"], ["A", "WD", "K"]],
+      "wildsInView": 5,
+      "multiplier": 15,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "WD",
+        "count": 5,
+        "pay": 2000,
+        "positions": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]],
+        "multipliedPay": 30000
+       },
+       {
+        "line": 8,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 0], [1, 0], [2, 1]],
+        "multipliedPay": 150
+       },
+       {
+        "line": 10,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 2], [2, 1], [3, 0], [4, 1]],
+        "multipliedPay": 7500
+       },
+       {
+        "line": 11,
+        "symbol": "A",
+        "count": 3,
+        "pay": 10,
+        "positions": [[0, 1], [1, 0], [2, 1]],
+        "multipliedPay": 150
+       },
+       {
+        "line": 12,
+        "symbol": "A",
+        "count": 5,
+        "pay": 150,
+        "positions": [[0, 0], [1, 1], [2, 1], [3, 1], [4, 0]],
+        "multipliedPay": 2250
+       },
+       {
+        "line": 13,
+        "symbol": "K",
+        "count": 5,
+        "pay": 125,
+        "positions": [[0, 2], [1, 1], [2, 1], [3, 1], [4, 2]],
+        "multipliedPay": 1875
+       },
+       {
+        "line": 16,
+        "symbol": "H2",
+        "count": 5,
+        "pay": 500,
+        "positions": [[0, 1], [1, 1], [2, 0], [3, 1], [4, 1]],
+        "multipliedPay": 7500
+       },
+       {
+        "line": 17,
+        "symbol": "H3",
+        "count": 5,
+        "pay": 300,
+        "positions": [[0, 1], [1, 1], [2, 2], [3, 1], [4, 1]],
+        "multipliedPay": 4500
+       }
+      ],
+      "scatter": null,
+      "win": 53925,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 4
+     },
+     {
+      "type": "free",
+      "stops": [28, 20, 21, 6, 17],
+      "window": [["SC", "J", "Q"], ["SC", "H4", "TEN"], ["SC", "H3", "K"], ["SC", "H3", "H4"], ["SC", "Q", "H3"]],
+      "wildsInView": 0,
+      "multiplier": 15,
+      "lineWins": [],
+      "scatter": {
+       "count": 5,
+       "positions": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]],
+       "payTotalBets": 50,
+       "pay": 1000,
+       "multipliedPay": 15000
+      },
+      "win": 10085,
+      "uncappedWin": 15000,
+      "capReached": true,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 0
+     }
+    ],
+    "freeSpinsPlayed": 7,
+    "finalMultiplier": 15,
+    "totalWin": 100000,
+    "capped": true
+   }
+  },
+  {
+   "description": "A feature in which no free spin wins (the round pays only the triggering spin)",
+   "baseStops": [13, 45, 11, 28, 33],
+   "freeSpinStops": [[6, 31, 25, 39, 19], [39, 3, 19, 31, 21], [24, 14, 32, 37, 31], [23, 25, 3, 5, 24], [41, 21, 31, 36, 31], [34, 30, 27, 20, 30], [39, 0, 3, 24, 29], [19, 12, 20, 37, 20], [27, 41, 25, 23, 1], [25, 34, 33, 23, 11]],
+   "expect": {
+    "spins": [
+     {
+      "type": "base",
+      "stops": [13, 45, 11, 28, 33],
+      "window": [["J", "H1", "A"], ["H3", "WD", "A"], ["TEN", "TEN", "SC"], ["SC", "H2", "H4"], ["H1", "A", "SC"]],
+      "wildsInView": 1,
+      "multiplier": 1,
+      "lineWins": [
+       {
+        "line": 1,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 16,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       },
+       {
+        "line": 17,
+        "symbol": "H1",
+        "count": 2,
+        "pay": 5,
+        "positions": [[0, 1], [1, 1]]
+       }
+      ],
+      "scatter": {
+       "count": 3,
+       "positions": [[2, 2], [3, 0], [4, 2]],
+       "payTotalBets": 2,
+       "pay": 40
+      },
+      "win": 55,
+      "freeSpinsAwarded": 10
+     },
+     {
+      "type": "free",
+      "stops": [6, 31, 25, 39, 19],
+      "window": [["Q", "H4", "TEN"], ["A", "H4", "TEN"], ["J", "Q", "K"], ["K", "H4", "H3"], ["H3", "H1", "TEN"]],
+      "wildsInView": 0,
+      "multiplier": 1,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 9
+     },
+     {
+      "type": "free",
+      "stops": [39, 3, 19, 31, 21],
+      "window": [["A", "TEN", "SC"], ["TEN", "J", "K"], ["J", "H1", "SC"], ["Q", "TEN", "WD"], ["TEN", "K", "Q"]],
+      "wildsInView": 1,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 8
+     },
+     {
+      "type": "free",
+      "stops": [24, 14, 32, 37, 31],
+      "window": [["A", "J", "TEN"], ["TEN", "J", "H1"], ["Q", "H1", "K"], ["TEN", "J", "K"], ["H1", "K", "H3"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 7
+     },
+     {
+      "type": "free",
+      "stops": [23, 25, 3, 5, 24],
+      "window": [["Q", "A", "J"], ["A", "K", "TEN"], ["K", "Q", "TEN"], ["J", "SC", "H3"], ["J", "A", "H2"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 6
+     },
+     {
+      "type": "free",
+      "stops": [41, 21, 31, 36, 31],
+      "window": [["SC", "H1", "H4"], ["H4", "TEN", "H3"], ["TEN", "Q", "H1"], ["H2", "TEN", "J"], ["H1", "K", "H3"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 5
+     },
+     {
+      "type": "free",
+      "stops": [34, 30, 27, 20, 30],
+      "window": [["Q", "TEN", "K"], ["H1", "A", "H4"], ["K", "A", "H2"], ["H3", "J", "A"], ["TEN", "H1", "K"]],
+      "wildsInView": 0,
+      "multiplier": 2,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 4
+     },
+     {
+      "type": "free",
+      "stops": [39, 0, 3, 24, 29],
+      "window": [["A", "TEN", "SC"], ["Q", "H4", "H3"], ["K", "Q", "TEN"], ["WD", "K", "TEN"], ["J", "TEN", "H1"]],
+      "wildsInView": 1,
+      "multiplier": 3,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 3
+     },
+     {
+      "type": "free",
+      "stops": [19, 12, 20, 37, 20],
+      "window": [["J", "H2", "H1"], ["K", "H3", "TEN"], ["H1", "SC", "H3"], ["TEN", "J", "K"], ["H1", "TEN", "K"]],
+      "wildsInView": 0,
+      "multiplier": 3,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 2
+     },
+     {
+      "type": "free",
+      "stops": [27, 41, 25, 23, 1],
+      "window": [["H3", "SC", "J"], ["J", "A", "TEN"], ["J", "Q", "K"], ["H2", "WD", "K"], ["K", "Q", "H2"]],
+      "wildsInView": 1,
+      "multiplier": 4,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 1
+     },
+     {
+      "type": "free",
+      "stops": [25, 34, 33, 23, 11],
+      "window": [["J", "TEN", "H3"], ["H2", "K", "J"], ["H1", "K", "TEN"], ["H2", "WD", "K"], ["H2", "TEN", "Q"]],
+      "wildsInView": 1,
+      "multiplier": 5,
+      "lineWins": [],
+      "scatter": null,
+      "win": 0,
+      "freeSpinsAwarded": 0,
+      "freeSpinsRemaining": 0
+     }
+    ],
+    "freeSpinsPlayed": 10,
+    "finalMultiplier": 5,
+    "totalWin": 55,
+    "capped": false
+   }
+  }
+ ]
+}
