@@ -10,9 +10,9 @@ Start with the [walkthroughs](docs/walkthroughs/README.md) to follow a
 player from opening the page to understanding a spin. If you already have
 the balance on screen, [work through one spin by hand](docs/walkthroughs/README.md#follow-one-spin)
 and continue with [the cost of a spin](docs/walkthroughs/AA-013.md).
-Through card 022 the browser shows the balance. You can run the scoring
-rules with supplied reel stops in [card 022](docs/walkthroughs/AA-022.md).
-Drawing stops and changing the balance during play come later.
+The browser shows the balance. You can [score a spin from five stops](docs/walkthroughs/AA-022.md)
+and [draw those stops on the server](docs/walkthroughs/AA-023.md).
+Placing a bet and changing the balance during play come later.
 
 ## Set up
 
