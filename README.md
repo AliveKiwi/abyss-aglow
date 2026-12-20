@@ -13,8 +13,9 @@ and continue with [the cost of a spin](docs/walkthroughs/AA-013.md).
 The browser shows the balance. In code, the server can
 [check the stake](docs/walkthroughs/AA-024.md) before it
 [draws five stops](docs/walkthroughs/AA-023.md). The rules can
-[score those stops](docs/walkthroughs/AA-022.md). Adding winnings to
-the balance and playing from the browser come later.
+[score those stops](docs/walkthroughs/AA-022.md). For a spin without
+free spins, the server can [add the winnings to the practice balance](docs/walkthroughs/AA-025.md).
+Free-spin rounds and playing from the browser come later.
 
 ## Set up
 
