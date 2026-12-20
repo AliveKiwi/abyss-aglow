@@ -1,0 +1,366 @@
+{
+ "note": "Forced outcomes for QA and for developing the presentation. A non-production game server accepts {\"force\": {\"stops\": [...]}} on a spin or free-spin request (see server-api.md). Free-spin expectations assume a multiplier of 1 before the spin.",
+ "scenarios": [
+  {
+   "id": "base_no_win",
+   "reelSet": "base",
+   "stops": [33, 41, 22, 4, 16],
+   "tests": "A losing spin with no scatters",
+   "why": "Baseline: reels stop, nothing is highlighted, balance drops by the bet.",
+   "expect": {
+    "win": 0,
+    "winInTotalBets": 0,
+    "lines": 0,
+    "scatters": 0,
+    "wilds": 0,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_win_below_bet",
+   "reelSet": "base",
+   "stops": [31, 22, 15, 2, 33],
+   "tests": "A win smaller than the bet",
+   "why": "Small-win tier; no celebration beyond the small jingle.",
+   "expect": {
+    "win": 10,
+    "winInTotalBets": 0.5,
+    "lines": 1,
+    "scatters": 1,
+    "wilds": 0,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_win_medium",
+   "reelSet": "base",
+   "stops": [1, 29, 45, 0, 34],
+   "tests": "A win between 1x and 5x the bet on several lines",
+   "why": "All-lines display followed by the line cycle.",
+   "expect": {
+    "win": 55,
+    "winInTotalBets": 2.75,
+    "lines": 7,
+    "scatters": 2,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_win_large",
+   "reelSet": "base",
+   "stops": [20, 45, 40, 3, 45],
+   "tests": "A win between 5x and 20x the bet",
+   "why": "Large-win tier (this one sits at its lower edge, exactly 5x).",
+   "expect": {
+    "win": 100,
+    "winInTotalBets": 5,
+    "lines": 3,
+    "scatters": 0,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_big_win",
+   "reelSet": "base",
+   "stops": [13, 23, 36, 30, 34],
+   "tests": "A base-game win of 20x the bet or more",
+   "why": "BIG WIN presentation without a feature.",
+   "expect": {
+    "win": 405,
+    "winInTotalBets": 20.25,
+    "lines": 3,
+    "scatters": 1,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_mega_win",
+   "reelSet": "base",
+   "stops": [3, 14, 3, 43, 4],
+   "tests": "A base-game win of 50x the bet or more",
+   "why": "BIG -> MEGA upgrade.",
+   "expect": {
+    "win": 1060,
+    "winInTotalBets": 53,
+    "lines": 5,
+    "scatters": 1,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_wild_substitutes",
+   "reelSet": "base",
+   "stops": [34, 14, 21, 35, 36],
+   "tests": "A line completed by a wild",
+   "why": "The wild animates as part of the winning line.",
+   "expect": {
+    "win": 10,
+    "winInTotalBets": 0.5,
+    "lines": 1,
+    "scatters": 0,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_tease_12",
+   "reelSet": "base",
+   "stops": [16, 28, 23, 9, 14],
+   "tests": "Scatters on reels 1 and 2 only",
+   "why": "Anticipation on reels 3, 4 and 5 with no trigger: the longest tease.",
+   "expect": {
+    "win": 0,
+    "winInTotalBets": 0,
+    "lines": 0,
+    "scatters": 2,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_tease_15",
+   "reelSet": "base",
+   "stops": [46, 36, 34, 3, 2],
+   "tests": "Scatters on reels 1 and 5 only",
+   "why": "No anticipation at all: the second scatter lands on the last reel.",
+   "expect": {
+    "win": 40,
+    "winInTotalBets": 2,
+    "lines": 1,
+    "scatters": 2,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_tease_34",
+   "reelSet": "base",
+   "stops": [48, 14, 12, 28, 42],
+   "tests": "Scatters on reels 3 and 4 only",
+   "why": "Anticipation on reel 5 only.",
+   "expect": {
+    "win": 15,
+    "winInTotalBets": 0.75,
+    "lines": 3,
+    "scatters": 2,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_trigger_3",
+   "reelSet": "base",
+   "stops": [46, 3, 13, 47, 35],
+   "tests": "3 scatters on reels 1, 3 and 5",
+   "why": "Trigger with anticipation on reels 4 and 5 (two scatters are down after reel 3).",
+   "expect": {
+    "win": 40,
+    "winInTotalBets": 2,
+    "lines": 0,
+    "scatters": 3,
+    "wilds": 0,
+    "freeSpinsAwarded": 10
+   }
+  },
+  {
+   "id": "base_trigger_3_early",
+   "reelSet": "base",
+   "stops": [46, 28, 16, 5, 43],
+   "tests": "3 scatters on reels 1, 2 and 3",
+   "why": "Trigger is certain after reel 3; reels 4 and 5 still anticipate (a 4th or 5th scatter changes the award).",
+   "expect": {
+    "win": 40,
+    "winInTotalBets": 2,
+    "lines": 0,
+    "scatters": 3,
+    "wilds": 0,
+    "freeSpinsAwarded": 10
+   }
+  },
+  {
+   "id": "base_trigger_4",
+   "reelSet": "base",
+   "stops": [46, 44, 18, 28, 3],
+   "tests": "4 scatters",
+   "why": "15 free spins and the 10x scatter pay.",
+   "expect": {
+    "win": 200,
+    "winInTotalBets": 10,
+    "lines": 0,
+    "scatters": 4,
+    "wilds": 1,
+    "freeSpinsAwarded": 15
+   }
+  },
+  {
+   "id": "free_no_win_no_wild",
+   "reelSet": "freeSpins",
+   "stops": [31, 15, 12, 11, 12],
+   "tests": "A free spin with no wild and no win",
+   "why": "Multiplier stays, nothing to present, next spin starts.",
+   "expect": {
+    "win": 0,
+    "winInTotalBets": 0,
+    "lines": 0,
+    "scatters": 0,
+    "wilds": 0,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "free_wild_no_win",
+   "reelSet": "freeSpins",
+   "stops": [21, 6, 9, 8, 37],
+   "tests": "A wild lands but the spin does not win",
+   "why": "The orb still flies and the multiplier still goes up: a wild counts whether or not it wins.",
+   "expect": {
+    "win": 0,
+    "winInTotalBets": 0,
+    "lines": 0,
+    "scatters": 0,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "free_two_wilds_win",
+   "reelSet": "freeSpins",
+   "stops": [39, 37, 16, 24, 3],
+   "tests": "Two wilds and a win",
+   "why": "Two orbs, staggered; the win is paid at the multiplier AFTER both have landed.",
+   "expect": {
+    "win": 30,
+    "winInTotalBets": 1.5,
+    "lines": 1,
+    "scatters": 1,
+    "wilds": 2,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "free_three_wilds",
+   "reelSet": "freeSpins",
+   "stops": [18, 10, 18, 24, 43],
+   "tests": "Three wilds in one spin",
+   "why": "Multiplier jumps by 3.",
+   "expect": {
+    "win": 20,
+    "winInTotalBets": 1,
+    "lines": 1,
+    "scatters": 0,
+    "wilds": 3,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "free_retrigger",
+   "reelSet": "freeSpins",
+   "stops": [21, 11, 20, 6, 15],
+   "tests": "3 scatters during free spins",
+   "why": "Retrigger banner, +10 on the counter, multiplier kept.",
+   "expect": {
+    "win": 40,
+    "winInTotalBets": 2,
+    "lines": 0,
+    "scatters": 3,
+    "wilds": 0,
+    "freeSpinsAwarded": 10
+   }
+  },
+  {
+   "id": "free_tease",
+   "reelSet": "freeSpins",
+   "stops": [41, 16, 19, 30, 18],
+   "tests": "Scatters on two early reels, no retrigger",
+   "why": "Anticipation also runs inside the feature.",
+   "expect": {
+    "win": 55,
+    "winInTotalBets": 2.75,
+    "lines": 2,
+    "scatters": 2,
+    "wilds": 0,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_win_19_75x",
+   "reelSet": "base",
+   "stops": [9, 12, 19, 45, 20],
+   "tests": "A win of 19.75x the bet",
+   "why": "Boundary: the largest ordinary win. Must use the large tier, NOT the big-win sequence.",
+   "expect": {
+    "win": 395,
+    "winInTotalBets": 19.75,
+    "lines": 7,
+    "scatters": 0,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "base_win_20x",
+   "reelSet": "base",
+   "stops": [12, 11, 1, 40, 6],
+   "tests": "A win of exactly 20x the bet",
+   "why": "Boundary: the smallest big win. Must start the BIG WIN sequence.",
+   "expect": {
+    "win": 400,
+    "winInTotalBets": 20,
+    "lines": 4,
+    "scatters": 0,
+    "wilds": 1,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "free_retrigger_5",
+   "reelSet": "freeSpins",
+   "stops": [28, 20, 21, 6, 17],
+   "tests": "Five scatters during free spins",
+   "why": "Retrigger of 25 spins: the banner must read +25, not +10.",
+   "expect": {
+    "win": 1000,
+    "winInTotalBets": 50,
+    "lines": 0,
+    "scatters": 5,
+    "wilds": 0,
+    "freeSpinsAwarded": 25
+   }
+  },
+  {
+   "id": "free_largest_screen",
+   "reelSet": "freeSpins",
+   "stops": [15, 9, 9, 23, 33],
+   "tests": "The best-paying free-spin screen",
+   "why": "Largest single screen in the game: 181x the bet before the multiplier.",
+   "expect": {
+    "win": 21720,
+    "winInTotalBets": 1086,
+    "lines": 8,
+    "scatters": 0,
+    "wilds": 5,
+    "freeSpinsAwarded": 0
+   }
+  },
+  {
+   "id": "free_five_wilds_line",
+   "reelSet": "freeSpins",
+   "stops": [3, 9, 9, 23, 43],
+   "tests": "Five wilds on the middle row",
+   "why": "Five-wild line and multiplier +5 in one spin. Repeat it three times after a 3-scatter trigger to reach the 5,000x cap (see the cap rounds in test-vectors.json).",
+   "expect": {
+    "win": 21570,
+    "winInTotalBets": 1078.5,
+    "lines": 8,
+    "scatters": 0,
+    "wilds": 5,
+    "freeSpinsAwarded": 0,
+    "note": "win shown is for a multiplier of 1 before the spin (x6 after the five wilds)"
+   }
+  }
+ ]
+}
