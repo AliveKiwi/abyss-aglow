@@ -16,7 +16,8 @@ The browser shows the balance. In code, the server can
 [score those stops](docs/walkthroughs/AA-022.md). The server can
 [pay a finished round](docs/walkthroughs/AA-025.md) or
 [keep a round open](docs/walkthroughs/AA-026.md) when free spins remain.
-Playing those free spins and starting a spin from the browser come later.
+You can now [send a paid spin over HTTP](docs/walkthroughs/AA-027.md).
+The Spin button and playing free spins come later.
 
 ## Set up
 
@@ -73,5 +74,12 @@ The first reply includes a session ID, a balance of 125,000 minor units,
 the game settings and `round: null`. Repeat the request to retrieve the
 same session's current balance and any open round. Changing the token
 opens a separate session. Restarting the API clears all practice sessions.
+
+For a paid spin, send `POST /spin` to the API or `POST /api/spin` through
+Vite. Send the `sessionId` returned by startup, a fresh `requestId` for
+the press and the `lineBet` in cents. The server chooses the symbols.
+Each accepted request can cost a stake, even if its ID was used before.
+[Replay one spin on a temporary server](docs/walkthroughs/AA-027.md#6-replay-the-requests)
+to see the result without changing the page's practice balance.
 
 Press Ctrl+C in each terminal to stop the servers.

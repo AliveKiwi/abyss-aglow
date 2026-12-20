@@ -10,16 +10,21 @@ type Session = {
 export type SessionStore = ReturnType<typeof createSessionStore>
 
 export function createSessionStore(createId: () => string = randomUUID) {
-  const sessions = new Map<string, Session>()
+  const byToken = new Map<string, Session>()
+  const byId = new Map<string, Session>()
 
   return {
     open(sessionToken: string): Session {
-      const existing = sessions.get(sessionToken)
+      const existing = byToken.get(sessionToken)
       if (existing) return existing
 
       const session = { sessionId: createId(), balance: 125_000, round: null }
-      sessions.set(sessionToken, session)
+      byToken.set(sessionToken, session)
+      byId.set(session.sessionId, session)
       return session
+    },
+    findById(sessionId: string) {
+      return byId.get(sessionId)
     },
   }
 }

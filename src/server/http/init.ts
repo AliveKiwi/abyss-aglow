@@ -1,10 +1,7 @@
 import type { InitReply, InitRequest } from '../../protocol/init'
 import { getPublicConfig } from '../session/config'
 import type { SessionStore } from '../session/open'
-
-function hasText(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { hasText } from './has-text'
 
 function isInitRequest(body: unknown, gameId: string): body is InitRequest {
   if (typeof body !== 'object' || body === null) return false
