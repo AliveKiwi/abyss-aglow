@@ -7,6 +7,9 @@ test.each([
   ['src/client/main.ts', 'node:fs'],
   ['src/client/main.ts', 'src/server/address'],
   ['src/server/main.ts', 'reference/handoff/data.json'],
+  ['src/server/main.ts', './http/forced-stops.ts'],
+  ['src/server/http/server.ts', './forced-stops'],
+  ['src/server/http/forced-stops.ts', '../../../tests/fixtures/qa-forcing.json'],
   ['src/protocol/reply.ts', '../server/address'],
   ['src/rules/score.ts', 'pixi.js'],
   ['src/client/app/title.ts', '../../rules/score'],
@@ -25,6 +28,7 @@ test.each([
   ['src/client/main.ts', '../game-data/abyss-aglow.math.json'],
   ['src/server/main.ts', '../rules/score'],
   ['src/server/main.ts', '../protocol/reply'],
+  ['src/server/http/forced-stops.test.ts', './forced-stops'],
   ['src/rules/score.ts', '../game-data/abyss-aglow.math.json'],
   ['src/rules/score.test.ts', '../../tests/fixtures/test-vectors.json'],
 ])('%s may import %s', (file, specifier) => {

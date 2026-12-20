@@ -20,6 +20,7 @@ export function allowedImport(file: string, specifier: string) {
   const isTest = file.endsWith('.test.ts')
   if (specifier.startsWith('.')) {
     const target = projectPath(resolve(dirname(file), specifier))
+    if (!isTest && target.replace(/\.[jt]s$/, '') === 'src/server/http/forced-stops') return false
     if (isTest && target.startsWith('tests/fixtures/')) return true
     const [root, destination] = target.split('/')
     return root === 'src' && Boolean(allowedLayers[layer]?.includes(destination))

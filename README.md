@@ -87,3 +87,11 @@ session and clear when the API restarts.
 to see the result without changing the page's practice balance.
 
 Press Ctrl+C in each terminal to stop the servers.
+
+## Reproduce a known screen in tests
+
+Run `npm test -- src/server/http/forced-stops.test.ts` to check a loss,
+an Angler Wild win and a three-scatter trigger. The tests start their
+own listeners. Only the test server accepts `force.stops`. The regular
+server rejects it with HTTP 400 before taking a stake.
+[Compare both servers with the same request](docs/walkthroughs/AA-029.md#6-replay-the-three-requests).

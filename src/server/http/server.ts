@@ -1,7 +1,7 @@
 import { createServer, type ServerResponse } from 'node:http'
 import { json } from 'node:stream/consumers'
 import type { IntegerDraw } from '../rounds/stops'
-import { createSessionStore } from '../session/open'
+import { createSessionStore, type SessionStore } from '../session/open'
 import { init } from './init'
 import { spin } from './spin'
 
@@ -11,6 +11,10 @@ function sendJson(response: ServerResponse, body: unknown) {
 }
 
 export function createGameServer(sessions = createSessionStore(), draw?: IntegerDraw) {
+  return createHttpServer(sessions, spin, draw)
+}
+
+export function createHttpServer(sessions: SessionStore, handleSpin: typeof spin, draw?: IntegerDraw) {
   return createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       return sendJson(response, { ok: true })
@@ -20,7 +24,7 @@ export function createGameServer(sessions = createSessionStore(), draw?: Integer
       const body = await json(request).catch(() => null)
       const reply = request.url === '/init'
         ? init(body, sessions)
-        : await spin(body, sessions, draw)
+        : await handleSpin(body, sessions, draw)
       if (!reply) {
         response.writeHead(400).end()
         return

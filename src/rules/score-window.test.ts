@@ -1,14 +1,12 @@
 import { expect, test } from 'vitest'
-import qa from '../../tests/fixtures/qa-forcing.json' with { type: 'json' }
+import { baseStops } from '../../tests/fixtures/base-stops'
 import vectors from '../../tests/fixtures/test-vectors.json' with { type: 'json' }
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { scoreWindow } from './score-window'
 import { buildWindow } from './window'
 
 function baseWindow(id: string) {
-  const scenario = qa.scenarios.find(example => example.id === id)
-  if (!scenario || scenario.reelSet !== 'base') throw new Error(`Missing base scenario: ${id}`)
-  return buildWindow(gameData.reelSets.base, scenario.stops)
+  return buildWindow(gameData.reelSets.base, baseStops(id))
 }
 
 test('the handoff supplies all 24 window examples', () => {

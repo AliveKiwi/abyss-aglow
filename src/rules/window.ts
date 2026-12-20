@@ -1,10 +1,12 @@
 export type ReelStrip = readonly string[]
 export type ReelWindow = readonly (readonly string[])[]
 
+export function isReelStop(strip: ReelStrip, stop: unknown): stop is number {
+  return typeof stop === 'number' && Number.isInteger(stop) && stop >= 0 && stop < strip.length
+}
+
 export function readReel(strip: ReelStrip, topStop: number) {
-  if (!Number.isInteger(topStop) || topStop < 0 || topStop >= strip.length) {
-    throw new RangeError('Invalid reel stop')
-  }
+  if (!isReelStop(strip, topStop)) throw new RangeError('Invalid reel stop')
 
   return [0, 1, 2].map(rowIndex => {
     const stripIndex = (topStop + rowIndex) % strip.length
