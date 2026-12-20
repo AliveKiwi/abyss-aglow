@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { serverAddress } from './address'
 import { handleRequest } from './http/health'
 
-createServer(handleRequest).listen(3000, '127.0.0.1')
+createServer(handleRequest).listen(serverAddress)
