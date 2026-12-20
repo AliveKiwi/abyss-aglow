@@ -32,6 +32,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-014 | [Read three symbols from one reel](AA-014.md) | A slice at the final stop returned one symbol. Wrapping the starting stop also hid invalid input. |
 | AA-015 | [Build the five-reel window](AA-015.md) | The first column matched, but four were missing. Each reel needed its own stop. |
 | AA-016 | [Trace one of the 20 paylines](AA-016.md) | Using the line number as an index selected the next path and left line 20 with no path. |
+| AA-017 | [Pay a matching run from the left](AA-017.md) | Returning zero passed both misses. The Octopus pair exposed the missing payout. |
 
 ## Find a card in Git
 
