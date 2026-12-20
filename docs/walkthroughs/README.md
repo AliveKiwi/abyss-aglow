@@ -31,6 +31,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-013 | [Convert a line bet to a total stake](AA-013.md) | Both a fraction and a bet between levels produced whole totals, so we had to check the input first. |
 | AA-014 | [Read three symbols from one reel](AA-014.md) | A slice at the final stop returned one symbol. Wrapping the starting stop also hid invalid input. |
 | AA-015 | [Build the five-reel window](AA-015.md) | The first column matched, but four were missing. Each reel needed its own stop. |
+| AA-016 | [Trace one of the 20 paylines](AA-016.md) | Using the line number as an index selected the next path and left line 20 with no path. |
 
 ## Find a card in Git
 
