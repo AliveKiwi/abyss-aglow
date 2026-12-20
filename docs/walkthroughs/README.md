@@ -10,6 +10,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-002 | [Display the game name with Vitest](AA-002.md) | The function returned the right title while the browser tab stayed blank. |
 | AA-003 | [Answer a health check on a local server](AA-003.md) | `GET /health` returned `404`. |
 | AA-004 | [Reach the server from the browser](AA-004.md) | Vite returned HTML with `200 OK` instead of the health JSON. |
+| AA-005 | [Keep browser and server imports separate](AA-005.md) | The browser could import server code. |
 
 ## Find a card in Git
 
