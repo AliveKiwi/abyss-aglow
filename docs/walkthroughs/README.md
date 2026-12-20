@@ -33,6 +33,7 @@ Start with [card 001](AA-001.md). Each walkthrough follows the original chat thr
 | AA-015 | [Build the five-reel window](AA-015.md) | The first column matched, but four were missing. Each reel needed its own stop. |
 | AA-016 | [Trace one of the 20 paylines](AA-016.md) | Using the line number as an index selected the next path and left line 20 with no path. |
 | AA-017 | [Pay a matching run from the left](AA-017.md) | Returning zero passed both misses. The Octopus pair exposed the missing payout. |
+| AA-018 | [Choose the better wild payout](AA-018.md) | A tie paid 10 credits correctly but left the third winning cell out of the result. |
 
 ## Find a card in Git
 

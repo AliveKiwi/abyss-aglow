@@ -1,7 +1,10 @@
+import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { tracePayline } from './paylines'
 
 type Line = Readonly<ReturnType<typeof tracePayline>>
 type Paytable = Record<string, Partial<Record<number, number>>>
+
+const { wild, scatter } = gameData
 
 const noWin = Object.freeze({
   symbol: null,
@@ -10,13 +13,10 @@ const noWin = Object.freeze({
   positions: Object.freeze([]),
 })
 
-export function scoreLine(cells: Line, paytable: Paytable) {
-  if (cells.length === 0) return noWin
-
-  const symbol = cells[0].symbol
+function scoreAs(cells: Line, paytable: Paytable, symbol: string) {
   let count = 0
   for (const cell of cells) {
-    if (cell.symbol !== symbol) break
+    if (cell.symbol !== symbol && cell.symbol !== wild.symbol) break
     count++
   }
 
@@ -25,4 +25,17 @@ export function scoreLine(cells: Line, paytable: Paytable) {
 
   const positions = cells.slice(0, count).map(cell => cell.position)
   return { symbol, count, pay, positions }
+}
+
+export function scoreLine(cells: Line, paytable: Paytable) {
+  const first = cells[0]?.symbol
+  if (!first || first === scatter.symbol) return noWin
+  if (first !== wild.symbol) return scoreAs(cells, paytable, first)
+
+  const wildOnly = scoreAs(cells, paytable, wild.symbol)
+  const target = cells.find(cell => cell.symbol !== wild.symbol)?.symbol
+  if (!target || !wild.substitutesFor.includes(target)) return wildOnly
+
+  const substituted = scoreAs(cells, paytable, target)
+  return substituted.pay >= wildOnly.pay ? substituted : wildOnly
 }
