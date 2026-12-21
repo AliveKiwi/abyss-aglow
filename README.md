@@ -28,7 +28,9 @@ and the last spin pays only the amount that still fits. The result
 [keeps the scatter positions and awards no extra turns](docs/walkthroughs/AA-038.md).
 The tests [replay six complete rounds](docs/walkthroughs/AA-039.md) from
 the paid spin through the last free spin.
-The server's free-spin endpoint and the Spin button come later.
+The server can [play the next free spin](docs/walkthroughs/AA-040.md)
+at the saved bet. Paying the completed feature into the balance and
+adding the Spin button come later.
 
 ## Set up
 
@@ -95,6 +97,14 @@ new request ID for a new press. Saved replies last for the in-memory
 session and clear when the API restarts.
 [Replay one spin on a temporary server](docs/walkthroughs/AA-027.md#6-replay-the-requests)
 to see the result without changing the page's practice balance.
+
+When the paid spin awards free spins, send `POST /freespin` to the API
+or `POST /api/freespin` through Vite. Include the same `sessionId`, a new
+`requestId` and the paid reply's `round.id` as `roundId`. Reuse all three
+IDs to retry that turn. The server keeps the original line bet. While
+the round is open, `round.totalWin` includes the paid win and all free
+wins so far. The available balance stays at its value after the stake.
+[Try a free spin and a wrong round ID](docs/walkthroughs/AA-040.md#5-replay-the-requests).
 
 Press Ctrl+C in each terminal to stop the servers.
 

@@ -1,13 +1,15 @@
-import type { PaidSpin, Round } from './round'
+import type { FreeSpin, PaidSpin, Round } from './round'
 
-export type SpinRequest = {
+export type SpinIds = {
   sessionId: string
   requestId: string
-  lineBet: number
 }
 
+export type SpinRequest = SpinIds & { lineBet: number }
+export type FreeSpinRequest = SpinIds & { roundId: string }
+
 type SpinError = {
-  code: 'SESSION_EXPIRED' | 'INVALID_BET' | 'INSUFFICIENT_FUNDS' | 'ROUND_IN_PROGRESS'
+  code: 'SESSION_EXPIRED' | 'INVALID_BET' | 'INSUFFICIENT_FUNDS' | 'ROUND_IN_PROGRESS' | 'NO_ROUND_IN_PROGRESS'
   message: string
   retryable: false
 } | {
@@ -20,5 +22,5 @@ export type SpinReply = {
   requestId: string
   balance: number
   round: Round
-  spin: PaidSpin
+  spin: PaidSpin | FreeSpin
 } | { error: SpinError }

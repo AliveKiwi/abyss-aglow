@@ -2,6 +2,7 @@ import { createServer, type ServerResponse } from 'node:http'
 import { json } from 'node:stream/consumers'
 import type { IntegerDraw } from '../rounds/stops'
 import { createSessionStore, type SessionStore } from '../session/open'
+import { freeSpin } from './free-spin'
 import { init } from './init'
 import { spin } from './spin'
 
@@ -11,25 +12,29 @@ function sendJson(response: ServerResponse, body: unknown) {
   response.end(JSON.stringify(body))
 }
 
-/** Created by AA-009. Modified by AA-027, AA-028, AA-029. */
+/** Created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040. */
 export function createGameServer(sessions = createSessionStore(), draw?: IntegerDraw) {
-  return createHttpServer(sessions, spin, draw)
+  return createHttpServer(sessions, { '/spin': spin, '/freespin': freeSpin }, draw)
 }
 
-/** Created by AA-029. */
-export function createHttpServer(sessions: SessionStore, handleSpin: typeof spin, draw?: IntegerDraw) {
-  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029.
+/** Created by AA-029. Modified by AA-040. */
+export function createHttpServer(
+  sessions: SessionStore,
+  handlers: { '/spin': typeof spin, '/freespin': typeof freeSpin },
+  draw?: IntegerDraw,
+) {
+  const routes: Record<string, typeof init | typeof spin> = { '/init': init, ...handlers }
+  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040.
   return createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       return sendJson(response, { ok: true })
     }
 
-    if (request.method === 'POST' && (request.url === '/init' || request.url === '/spin')) {
+    const path = request.url
+    if (request.method === 'POST' && path && Object.hasOwn(routes, path)) {
       // Callback created by AA-009.
       const body = await json(request).catch(() => null)
-      const reply = request.url === '/init'
-        ? init(body, sessions)
-        : await handleSpin(body, sessions, draw)
+      const reply = await routes[path](body, sessions, draw)
       if (!reply) {
         response.writeHead(400).end()
         return

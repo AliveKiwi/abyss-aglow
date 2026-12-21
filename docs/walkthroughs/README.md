@@ -9,6 +9,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
+| How does the server play a free spin without taking another stake? | [040 · Complete round](AA-040.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -47,7 +48,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 039**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 040**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -65,7 +66,9 @@ Go back to the end of spin 6 at 82,940 credits and ×14. This time land [five sc
 
 Four of the [six scripted rounds](AA-039.md) start with our 55-credit paid spin. Try round 2. Three scatters on free spin 7 leave 13 turns at ×5. The next three Anglers take the meter to ×8, so five winning lines worth 170 credits pay **1,360 credits**. Round 2 ends at 2,715 credits. Round 6 starts the same way and ends with just the original 55 credits.
 
-A [separate test server](AA-029.md) can reproduce the same paid screen from five chosen stops. The regular server refuses requests that choose stops. A [clean loss](AA-030.md) also leaves $1,249.00 available, but reopening that session shows no round to resume. Free spins run in the rules tests. The server's free-spin endpoint and the Spin button come later.
+A [separate test server](AA-029.md) can reproduce a paid or free screen from five chosen stops. The regular server refuses requests that choose stops. A [clean loss](AA-030.md) also leaves $1,249.00 available, but reopening that session shows no round to resume.
+
+Now [ask the server for the first free spin](AA-040.md). Two Anglers and three Aces add $1.50. After spin 5 that would bring the round to $2.75 + $1.50 = $4.25. Card 040 starts with a different paid screen where only the scatters win, so its round reaches $2.00 + $1.50 = **$3.50**. Both leave $1,249.00 available and nine free spins remaining.
 
 ## Milestone 01 — Boot
 
@@ -140,6 +143,14 @@ Follow the paid spin into Deep Dive. Start with the original bet, count how many
 | AA-037 | [Credit only the space below the cap](AA-037.md) | All eight lines were right, but only 38,830 of their 57,520 credits fit. A separate example caught seven extra turns when the win reached the limit exactly. |
 | AA-038 | [Cancel a retrigger at maximum win](AA-038.md) | The round ended with zero turns left, yet the spin promised 25 more. Checking both counters caught the false award and kept the original 10 turns on record. |
 | AA-039 | [Prove all six scripted rounds](AA-039.md) | Resetting the meter after the retrigger would halve the next win. Checking the state after every turn caught the mistake one spin earlier. |
+
+## Milestone 06 — Complete round
+
+Follow the open round on the server. Check what the player can spend, what the round has earned and which turn comes next.
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-040 | [Serve the next free spin](AA-040.md) | Treating 200 cents as 200 credits left the first free win correct at 150 cents and inflated the round from 350 to 1,150 cents. Reopening after a wrong round ID confirmed nine turns remained. |
 
 ## Find a card in Git
 

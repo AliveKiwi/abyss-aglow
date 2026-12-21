@@ -3,19 +3,10 @@ import { anglerWin, scriptedDraw } from '../../../tests/fixtures/paid-spin'
 import type { SpinRequest } from '../../protocol/spin'
 import { createSessionStore } from '../session/open'
 import { createGameServer } from './server'
-import { listenForTest } from './test-listener'
+import { listenForTest, post } from './test-listener'
 
 const startup = { sessionToken: 'token-a', gameId: 'abyss-aglow', clientVersion: '1.0.0' }
 const bet: SpinRequest = { sessionId: 's-8f2c', requestId: 'c1f0a2', lineBet: 5 }
-
-/** Created by AA-027. */
-function post(origin: string, path: string, body: unknown) {
-  return fetch(origin + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-}
 
 // Created by AA-027.
 test('POST /spin returns the Angler win on line 16 and saves the new balance', async () => {
