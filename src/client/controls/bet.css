@@ -1,0 +1,45 @@
+#bet-minus {
+  --icon: url('/assets/art/ui/icons/icon_minus.png');
+}
+
+#bet-plus {
+  --icon: url('/assets/art/ui/icons/icon_plus.png');
+}
+
+#bet button {
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The button art includes a 12px shadow margin around its 96px face. */
+#bet button::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -12.5%;
+  background: var(--icon) center / 60% no-repeat,
+    url('/assets/art/ui/buttons/btn_round.png') center / contain no-repeat;
+}
+
+#bet button:enabled:active::before {
+  background-image: var(--icon), url('/assets/art/ui/buttons/btn_round_pressed.png');
+  transform: scale(0.96);
+}
+
+#bet button:disabled {
+  cursor: default;
+}
+
+#bet button:disabled::before {
+  background-image: var(--icon), url('/assets/art/ui/buttons/btn_round_disabled.png');
+  opacity: 0.65;
+}
+
+#bet button:focus-visible {
+  outline: 5px solid #b4fcff;
+  outline-offset: 4px;
+}

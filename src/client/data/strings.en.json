@@ -3,6 +3,8 @@
   "ui": {
     "balance": "BALANCE",
     "totalBet": "TOTAL BET",
+    "decreaseBet": "Decrease bet",
+    "increaseBet": "Increase bet",
     "win": "WIN",
     "lureMultiplier": "LURE MULTIPLIER",
     "freeSpins": "FREE SPINS",

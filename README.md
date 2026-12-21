@@ -1,9 +1,9 @@
 # Abyss Aglow
 
 This practice game loads a session from a local Node server. The browser
-shows the simulated balance and the latest symbols from any round the
-server returns. The browser and the example below use the same `practice-a`
-token.
+shows the simulated balance and lets you choose the cost of a spin.
+When a round needs attention, it shows the latest symbols and the original
+stake. The browser and the example below use the same `practice-a` token.
 
 ## Learn how the slot works
 
@@ -44,8 +44,8 @@ behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048
 on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md),
 [draws the reel frame](docs/walkthroughs/AA-050.md) and
 [places all 15 returned symbols](docs/walkthroughs/AA-051.md).
-The session stays open when you turn the screen. The bet controls
-and Spin button come later.
+You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md).
+Turning the screen preserves the selection. The Spin button comes later.
 
 ## Set up
 
@@ -84,9 +84,15 @@ npm run dev
 Open the local URL printed by Vite, usually <http://localhost:5173/>.
 The progress bar counts the base pictures as they load. Once they're
 ready, the page shows **STARTING GAME…** until the session and canvas
-are ready, then **BALANCE** and **$1,250.00** for a new session.
-If an image or the API is unavailable, the page shows an error without
-an amount. Restore the missing file or restart the API and reload.
+are ready. A new session shows **$1,250.00** under **BALANCE** and
+**$1.00** under **TOTAL BET**. If a base picture or the API is unavailable,
+the page shows an error and hides the controls. Restore the missing file
+or restart the API and reload.
+
+Press **+** once for $2.00, then **−** to return to $1.00. The 15 choices
+run from $0.20 to $100.00. Choosing a bet leaves the balance alone.
+A fresh page uses the default again unless the server returns a round.
+In that case, both buttons stay disabled at the stake that started it.
 
 The reels start empty when there is no saved round. To see a result,
 [replay the three-scatter example](docs/walkthroughs/AA-051.md#5-replay-the-three-scatter-screen)

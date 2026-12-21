@@ -20,6 +20,7 @@ Only tests use these fixed reel stops and expected outcomes.
 The [English labels, messages and rules](../src/client/data/strings.en.json)
 come from `gdd/strings.en.json` in the Abyss Aglow studio handoff.
 Card 049 added the startup message and the artwork reload instructions.
+Card 052 added the accessible names for the two bet buttons.
 
 ## Browser renderer
 
@@ -46,3 +47,11 @@ base backgrounds in WebP, the wide and stacked logos, the reel panel and
 standard frame, and the 11 static symbols. The logos, reel pieces and
 symbols use PNG. Check the source terms before using the artwork outside
 this practice project.
+
+## Bet controls
+
+The [round button in its normal, pressed and disabled states](../public/assets/art/ui/buttons/)
+and the [plus and minus icons](../public/assets/art/ui/icons/) are five
+unchanged PNG files from `art/ui/buttons/` and `art/ui/icons/` in the
+Abyss Aglow studio handoff. The [button styles](../src/client/controls/bet.css)
+use them on the HTML controls.

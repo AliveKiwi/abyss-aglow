@@ -10,7 +10,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
-| How does the browser prepare the screen and draw the symbols the server sends? | [047–051 · First playable](AA-047.md) |
+| How does the browser draw the reels and let the player choose a bet? | [047–052 · First playable](AA-047.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -49,7 +49,9 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 051**, the browser can open a practice session, [prepare a drawing surface](AA-047.md), [fit the game to the screen](AA-048.md), [load the base artwork](AA-049.md), [draw the frame](AA-050.md) and [place the latest 15 symbols](AA-051.md). A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 052**, the browser can open a practice session, [prepare a drawing surface](AA-047.md), [fit the game to the screen](AA-048.md), [load the base artwork](AA-049.md), [draw the frame](AA-050.md) and [place the latest 15 symbols](AA-051.md). The player can [choose a stake](AA-052.md) without spending any balance.
+
+A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -173,7 +175,7 @@ Follow the open round on the server. Check what the player can spend, what the r
 
 ## Milestone 07 — First playable
 
-Start with the surface that will hold the reels. Follow the same player through a resize and a display restart, then see what happens when a symbol picture goes missing.
+Start with the surface that will hold the reels. Follow the same player through a resize and a display restart, then place the symbols and choose the cost of a spin.
 
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
@@ -182,6 +184,7 @@ Start with the surface that will hold the reels. Follow the same player through 
 | AA-049 | [Load just the base artwork](AA-049.md) | Holding back the Wild left the bar at 94%. Removing its file stopped startup, and a late Octopus could no longer hide the reload message. |
 | AA-050 | [Draw the empty reel frame](AA-050.md) | Measuring from the gold border shifted every cell by 40 pixels in landscape and 36 in portrait. The opening has its own top-left corner. |
 | AA-051 | [Place the 15 returned symbols](AA-051.md) | Reading columns straight across put an Ace where the third scatter belonged. Looking up each reel and row restored the three scatters, even after rotating the phone. |
+| AA-052 | [Choose a bet with plus and minus](AA-052.md) | One press takes the line bet from 5 to 10 cents. Both buttons freeze at $2.00 while the request is pending. Reopening a feature keeps its original stake. |
 
 ## Find a card in Git
 

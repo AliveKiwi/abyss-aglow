@@ -31,6 +31,12 @@ body {
   overflow: hidden;
 }
 
+#balance {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+}
+
 #balance-label {
   max-width: 32ch;
   text-wrap: balance;
@@ -42,29 +48,30 @@ body {
   accent-color: #ffdc84;
 }
 
+#balance-amount:empty,
+#game:has(#balance-amount:empty) #bet {
+  display: none;
+}
+
 #balance-label:has(+ #balance-amount:not(:empty)),
-#balance-amount:not(:empty) {
+.money-amount, #bet-label, #bet button {
   position: fixed;
-  left: var(--balance-x);
-  transform: translate(-50%, -50%) scale(var(--balance-scale));
+  transform: translate(-50%, -50%) scale(var(--stage-scale));
   color: #f0f8ff;
   font-weight: 750;
   text-shadow: 0 2px 4px #020918, 0 0 8px #020918;
 }
 
-#balance-label:has(+ #balance-amount:not(:empty)) {
-  top: var(--balance-label-y);
-  font-size: 26px;
+#game:has(#balance-amount:not(:empty)) .money-label {
+  font-size: 28px;
+  white-space: nowrap;
   letter-spacing: 0.04em;
 }
 
-#balance-amount:not(:empty) {
-  top: var(--balance-y);
+.money-amount {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  width: var(--balance-width);
-  height: var(--balance-height);
   border: 3px solid #ffdc84;
   border-radius: 50px;
   background: linear-gradient(#141d32eb 40%, #040b1eeb 40%);

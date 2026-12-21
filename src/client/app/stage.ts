@@ -9,19 +9,33 @@ type StageApp = Pick<Application, 'canvas' | 'start' | 'destroy'>
 
 const mounts = new WeakMap<StageHost, () => void>()
 
-/** Created by AA-050. */
-function positionBalance({ orientation, stage }: ReturnType<typeof fitLayout>) {
-  const { center, labelCenter, size } = designs[orientation].fields.balance
-  const style = document.getElementById('game')!.style
-  style.setProperty('--balance-x', `${stage.x + center[0] * stage.scale}px`)
-  style.setProperty('--balance-y', `${stage.y + center[1] * stage.scale}px`)
-  style.setProperty('--balance-label-y', `${stage.y + labelCenter[1] * stage.scale}px`)
-  style.setProperty('--balance-width', `${size[0]}px`)
-  style.setProperty('--balance-height', `${size[1]}px`)
-  style.setProperty('--balance-scale', String(stage.scale))
+/** Created by AA-050. Modified by AA-052. */
+function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) {
+  const { fields, buttons } = designs[orientation]
+  document.getElementById('game')!.style.setProperty('--stage-scale', String(stage.scale))
+
+  /** Created by AA-052. */
+  function place(id: string, [x, y]: number[], size?: number[]) {
+    const style = document.getElementById(id)!.style
+    style.left = `${stage.x + x * stage.scale}px`
+    style.top = `${stage.y + y * stage.scale}px`
+    if (size) {
+      style.width = `${size[0]}px`
+      style.height = `${size[1]}px`
+    }
+  }
+
+  for (const name of ['balance', 'bet'] as const) {
+    const { center, labelCenter, size } = fields[name]
+    place(`${name}-label`, labelCenter)
+    place(`${name}-amount`, center, size)
+  }
+  for (const [id, button] of [['bet-minus', buttons.betMinus], ['bet-plus', buttons.betPlus]] as const) {
+    place(id, button.center, [button.diameter, button.diameter])
+  }
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051. */
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052. */
 export async function createPixiApp(view?: ReelWindow) {
   const { Application, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
@@ -32,7 +46,7 @@ export async function createPixiApp(view?: ReelWindow) {
   app.stage.addChild(background, game)
   const arrangeFrame = await createReelFrame(background, game, reels.layer)
 
-  /** Created by AA-048. Modified by AA-050, AA-051. */
+  /** Created by AA-048. Modified by AA-050, AA-051, AA-052. */
   function resize() {
     const style = getComputedStyle(document.documentElement)
     const layout = fitLayout(app.screen.width, app.screen.height, {
@@ -47,7 +61,7 @@ export async function createPixiApp(view?: ReelWindow) {
     game.scale.set(layout.stage.scale)
     arrangeFrame(layout.orientation)
     reels.arrange(layout.orientation)
-    positionBalance(layout)
+    positionControls(layout)
   }
 
   resize()
