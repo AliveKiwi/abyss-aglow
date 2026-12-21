@@ -6,6 +6,7 @@ import { ack } from './ack'
 import { freeSpin } from './free-spin'
 import { init } from './init'
 import { spin } from './spin'
+import { serverError } from './spin-request'
 
 /** Created by AA-009. */
 function sendJson(response: ServerResponse, body: unknown) {
@@ -18,14 +19,14 @@ export function createGameServer(sessions = createSessionStore(), draw?: Integer
   return createHttpServer(sessions, { '/spin': spin, '/freespin': freeSpin }, draw)
 }
 
-/** Created by AA-029. Modified by AA-040, AA-042. */
+/** Created by AA-029. Modified by AA-040, AA-042, AA-043. */
 export function createHttpServer(
   sessions: SessionStore,
   handlers: { '/spin': typeof spin, '/freespin': typeof freeSpin },
   draw?: IntegerDraw,
 ) {
   const routes: Record<string, typeof init | typeof spin> = { '/init': init, '/ack': ack, ...handlers }
-  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040.
+  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-043.
   return createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       return sendJson(response, { ok: true })
@@ -35,7 +36,13 @@ export function createHttpServer(
     if (request.method === 'POST' && path && Object.hasOwn(routes, path)) {
       // Callback created by AA-009.
       const body = await json(request).catch(() => null)
-      const reply = await routes[path](body, sessions, draw)
+      let reply
+      try {
+        reply = await routes[path](body, sessions, draw)
+      } catch {
+        // Opening a session can fail before a request has a session ID.
+        return sendJson(response, serverError)
+      }
       if (!reply) {
         response.writeHead(400).end()
         return

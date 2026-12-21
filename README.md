@@ -32,7 +32,8 @@ The server can [play the next free spin](docs/walkthroughs/AA-040.md)
 at the saved bet and [pay the whole round once](docs/walkthroughs/AA-041.md)
 when the turns run out or the win reaches the limit. A client can
 [dismiss the finished result](docs/walkthroughs/AA-042.md) without changing
-the balance. The Spin button and result screen come later.
+the balance. The server [keeps the session across restarts](docs/walkthroughs/AA-043.md).
+The Spin button and result screen come later.
 
 ## Set up
 
@@ -50,8 +51,9 @@ npm run check
 Run `npm run check`. It runs the boot test, the Vitest suite (including
 import boundaries), strict TypeScript checks for the source, tools and
 acceptance tests, then the Vite production build. It stops at the first
-failed step. The HTTP tests use temporary loopback ports. Both development
-servers can stay stopped.
+failed step. The HTTP tests use temporary loopback ports. Storage tests
+use isolated databases in memory or in temporary folders. Both
+development servers can stay stopped.
 
 ## Run locally
 
@@ -88,16 +90,23 @@ curl -fsS http://localhost:5173/api/init \
 The first reply includes a session ID, a balance of 125,000 minor units,
 the game settings and `round: null`. Repeat the request to retrieve the
 same session's current balance and any open or unacknowledged round.
-Changing the token opens a separate session. Restarting the API clears
-all practice sessions.
+Changing the token opens a separate session.
+
+`npm run server` uses Node's built-in SQLite and creates
+`saves/abyss-aglow.sqlite` on first use. Stop the API with Ctrl+C,
+start it again and repeat the request with the same token. The session
+ID, available balance and any pending round survive, including the
+original line bet and every spin played so far. The database stays local.
+[Try a restart with nine free spins left](docs/walkthroughs/AA-043.md#5-reopen-the-game-yourself).
 
 For a paid spin, send `POST /spin` to the API or `POST /api/spin` through
 Vite. Send the `sessionId` returned by startup, a fresh `requestId` for
 the press and the `lineBet` in cents. The server chooses the symbols.
 If the reply is lost, send the same request again with the same IDs.
 The server returns the original result without charging again. Use a
-new request ID for a new press. Saved replies last for the in-memory
-session and clear when the API restarts.
+new request ID for a new press. The server still keeps individual replies
+in memory. After a server restart, recover with `/init` before playing
+again. Resending an old request can play another spin.
 [Replay one spin on a temporary server](docs/walkthroughs/AA-027.md#6-replay-the-requests)
 to see the result without changing the page's practice balance.
 

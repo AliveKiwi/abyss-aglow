@@ -1,7 +1,9 @@
+import { DatabaseSync } from 'node:sqlite'
 import { assert, expect, test, vi } from 'vitest'
 import type { InitRequest } from '../../protocol/init'
 import { playPaidSpin } from '../rounds/paid'
 import { createSessionStore } from '../session/open'
+import { createSqliteSessionStore } from '../storage/sqlite'
 import { init } from './init'
 import { createGameServer } from './server'
 import { listenForTest } from './test-listener'
@@ -63,6 +65,22 @@ test('POST /init reopens the same session and separates different tokens', async
 
   const other = await postInit(origin, JSON.stringify({ ...sample, sessionToken: 'token-b' }))
   expect(await other.json()).toMatchObject({ sessionId: 's-2', balance: 125_000 })
+})
+
+// Created by AA-043.
+test('POST /init reports a failed session insert and can retry when storage is writable', async () => {
+  using db = new DatabaseSync(':memory:')
+  const sessions = createSqliteSessionStore(db)
+  await using server = createGameServer(sessions)
+  const origin = await listenForTest(server)
+  db.exec('PRAGMA query_only = ON')
+  const failed = await postInit(origin)
+  expect(failed.status).toBe(200)
+  expect(await failed.json()).toMatchObject({ error: { code: 'SERVER_ERROR', retryable: true } })
+
+  db.exec('PRAGMA query_only = OFF')
+  const retry = await postInit(origin)
+  expect(await retry.json()).toMatchObject({ balance: 125_000, round: null })
 })
 
 // Created by AA-026.

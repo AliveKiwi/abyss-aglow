@@ -1,7 +1,7 @@
 import gameData from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { FreeSpin, Round } from '../../protocol/round'
 import { resolveFreeSpin } from '../../rules/free-spins'
-import type { Session } from '../session/open'
+import type { SessionSnapshot } from '../session/open'
 import { settleRound } from './settle'
 import { drawStops, type IntegerDraw } from './stops'
 
@@ -9,8 +9,8 @@ const noRound = {
   error: { code: 'NO_ROUND_IN_PROGRESS', message: 'No matching open round.', retryable: false },
 } as const
 
-/** Created by AA-040. Modified by AA-041. */
-export function playFreeSpin(session: Session, roundId: string, draw?: IntegerDraw) {
+/** Created by AA-040. Modified by AA-041, AA-043. */
+export function playFreeSpin(session: SessionSnapshot, roundId: string, draw?: IntegerDraw) {
   const saved = session.round
   if (!saved?.freeSpins || saved.id !== roundId || saved.complete || saved.freeSpins.remaining <= 0) {
     return noRound

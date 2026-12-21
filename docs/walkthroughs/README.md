@@ -9,7 +9,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
-| How does the server play free spins, pay once and remember which results to show? | [040–042 · Complete round](AA-040.md) |
+| How does the server play free spins, pay once and recover a round after a restart? | [040–043 · Complete round](AA-040.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -48,7 +48,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 042**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 043**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -73,6 +73,8 @@ Now [ask the server for the first free spin](AA-040.md). Two Anglers and three A
 Keep card 040's $3.50 and let all nine remaining spins pay zero. The [last spin settles the round](AA-041.md), bringing the balance to **$1,252.50**. If the final reply gets lost, retrying it still shows $1,252.50. An extra payout would put the balance at $1,256.00.
 
 Reload before dismissing that $3.50 result and the server returns all 11 spins. [Acknowledge the result](AA-042.md) and reload again. The balance stays at **$1,252.50** and there’s no round left to show.
+
+Replay that example from a fresh $1,250.00 session. Double the line bet to 10 cents and stop the server just after the first free spin. The stake doubles to $2.00 and the round has earned $7.00. [Reopen the session after a restart](AA-043.md). The player still has **$1,248.00** available, nine free spins left and a ×3 multiplier.
 
 ## Milestone 01 — Boot
 
@@ -157,6 +159,7 @@ Follow the open round on the server. Check what the player can spend, what the r
 | AA-040 | [Serve the next free spin](AA-040.md) | Treating 200 cents as 200 credits left the first free win correct at 150 cents and inflated the round from 350 to 1,150 cents. Reopening after a wrong round ID confirmed nine turns remained. |
 | AA-041 | [Settle the last spin once](AA-041.md) | Both replies said the round was complete but the balance was 350 cents short. Recording each balance change also caught a duplicate payout hidden behind an identical reply. |
 | AA-042 | [Dismiss a finished feature](AA-042.md) | With two completed rounds, a late retry returned the original 125,250 cents while the second result stayed available at 125,500. Removing the round ID check let the old ID dismiss the new result. |
+| AA-043 | [Save a session across a server restart](AA-043.md) | The original store reset the balance to 125,000 cents and lost nine turns. Reopening SQLite restored 124,800 cents, the 10-cent line bet and both spins. |
 
 ## Find a card in Git
 

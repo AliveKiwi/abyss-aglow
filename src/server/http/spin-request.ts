@@ -2,6 +2,10 @@ import type { RequestIds, RoundReply, RoundRequest } from '../../protocol/spin'
 import type { Session, SessionStore } from '../session/open'
 import { hasText } from './has-text'
 
+export const serverError = {
+  error: { code: 'SERVER_ERROR', message: 'Could not process the request.', retryable: true },
+} as const
+
 /** Created by AA-040. Modified by AA-042. */
 export function hasRequestIds(body: unknown): body is RequestIds {
   if (typeof body !== 'object' || body === null) return false
@@ -16,20 +20,19 @@ export function isRoundRequest(body: unknown): body is RoundRequest {
   return hasRequestIds(body) && 'roundId' in body && hasText(body.roundId)
 }
 
-/** Created by AA-040. Modified by AA-042. */
+/** Created by AA-040. Modified by AA-042, AA-043. */
 export async function withSession(
   sessions: SessionStore,
   sessionId: string,
   perform: (session: Session) => Promise<RoundReply>,
 ): Promise<RoundReply> {
-  const session = sessions.findById(sessionId)
-  if (!session) {
-    return { error: { code: 'SESSION_EXPIRED', message: 'Session expired.', retryable: false } }
-  }
-
   try {
+    const session = sessions.findById(sessionId)
+    if (!session) {
+      return { error: { code: 'SESSION_EXPIRED', message: 'Session expired.', retryable: false } }
+    }
     return await perform(session)
   } catch {
-    return { error: { code: 'SERVER_ERROR', message: 'Could not process the request.', retryable: true } }
+    return serverError
   }
 }
