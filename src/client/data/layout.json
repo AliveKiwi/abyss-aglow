@@ -1,0 +1,269 @@
+{
+  "note": "Screen layout for Abyss Aglow in design pixels. Positions are CENTRES unless a key says otherwise. Scale the whole stage to fit the viewport (contain), and scale the background to cover it. Both orientations are required.",
+  "symbols": {
+    "textureSize": 512,
+    "artBox": 256,
+    "displayScaleOfCell": 1.06,
+    "lureOffsetFromCenterPx": [186.26, -116.3],
+    "note": "A symbol's art box is 256 design px (512 px texture at 2x). Draw it at cell x 1.06 so art slightly overlaps its neighbours: Use a sprite scale of cell / 512 x 1.06. Symbols on lower rows draw above symbols on higher rows; winning symbols draw above everything in the reel window."
+  },
+  "overlayOffsets": {"bigWinAmount": [0, 190], "featureAmount": [0, 110], "featureCaption": [0, 200]},
+  "landscape": {
+    "stage": [1920, 1080],
+    "background": {
+      "file": "art/backgrounds/bg_base_landscape",
+      "fit": "cover"
+    },
+    "logo": {
+      "file": "art/lettering/logo_wide.png",
+      "center": [960, 78],
+      "width": 600
+    },
+    "reels": {
+      "windowTopLeft": [385, 165],
+      "cell": 230,
+      "columns": 5,
+      "rows": 3,
+      "frameOffset": [-40, -40],
+      "panel": "art/reels/reel_panel.png",
+      "frame": "art/reels/reel_frame.png"
+    },
+    "message": {
+      "center": [960, 914],
+      "font": "abyss_ui",
+      "size": 30,
+      "note": "One line of status text: 'LINE 7 PAYS 2.50', 'GOOD LUCK!', 'FREE SPIN 3 OF 10'."
+    },
+    "bottomBar": {
+      "gradient": "art/ui/panels/gradient_bottom.png",
+      "top": 880,
+      "height": 200
+    },
+    "buttons": {
+      "menu": {
+        "center": [78, 1010],
+        "diameter": 96,
+        "icon": "icon_menu"
+      },
+      "info": {
+        "center": [186, 1010],
+        "diameter": 96,
+        "icon": "icon_info"
+      },
+      "sound": {
+        "center": [294, 1010],
+        "diameter": 96,
+        "icon": "icon_sound_on"
+      },
+      "betMinus": {
+        "center": [716, 1012],
+        "diameter": 76,
+        "icon": "icon_minus"
+      },
+      "betPlus": {
+        "center": [1064, 1012],
+        "diameter": 76,
+        "icon": "icon_plus"
+      },
+      "turbo": {
+        "center": [1604, 918],
+        "diameter": 80,
+        "icon": "icon_turbo"
+      },
+      "autoplay": {
+        "center": [1590, 1016],
+        "diameter": 92,
+        "icon": "icon_auto"
+      },
+      "spin": {
+        "center": [1762, 952],
+        "diameter": 210,
+        "icon": "icon_spin"
+      }
+    },
+    "fields": {
+      "balance": {
+        "center": [520, 1012],
+        "size": [300, 84],
+        "label": "BALANCE",
+        "labelCenter": [520, 952]
+      },
+      "bet": {
+        "center": [890, 1012],
+        "size": [260, 84],
+        "label": "TOTAL BET",
+        "labelCenter": [890, 952]
+      },
+      "win": {
+        "center": [1290, 1012],
+        "size": [300, 84],
+        "label": "WIN",
+        "labelCenter": [1290, 952]
+      }
+    },
+    "freeSpinsHud": {
+      "lureMeter": {
+        "center": [192, 470],
+        "scale": 1.0,
+        "label": "LURE MULTIPLIER",
+        "labelCenter": [192, 320]
+      },
+      "counter": {
+        "center": [1728, 470],
+        "plateSize": [300, 150],
+        "label": "FREE SPINS",
+        "labelCenter": [1728, 428],
+        "valueCenter": [1728, 492]
+      }
+    },
+    "overlays": {
+      "bigWin": {
+        "center": [960, 500],
+        "scale": 1.0,
+        "note": "Place the amount inside the title container at the scaled bigWinAmount offset. Landscape y = 690."
+      },
+      "featureTitle": {
+        "center": [960, 470],
+        "scale": 1.0,
+        "note": "Place the count and caption at the featureAmount and featureCaption offsets inside this container."
+      },
+      "transition": {
+        "center": [960, 540]
+      }
+    }
+  },
+  "portrait": {
+    "stage": [1080, 1920],
+    "background": {
+      "file": "art/backgrounds/bg_base_portrait",
+      "fit": "cover"
+    },
+    "logo": {
+      "file": "art/lettering/logo_stacked.png",
+      "center": [540, 200],
+      "width": 520
+    },
+    "reels": {
+      "windowTopLeft": [20, 590],
+      "cell": 208,
+      "columns": 5,
+      "rows": 3,
+      "frameOffset": [-36, -36],
+      "frameScale": 0.9043,
+      "panel": "art/reels/reel_panel.png",
+      "frame": "art/reels/reel_frame.png"
+    },
+    "message": {
+      "center": [540, 1262],
+      "font": "abyss_ui",
+      "size": 34
+    },
+    "bottomBar": {
+      "gradient": "art/ui/panels/gradient_bottom.png",
+      "top": 1300,
+      "height": 620
+    },
+    "buttons": {
+      "menu": {
+        "center": [96, 1810],
+        "diameter": 104,
+        "icon": "icon_menu"
+      },
+      "info": {
+        "center": [984, 1810],
+        "diameter": 104,
+        "icon": "icon_info"
+      },
+      "sound": {
+        "center": [96, 1690],
+        "diameter": 104,
+        "icon": "icon_sound_on"
+      },
+      "betMinus": {
+        "center": [596, 1468],
+        "diameter": 84,
+        "icon": "icon_minus"
+      },
+      "betPlus": {
+        "center": [984, 1468],
+        "diameter": 84,
+        "icon": "icon_plus"
+      },
+      "turbo": {
+        "center": [984, 1690],
+        "diameter": 104,
+        "icon": "icon_turbo"
+      },
+      "autoplay": {
+        "center": [790, 1730],
+        "diameter": 120,
+        "icon": "icon_auto"
+      },
+      "spin": {
+        "center": [540, 1710],
+        "diameter": 280,
+        "icon": "icon_spin"
+      }
+    },
+    "fields": {
+      "win": {
+        "center": [540, 1350],
+        "size": [560, 92],
+        "label": "WIN",
+        "labelCenter": [150, 1350]
+      },
+      "balance": {
+        "center": [268, 1468],
+        "size": [440, 88],
+        "label": "BALANCE",
+        "labelCenter": [268, 1408]
+      },
+      "bet": {
+        "center": [790, 1468],
+        "size": [300, 88],
+        "label": "TOTAL BET",
+        "labelCenter": [790, 1408]
+      }
+    },
+    "freeSpinsHud": {
+      "lureMeter": {
+        "center": [230, 462],
+        "scale": 0.78,
+        "label": "LURE MULTIPLIER",
+        "labelCenter": [230, 362]
+      },
+      "counter": {
+        "center": [820, 462],
+        "plateSize": [300, 150],
+        "label": "FREE SPINS",
+        "labelCenter": [820, 420],
+        "valueCenter": [820, 484]
+      }
+    },
+    "overlays": {
+      "bigWin": {
+        "center": [540, 800],
+        "scale": 0.85,
+        "note": "The scaled amount appears at y = 961.5."
+      },
+      "featureTitle": {
+        "center": [540, 820],
+        "scale": 0.85
+      },
+      "transition": {
+        "center": [540, 960]
+      }
+    }
+  },
+  "paylineColors": ["#ff4d5a", "#ffb02e", "#ffe14d", "#7dff5a", "#38e08c", "#2fe0cf", "#3da5ff", "#6a7dff", "#a66bff", "#c653ff", "#ff5ad1", "#ff7a59", "#ffd166", "#b6ff6a", "#5affc4", "#5ad1ff", "#8f9bff", "#d58cff", "#ff8fb1", "#ffffff"],
+  "paylineStyle": {
+    "width": 6,
+    "outline": "#0a1230",
+    "outlineWidth": 10,
+    "glow": true,
+    "note": "Draw a payline through the centres of its cells, above the symbols and below the winning symbols' animations."
+  },
+  "safeArea": {
+    "note": "Keep all interactive UI inside the stage rectangle. On screens wider or taller than the stage only the background extends. Respect device notches: do not place UI under env(safe-area-inset-*)."
+  }
+}

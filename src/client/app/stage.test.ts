@@ -32,7 +32,7 @@ function fakePage() {
   return { host, canvases, tickers, renderer }
 }
 
-// Created by AA-047.
+// Created by AA-047. Modified by AA-048.
 test('mounts one canvas and releases its ticker and canvas exactly once', async () => {
   const { host, canvases, tickers, renderer } = fakePage()
   const app = renderer()
@@ -45,7 +45,7 @@ test('mounts one canvas and releases its ticker and canvas exactly once', async 
 
   dispose()
   dispose()
-  expect(app.destroy).toHaveBeenCalledOnce()
+  expect(app.destroy).toHaveBeenCalledExactlyOnceWith(true, { children: true })
   expect(canvases.size).toBe(0)
   expect(tickers.size).toBe(0)
 })

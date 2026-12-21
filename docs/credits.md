@@ -27,3 +27,9 @@ were written for this practice game and copied unchanged from
 through the [project lockfile](../package-lock.json). Copyright (c) 2013-2023
 Mathew Groves, Chad Engler. The package includes the MIT license in
 `node_modules/pixi.js/LICENSE`.
+
+## Screen layout
+
+The [landscape and portrait layouts](../src/client/data/layout.json) were
+created for Abyss Aglow and copied unchanged from `gdd/layout.json` in the
+studio handoff. Device safe-area insets come from the browser.
