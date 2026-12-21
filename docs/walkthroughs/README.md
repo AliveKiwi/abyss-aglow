@@ -9,7 +9,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
-| How does the server play free spins, pay once and recover a round after a restart? | [040–044 · Complete round](AA-040.md) |
+| How does the server play free spins, pay once and replay a finished round? | [040–045 · Complete round](AA-040.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -48,7 +48,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 044**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 045**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -77,6 +77,8 @@ Reload before dismissing that $3.50 result and the server returns all 11 spins. 
 Replay that example from a fresh $1,250.00 session. Double the line bet to 10 cents and stop the server just after the first free spin. The stake doubles to $2.00 and the round has earned $7.00. [Reopen the session after a restart](AA-043.md). The player still has **$1,248.00** available, nine free spins left and a ×3 multiplier.
 
 What if the server restarts after charging for a spin but before the reply reaches the player? Try a $2.00 losing spin in a fresh session. [Retry the same press](AA-044.md) and the balance stays at **$1,248.00**. A new press that also loses brings it to $1,246.00.
+
+Return to scripted round 2 at 5 cents per line. After dismissing the result, [read the 21 recorded spins](AA-045.md). Free spin 7 added ten turns and $10.00 to the round. The wallet stayed at $1,249.00 until free spin 20 paid the whole $135.75, bringing it to **$1,384.75**.
 
 ## Milestone 01 — Boot
 
@@ -163,6 +165,7 @@ Follow the open round on the server. Check what the player can spend, what the r
 | AA-042 | [Dismiss a finished feature](AA-042.md) | With two completed rounds, a late retry returned the original 125,250 cents while the second result stayed available at 125,500. Removing the round ID check let the old ID dismiss the new result. |
 | AA-043 | [Save a session across a server restart](AA-043.md) | The original store reset the balance to 125,000 cents and lost nine turns. Reopening SQLite restored 124,800 cents, the 10-cent line bet and both spins. |
 | AA-044 | [Commit a reply and wallet change together](AA-044.md) | A failed spin left a 200-cent charge on disk. Retrying a successful spin after restart charged twice. Saving the balance and reply in one transaction fixed both cases. |
+| AA-045 | [Record a round for replay](AA-045.md) | When the clock moved back, sorting by time put spin 8 in position 4. Sorting by the spin index restored all 21 screens, including the retrigger, in play order. |
 
 ## Find a card in Git
 

@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { newSession, type Session, type SessionStore } from '../session/open'
 import { createRequestStorage } from './transaction'
 
-/** Created by AA-043. Modified by AA-044. */
+/** Created by AA-043. Modified by AA-044, AA-045. */
 export function createSqliteSessionStore(db: DatabaseSync, createId: () => string = randomUUID) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
@@ -17,6 +17,19 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
       requestId TEXT NOT NULL,
       reply TEXT NOT NULL,
       PRIMARY KEY (sessionId, requestId)
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS round_log (
+      sessionId TEXT NOT NULL REFERENCES sessions(sessionId),
+      roundId TEXT NOT NULL,
+      spinIndex INTEGER NOT NULL,
+      requestId TEXT NOT NULL,
+      recordedAtMs INTEGER NOT NULL,
+      balanceBefore INTEGER NOT NULL,
+      balanceAfter INTEGER NOT NULL,
+      round TEXT NOT NULL,
+      spin TEXT NOT NULL,
+      PRIMARY KEY (sessionId, roundId, spinIndex),
+      UNIQUE (sessionId, requestId)
     ) STRICT
   `)
   const byToken = db.prepare('SELECT sessionId FROM sessions WHERE token = ?')

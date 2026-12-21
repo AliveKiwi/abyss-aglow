@@ -34,6 +34,8 @@ when the turns run out or the win reaches the limit. A client can
 [dismiss the finished result](docs/walkthroughs/AA-042.md) without changing
 the balance. The server [keeps the session across restarts](docs/walkthroughs/AA-043.md)
 and [saves each reply with its balance change](docs/walkthroughs/AA-044.md).
+It can [read back every spin of a recorded round](docs/walkthroughs/AA-045.md)
+even after the player closes the summary.
 The Spin button and result screen come later.
 
 ## Set up
@@ -139,6 +141,12 @@ contains the request ID and unchanged balance. Now `/init` returns
 Starting a new paid spin also dismisses the previous result once the
 server accepts the bet.
 [Replay a lost acknowledgement](docs/walkthroughs/AA-042.md#5-replay-a-lost-acknowledgement).
+
+The server's [round log](src/server/storage/round-log.ts) keeps one record
+per spin. `readRoundLog(db, sessionId, roundId)` reads those records in
+play order without changing the balance. History starts with spins played
+on card 045 or later. The lookup is local to the server.
+[Try a replay with 20 free spins](docs/walkthroughs/AA-045.md#5-replay-the-round-from-storage-alone).
 
 Press Ctrl+C in each terminal to stop the servers.
 
