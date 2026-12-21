@@ -1,7 +1,10 @@
 import { scoreWindow } from './score-window'
 import { buildWindow, type ReelStrip } from './window'
 
-/** Both win and pay are in credits. One credit equals one line bet. */
+/**
+ * Both win and pay are in credits. One credit equals one line bet.
+ * Created by AA-022.
+ */
 export function resolvePaidSpin(stops: readonly number[], baseStrips: readonly ReelStrip[]) {
   const window = buildWindow(baseStrips, stops)
   const score = scoreWindow(window)

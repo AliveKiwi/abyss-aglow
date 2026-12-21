@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
+// Created by AA-001.
 test('the page has one game mount and loads the client', () => {
   const html = readFileSync('index.html', 'utf8')
   const mounts = html.match(/\sid="game"/g) ?? []

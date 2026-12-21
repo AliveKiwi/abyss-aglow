@@ -11,6 +11,7 @@ const startup: InitRequest = {
   clientVersion: '1.0.0',
 }
 
+/** Created by AA-030. */
 async function post(origin: string, path: '/init' | '/spin', body: InitRequest | SpinRequest) {
   const response = await fetch(origin + path, {
     method: 'POST',
@@ -22,6 +23,7 @@ async function post(origin: string, path: '/init' | '/spin', body: InitRequest |
   return response.json()
 }
 
+// Created by AA-030.
 test('a fresh session spends one dollar on a clean loss and keeps the new balance', async () => {
   await using server = createGameServer(undefined, scriptedDraw('base_no_win'))
   const origin = await listenForTest(server)

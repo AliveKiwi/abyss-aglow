@@ -6,6 +6,7 @@ export type LoadResult =
   | { status: 'ready', session: InitReply }
   | { status: 'error', message: string }
 
+/** Created by AA-010. */
 export async function loadSession(
   input: InitRequest,
   request: typeof fetch = fetch,

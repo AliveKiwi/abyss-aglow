@@ -41,6 +41,12 @@ how we know it works without reading the implementation first.
 
 ## Work through one card
 
+Keep a card history comment above each function, including methods, nested
+helpers, tests and callbacks. Record the creating card and preserve it across
+moves and renames. Add each later card that changes the function once, in
+order. For example, `readReel` has `Created by AA-014. Modified by AA-015, AA-029.`
+Omit “Modified by” until a later card changes the function.
+
 1. Open **Tasks** on the [Abyss Aglow board](https://airtable.com/appMMHcBNVCevLa7Z/pagOYHJVVvDPk4DCT).
    Match the requested number to its three-digit ID (`13` → `AA-013`).
    For “next card”, use **Progress → Next**. Check Git and the card’s

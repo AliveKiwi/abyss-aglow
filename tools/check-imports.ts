@@ -11,10 +11,12 @@ const allowedLayers: Record<string, string[]> = {
   'game-data': ['game-data'],
 }
 
+/** Created by AA-005. */
 function projectPath(path: string) {
   return relative('.', path).split(sep).join('/')
 }
 
+/** Created by AA-005. Modified by AA-029. */
 export function allowedImport(file: string, specifier: string) {
   const layer = file.split('/')[1]
   const isTest = file.endsWith('.test.ts')
@@ -32,6 +34,7 @@ export function allowedImport(file: string, specifier: string) {
   return layer === 'server'
 }
 
+/** Created by AA-005. */
 export function sourceImports() {
   const api = new API()
   try {

@@ -6,11 +6,14 @@ import { listenForTest } from '../http/test-listener'
 import { createSessionStore } from '../session/open'
 import { requestPaidSpin } from './requests'
 
+/** Created by AA-028. */
 function trackBalance(session: { balance: number }) {
   const writes: number[] = []
   let balance = session.balance
   Object.defineProperty(session, 'balance', {
+    /** Created by AA-028. */
     get: () => balance,
+    /** Created by AA-028. */
     set(value: number) {
       writes.push(value)
       balance = value
@@ -19,6 +22,7 @@ function trackBalance(session: { balance: number }) {
   return writes
 }
 
+// Created by AA-028.
 test.each(['in sequence', 'together'])('two copies sent %s play only one paid spin', async timing => {
   const sessions = createSessionStore()
   const player = sessions.open('player-a')
@@ -26,11 +30,13 @@ test.each(['in sequence', 'together'])('two copies sent %s play only one paid sp
   // A second spin would land on a loss and cost another 100 cents.
   const stops = [...anglerWin.spin.stops, 33, 41, 22, 4, 16]
   let reel = 0
+  // Callback created by AA-028.
   const draw = vi.fn(() => stops[reel++])
   await using server = createGameServer(sessions, draw)
   const origin = await listenForTest(server)
   const bet = { sessionId: player.sessionId, requestId: 'press-1', lineBet: 5 }
 
+  /** Created by AA-028. */
   async function send() {
     const response = await fetch(origin + '/spin', {
       method: 'POST',
@@ -53,6 +59,7 @@ test.each(['in sequence', 'together'])('two copies sent %s play only one paid sp
   expect(sessions.open('player-a').balance).toBe(124_950)
 })
 
+// Created by AA-028.
 test('a different session can use the same request ID for its own spin', async () => {
   const sessions = createSessionStore()
   const a = sessions.open('player-a')
@@ -73,9 +80,11 @@ test('a different session can use the same request ID for its own spin', async (
   expect(loss).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-028.
 test('editing either returned window cannot change the saved result', async () => {
   const player = createSessionStore().open('player-a')
   const draw = scriptedDraw('base_wild_substitutes')
+  /** Created by AA-028. */
   const send = () => requestPaidSpin(player, 'press-1', 5, draw)
   const first = await send()
   assert(!('error' in first))
@@ -91,6 +100,7 @@ test('editing either returned window cannot change the saved result', async () =
   expect(draw).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-028.
 test('a new press during the first draw waits, and a late retry leaves the newer balance alone', async () => {
   const sessions = createSessionStore()
   const player = sessions.open('player-a')
@@ -98,6 +108,7 @@ test('a new press during the first draw waits, and a late retry leaves the newer
   const win = scriptedDraw('base_wild_substitutes')
   const loss = scriptedDraw('base_no_win')
   let second: ReturnType<typeof requestPaidSpin> | undefined
+  /** Created by AA-028. */
   const draw = () => {
     second ??= requestPaidSpin(player, 'press-2', 5, loss)
     return win()
@@ -115,6 +126,7 @@ test('a new press during the first draw waits, and a late retry leaves the newer
   expect(loss).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-028.
 test('a trigger on the last dollar can be replayed while a new spin is blocked', async () => {
   const player = createSessionStore().open('player-a')
   player.balance = 100
@@ -132,11 +144,13 @@ test('a trigger on the last dollar can be replayed while a new spin is blocked',
   expect(draw).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-028.
 test('a failed draw leaves the request ID available for a retry', async () => {
   const sessions = createSessionStore()
   const player = sessions.open('player-a')
   const writes = trackBalance(player)
   const bet = { sessionId: player.sessionId, requestId: 'press-1', lineBet: 5 }
+  // Callback created by AA-028.
   const failed = await spin(bet, sessions, () => { throw new Error('Draw failed') })
   expect(failed).toMatchObject({ error: { code: 'SERVER_ERROR', retryable: true } })
   expect(writes).toEqual([])
@@ -147,6 +161,7 @@ test('a failed draw leaves the request ID available for a retry', async () => {
   expect(writes).toEqual([124_950])
 })
 
+// Created by AA-028.
 test('a final refusal stays refused even when the same ID is sent with a cheaper bet', async () => {
   const player = createSessionStore().open('player-a')
   player.balance = 99

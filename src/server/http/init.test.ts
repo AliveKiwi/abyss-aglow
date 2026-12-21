@@ -8,6 +8,7 @@ import { listenForTest } from './test-listener'
 
 const sample: InitRequest = { sessionToken: 'token-a', gameId: 'abyss-aglow', clientVersion: '1.0.0' }
 
+/** Created by AA-009. */
 function postInit(origin: string, body = JSON.stringify(sample)) {
   return fetch(`${origin}/init`, {
     method: 'POST',
@@ -16,6 +17,7 @@ function postInit(origin: string, body = JSON.stringify(sample)) {
   })
 }
 
+// Created by AA-009.
 test('POST /init returns the public startup settings for a new session', async () => {
   await using server = createGameServer()
   const origin = await listenForTest(server)
@@ -44,8 +46,10 @@ test('POST /init returns the public startup settings for a new session', async (
   })
 })
 
+// Created by AA-009.
 test('POST /init reopens the same session and separates different tokens', async () => {
   let nextId = 1
+  // Callback created by AA-009.
   const sessions = createSessionStore(() => `s-${nextId++}`)
   await using server = createGameServer(sessions)
   const origin = await listenForTest(server)
@@ -61,11 +65,13 @@ test('POST /init reopens the same session and separates different tokens', async
   expect(await other.json()).toMatchObject({ sessionId: 's-2', balance: 125_000 })
 })
 
+// Created by AA-026.
 test('init returns a snapshot of the open round for its session only', () => {
   const sessions = createSessionStore()
   const session = sessions.open(sample.sessionToken)
   const stops = [46, 3, 13, 47, 35]
   let reel = 0
+  // Callback created by AA-026.
   playPaidSpin(session, 5, () => stops[reel++])
 
   const reply = init(sample, sessions)
@@ -80,6 +86,7 @@ test('init returns a snapshot of the open round for its session only', () => {
   expect(session.round?.spins[0].window[0][0]).toBe('SC')
 })
 
+// Created by AA-009.
 test.each([
   ['malformed JSON', '{'],
   ['a blank token', JSON.stringify({ ...sample, sessionToken: ' ' })],

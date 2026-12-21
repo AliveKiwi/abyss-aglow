@@ -2,10 +2,12 @@ import type { InitReply } from '../../protocol/init'
 
 const wholeUnits = new Intl.NumberFormat('en-US')
 
+/** Created by AA-011. */
 export function createMoneyFormatter(currency: InitReply['currency']) {
   const { symbol, minorUnits, symbolBefore } = currency
   const scale = 10n ** BigInt(minorUnits)
 
+  /** Created by AA-011. */
   return function formatMoney(amount: number) {
     if (!Number.isSafeInteger(amount)) throw new RangeError('Expected a safe integer in minor units')
 

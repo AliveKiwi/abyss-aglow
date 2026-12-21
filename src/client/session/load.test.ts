@@ -14,6 +14,7 @@ const expectedError = {
   message: 'Something went wrong. No bet was taken. Please try again.',
 }
 
+// Created by AA-010.
 test('a math mismatch returns only the generic error even if the client version matches', async () => {
   const mismatch = { ...reply, math: { ...reply.math, version: input.clientVersion } }
   const request = vi.fn<typeof fetch>().mockResolvedValue(Response.json(mismatch))
@@ -24,6 +25,7 @@ test('a math mismatch returns only the generic error even if the client version 
   expect(request).toHaveBeenCalledExactlyOnceWith('/api/init', expect.anything())
 })
 
+// Created by AA-010.
 test('POST /api/init returns a ready session when the bundled math matches', async () => {
   const request = vi.fn<typeof fetch>().mockResolvedValue(Response.json(reply))
 
@@ -37,10 +39,15 @@ test('POST /api/init returns a ready session when the bundled math matches', asy
   expect(result).toStrictEqual({ status: 'ready', session: reply })
 })
 
+// Created by AA-010.
 test.each([
+  // Callback created by AA-010.
   ['missing math', async () => Response.json({ ...reply, math: undefined })],
+  // Callback created by AA-010.
   ['an HTTP error', async () => Response.json(reply, { status: 500 })],
+  // Callback created by AA-010.
   ['invalid JSON', async () => new Response('invalid')],
+  // Callback created by AA-010.
   ['a network failure', async () => { throw new TypeError('Failed to fetch') }],
 ])('loading stops on %s', async (_, request) => {
   expect(await loadSession(input, request)).toStrictEqual(expectedError)

@@ -10,6 +10,7 @@ const view = {
   amount: document.getElementById('balance-amount')!,
 }
 
+// Callback created by AA-012.
 void showBalance(view, () => loadSession({
   sessionToken: 'practice-a',
   gameId: gameData.game.id,

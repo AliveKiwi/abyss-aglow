@@ -7,6 +7,7 @@ type BalanceView = {
   amount: Pick<HTMLElement, 'textContent'>
 }
 
+/** Created by AA-012. */
 export async function showBalance(view: BalanceView, load: () => Promise<LoadResult>) {
   view.label.textContent = strings.ui.loading.replace('{percent}', '0')
   view.amount.textContent = ''

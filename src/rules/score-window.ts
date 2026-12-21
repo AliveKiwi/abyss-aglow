@@ -6,6 +6,7 @@ import { findSymbolPositions, type ReelWindow } from './window'
 
 const { paylines, paytable } = gameData
 
+/** Created by AA-021. */
 function scoreLines(window: ReelWindow) {
   const lineWins = []
   let lineCredits = 0
@@ -22,6 +23,7 @@ function scoreLines(window: ReelWindow) {
   return { lineWins, lineCredits }
 }
 
+/** Created by AA-019. Modified by AA-021. */
 export function scoreWindow(window: ReelWindow) {
   const { lineWins, lineCredits } = scoreLines(window)
   const { scatter, scatterPositions, freeSpinsAwarded } = scoreScatters(window)

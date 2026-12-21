@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { totalStake } from './bet'
 
+// Created by AA-013.
 test.each([
   [1, 20],
   [2, 40],
@@ -21,6 +22,8 @@ test.each([
   expect(totalStake(lineBet)).toBe(expected)
 })
 
+// Created by AA-013.
 test.each([-1, 0, 2.5, 6, 501])('rejects a line bet of %s', lineBet => {
+  // Callback created by AA-013.
   expect(() => totalStake(lineBet)).toThrow(RangeError)
 })

@@ -10,11 +10,14 @@ const bet = { sessionId: 's-test', requestId: 'press-1', lineBet: 5 }
 const stops = baseStops('base_trigger_3')
 const trigger = { ...bet, force: { stops } }
 
+/** Created by AA-029. */
 function openPlayer() {
+  // Callback created by AA-029.
   const sessions = createSessionStore(() => bet.sessionId)
   return { sessions, player: sessions.open('player') }
 }
 
+/** Created by AA-029. */
 function postSpin(origin: string, body: unknown) {
   return fetch(origin + '/spin', {
     method: 'POST',
@@ -23,15 +26,18 @@ function postSpin(origin: string, body: unknown) {
   })
 }
 
+/** Created by AA-029. */
 async function spinReply(origin: string, body: unknown) {
   const response = await postSpin(origin, body)
   expect(response.status).toBe(200)
   return response.json()
 }
 
+// Created by AA-029.
 test('the regular server refuses force.stops before drawing or changing the session', async () => {
   const { sessions, player } = openPlayer()
   const before = structuredClone(player)
+  // Callback created by AA-029.
   const draw = vi.fn(() => 0)
   await using server = createGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -43,8 +49,10 @@ test('the regular server refuses force.stops before drawing or changing the sess
   expect(player).toStrictEqual(before)
 })
 
+// Created by AA-029.
 test('the test server plays base_trigger_3 and a retry returns the same round', async () => {
   const { sessions, player } = openPlayer()
+  // Callback created by AA-029.
   const draw = vi.fn(() => 0)
   await using server = createTestGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -69,6 +77,7 @@ test('the test server plays base_trigger_3 and a retry returns the same round', 
   expect(draw).not.toHaveBeenCalled()
 })
 
+// Created by AA-029.
 test('both servers validate the request before returning a saved reply', async () => {
   const { sessions, player } = openPlayer()
   await using testServer = createTestGameServer(sessions)
@@ -87,6 +96,7 @@ test('both servers validate the request before returning a saved reply', async (
   expect(player).toStrictEqual(before)
 })
 
+// Created by AA-029.
 test.each([
   ['null force', null],
   ['a missing list', {}],
@@ -102,6 +112,7 @@ test.each([
 ])('the test server rejects %s without touching the session', async (_, force) => {
   const { sessions, player } = openPlayer()
   const before = structuredClone(player)
+  // Callback created by AA-029.
   const draw = vi.fn(() => 0)
   await using server = createTestGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -113,6 +124,7 @@ test.each([
   expect(player).toStrictEqual(before)
 })
 
+// Created by AA-029.
 test('two fresh Angler spins repeat the screen and leave the ordinary draw for the next press', async () => {
   const { sessions, player } = openPlayer()
   const draw = scriptedDraw('base_no_win')
@@ -136,6 +148,7 @@ test('two fresh Angler spins repeat the screen and leave the ordinary draw for t
   expect(draw).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-029.
 test('a scripted loss still needs enough funds and a valid bet', async () => {
   const { sessions, player } = openPlayer()
   player.balance = 99
@@ -155,6 +168,7 @@ test('a scripted loss still needs enough funds and a valid bet', async () => {
   })
 })
 
+// Created by AA-029.
 test('the first and last positions of the base strips are valid stops', async () => {
   const { sessions } = openPlayer()
   await using server = createTestGameServer(sessions)

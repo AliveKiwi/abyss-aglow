@@ -2,12 +2,16 @@ import { expect, test } from 'vitest'
 import { scoreScatters } from './scatters'
 import { scoreWindow } from './score-window'
 
+/** Created by AA-020. */
 function scatterWindow(rows: readonly (number | null)[]) {
+  // Callback created by AA-020.
   return ['A', 'K', 'Q', 'J', 'TEN'].map((symbol, reel) =>
+    // Callback created by AA-020.
     [0, 1, 2].map(row => row === rows[reel] ? 'SC' : symbol),
   )
 }
 
+// Created by AA-020.
 test.each([
   { count: 0, rows: [null, null, null, null, null], positions: [] },
   { count: 1, rows: [null, null, null, null, 2], positions: [[4, 2]] },
@@ -23,6 +27,7 @@ test.each([
   })
 })
 
+// Created by AA-020.
 test.each([
   {
     rows: [0, null, 2, 1, null],
@@ -49,6 +54,7 @@ test.each([
   })
 })
 
+// Created by AA-020.
 test('five scatters along the middle payline earn only the scatter award', () => {
   const window = scatterWindow([1, 1, 1, 1, 1])
 

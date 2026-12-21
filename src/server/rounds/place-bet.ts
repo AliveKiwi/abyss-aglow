@@ -8,10 +8,12 @@ const messages = {
   ROUND_IN_PROGRESS: 'A round is already in progress.',
 }
 
+/** Created by AA-024. Modified by AA-026. */
 export function rejectBet(code: keyof typeof messages) {
   return { error: { code, message: messages[code], retryable: false } } as const
 }
 
+/** Created by AA-024. */
 export function placeBet(session: { balance: number }, lineBet: number, draw?: IntegerDraw) {
   let totalBet: number
   try {

@@ -3,6 +3,7 @@ import { getPublicConfig } from '../session/config'
 import type { SessionStore } from '../session/open'
 import { hasText } from './has-text'
 
+/** Created by AA-009. */
 function isInitRequest(body: unknown, gameId: string): body is InitRequest {
   if (typeof body !== 'object' || body === null) return false
   return 'gameId' in body && body.gameId === gameId
@@ -10,6 +11,7 @@ function isInitRequest(body: unknown, gameId: string): body is InitRequest {
     && 'clientVersion' in body && hasText(body.clientVersion)
 }
 
+/** Created by AA-009. Modified by AA-026. */
 export function init(body: unknown, sessions: SessionStore): InitReply | null {
   const { bet, math } = getPublicConfig()
   if (!isInitRequest(body, math.id)) return null

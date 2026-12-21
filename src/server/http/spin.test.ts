@@ -8,6 +8,7 @@ import { listenForTest } from './test-listener'
 const startup = { sessionToken: 'token-a', gameId: 'abyss-aglow', clientVersion: '1.0.0' }
 const bet: SpinRequest = { sessionId: 's-8f2c', requestId: 'c1f0a2', lineBet: 5 }
 
+/** Created by AA-027. */
 function post(origin: string, path: string, body: unknown) {
   return fetch(origin + path, {
     method: 'POST',
@@ -16,8 +17,10 @@ function post(origin: string, path: string, body: unknown) {
   })
 }
 
+// Created by AA-027.
 test('POST /spin returns the Angler win on line 16 and saves the new balance', async () => {
   const draw = scriptedDraw('base_wild_substitutes')
+  // Callback created by AA-027.
   const sessions = createSessionStore(() => bet.sessionId)
   await using server = createGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -34,10 +37,12 @@ test('POST /spin returns the Angler win on line 16 and saves the new balance', a
   expect(await reopened.json()).toMatchObject({ balance: 124_950, round: null })
 })
 
+// Created by AA-027.
 test.each(['expired', startup.sessionToken])('POST /spin refuses an unknown session ID %s', async sessionId => {
   const sessions = createSessionStore()
   const player = sessions.open(startup.sessionToken)
   const open = vi.spyOn(sessions, 'open')
+  // Callback created by AA-027.
   const draw = vi.fn(() => 0)
   await using server = createGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -53,6 +58,7 @@ test.each(['expired', startup.sessionToken])('POST /spin refuses an unknown sess
   expect(player.balance).toBe(125_000)
 })
 
+// Created by AA-027.
 test('POST /spin keeps a 10-cent line bet in its own session while free spins remain', async () => {
   const sessions = createSessionStore()
   const other = sessions.open('other')
@@ -79,13 +85,16 @@ test('POST /spin keeps a 10-cent line bet in its own session while free spins re
   expect(other.balance).toBe(125_000)
 })
 
+// Created by AA-027.
 test.each([
   { lineBet: 6, balance: 125_000, code: 'INVALID_BET' },
   { lineBet: 5, balance: 99, code: 'INSUFFICIENT_FUNDS' },
 ])('POST /spin passes through $code without drawing or charging', async ({ lineBet, balance, code }) => {
+  // Callback created by AA-027.
   const sessions = createSessionStore(() => bet.sessionId)
   const player = sessions.open(startup.sessionToken)
   player.balance = balance
+  // Callback created by AA-027.
   const draw = vi.fn(() => 0)
   await using server = createGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -100,6 +109,7 @@ test.each([
   expect(player.balance).toBe(balance)
 })
 
+// Created by AA-027.
 test.each([
   ['a null body', null],
   ['a missing session ID', { ...bet, sessionId: undefined }],
@@ -107,8 +117,10 @@ test.each([
   ['a text bet', { ...bet, lineBet: '5' }],
   ['client-selected stops', { ...bet, stops: [34, 14, 21, 35, 36] }],
 ])('POST /spin rejects %s before play', async (_, body) => {
+  // Callback created by AA-027.
   const sessions = createSessionStore(() => bet.sessionId)
   const player = sessions.open(startup.sessionToken)
+  // Callback created by AA-027.
   const draw = vi.fn(() => 0)
   await using server = createGameServer(sessions, draw)
   const origin = await listenForTest(server)
@@ -120,9 +132,12 @@ test.each([
   expect(player.balance).toBe(125_000)
 })
 
+// Created by AA-027.
 test('POST /spin returns SERVER_ERROR without taking a stake if the draw fails', async () => {
+  // Callback created by AA-027.
   const sessions = createSessionStore(() => bet.sessionId)
   const player = sessions.open(startup.sessionToken)
+  /** Created by AA-027. */
   const draw = () => { throw new Error('Draw failed') }
 
   await using server = createGameServer(sessions, draw)

@@ -6,6 +6,7 @@ export default defineConfig({
     proxy: {
       '^/api/': {
         target: `http://${serverAddress.host}:${serverAddress.port}`,
+        /** Created by AA-004. */
         rewrite: path => path.replace(/^\/api/, ''),
       },
     },

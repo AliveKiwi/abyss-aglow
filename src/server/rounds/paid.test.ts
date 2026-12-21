@@ -3,6 +3,7 @@ import { anglerWin, scriptedDraw } from '../../../tests/fixtures/paid-spin'
 import { createSessionStore } from '../session/open'
 import { playPaidSpin } from './paid'
 
+// Created by AA-025.
 test('a clean loss costs exactly one 100-cent stake', () => {
   const session = { balance: 125_000 }
   const draw = scriptedDraw('base_no_win')
@@ -18,6 +19,7 @@ test('a clean loss costs exactly one 100-cent stake', () => {
   expect(draw).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-025. Modified by AA-027.
 test('the Angler on line 16 pays 10 credits as 50 cents into the session', () => {
   const sessions = createSessionStore()
   const session = sessions.open('token-a')
@@ -30,6 +32,7 @@ test('the Angler on line 16 pays 10 credits as 50 cents into the session', () =>
   expect(draw).toHaveBeenCalledTimes(5)
 })
 
+// Created by AA-025.
 test('seven lines at 10 cents per credit pay their combined 550 cents once', () => {
   const session = { balance: 125_000 }
   const reply = playPaidSpin(session, 10, scriptedDraw('base_win_medium'))
@@ -53,6 +56,7 @@ test('seven lines at 10 cents per credit pay their combined 550 cents once', () 
   expect(session.balance).toBe(125_350)
 })
 
+// Created by AA-025.
 test.each([
   { balance: 125_000, lineBet: 6, code: 'INVALID_BET' },
   { balance: 99, lineBet: 5, code: 'INSUFFICIENT_FUNDS' },
@@ -65,13 +69,16 @@ test.each([
   expect(session.balance).toBe(balance)
 })
 
+// Created by AA-025.
 test('a spin the rules cannot score leaves the balance untouched', () => {
   const session = { balance: 125_000 }
 
+  // Both callbacks created by AA-025.
   expect(() => playPaidSpin(session, 5, () => 50)).toThrow('Invalid reel stop')
   expect(session.balance).toBe(125_000)
 })
 
+// Created by AA-026.
 test.each([
   { id: 'base_trigger_3', positions: [[0, 0], [2, 0], [4, 0]] },
   { id: 'base_trigger_3_early', positions: [[0, 0], [1, 1], [2, 2]] },
@@ -104,6 +111,7 @@ test.each([
   expect(reopened.round).toStrictEqual({ ...reply.round, spins: [reply.spin] })
 })
 
+// Created by AA-026.
 test('an open round blocks a second stake before drawing or replacing the trigger', () => {
   const sessions = createSessionStore()
   playPaidSpin(sessions.open('token-a'), 5, scriptedDraw('base_trigger_3'))
@@ -121,6 +129,7 @@ test('an open round blocks a second stake before drawing or replacing the trigge
   expect(session.round).toStrictEqual(saved)
 })
 
+// Created by AA-026.
 test('editing the spin reply cannot change the saved trigger or free-spin counter', () => {
   const session = createSessionStore().open('token-a')
   const reply = playPaidSpin(session, 5, scriptedDraw('base_trigger_3'))
@@ -136,6 +145,7 @@ test('editing the spin reply cannot change the saved trigger or free-spin counte
   ])
 })
 
+// Created by AA-026.
 test('four scatters keep the chosen stake and all 15 spins even at zero balance', () => {
   const session = createSessionStore().open('token-a')
   session.balance = 200

@@ -5,10 +5,12 @@ import { resolvePaidSpin } from './paid-spin'
 
 const baseStrips = gameData.reelSets.base
 
+// Created by AA-022.
 test('the handoff supplies all 30 paid spins', () => {
   expect(vectors.baseSpins).toHaveLength(30)
 })
 
+// Created by AA-022.
 test.each(vectors.baseSpins)('Paid spin %$ — $description', ({ stops, expect: expected }) => {
   const { window, lineWins, scatter, freeSpinsAwarded, win, multiplier } =
     resolvePaidSpin(stops, baseStrips)
@@ -17,6 +19,7 @@ test.each(vectors.baseSpins)('Paid spin %$ — $description', ({ stops, expect: 
   expect(multiplier).toBe(1)
 })
 
+// Created by AA-022.
 test('the paid trigger keeps its stops and visible symbols at multiplier one', () => {
   const stops = [13, 45, 11, 28, 33] as const
   const spin = resolvePaidSpin(stops, baseStrips)
@@ -34,8 +37,10 @@ test('the paid trigger keeps its stops and visible symbols at multiplier one', (
   expect(spin.stops).not.toBe(stops)
 })
 
+// Created by AA-022.
 test('the same stops can produce a different result on the supplied strips', () => {
   const stops = [0, 0, 0, 0, 0] as const
+  // Callback created by AA-022.
   const strips = ['A', 'K', 'Q', 'J', 'TEN'].map(symbol => [symbol, symbol, symbol])
 
   expect(resolvePaidSpin(stops, baseStrips).win).toBe(10)

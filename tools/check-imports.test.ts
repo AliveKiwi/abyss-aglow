@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { allowedImport, sourceImports } from './check-imports'
 
+// Created by AA-005. Modified by AA-029 (new cases).
 test.each([
   ['src/client/main.ts', '../server/address'],
   ['src/client/main.ts', './app/../../server/address'],
@@ -21,6 +22,7 @@ test.each([
   expect(allowedImport(file, specifier)).toBe(false)
 })
 
+// Created by AA-005. Modified by AA-029 (new cases).
 test.each([
   ['src/client/main.ts', './app/title'],
   ['src/client/main.ts', 'pixi.js'],
@@ -35,8 +37,10 @@ test.each([
   expect(allowedImport(file, specifier)).toBe(true)
 })
 
+// Created by AA-005.
 test('the actual source respects the import boundaries', () => {
   const imports = sourceImports()
   expect(imports.length).toBeGreaterThan(0)
+  // Callback created by AA-005.
   expect(imports.filter(({ file, specifier }) => !allowedImport(file, specifier))).toEqual([])
 })

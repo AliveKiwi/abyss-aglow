@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { createSessionStore } from './open'
 
+// Created by AA-008. Modified by AA-028.
 test('a new practice session starts with 125,000 minor units, no round and no replies', () => {
   const sessions = createSessionStore()
 
@@ -12,6 +13,7 @@ test('a new practice session starts with 125,000 minor units, no round and no re
   })
 })
 
+// Created by AA-008.
 test('reopening the same token keeps its session ID and updated balance', () => {
   const sessions = createSessionStore()
   const first = sessions.open('token-a')
@@ -23,6 +25,7 @@ test('reopening the same token keeps its session ID and updated balance', () => 
   expect(reopened.sessionId).toBe(originalId)
 })
 
+// Created by AA-008.
 test('different tokens have separate sessions and balances', () => {
   const sessions = createSessionStore()
   const first = sessions.open('token-a')
@@ -36,8 +39,10 @@ test('different tokens have separate sessions and balances', () => {
   expect(sessions.open('token-a').balance).toBe(124_900)
 })
 
+// Created by AA-008.
 test('only a new token needs a new session ID', () => {
   let nextId = 1
+  // Callback created by AA-008.
   const sessions = createSessionStore(() => `s-${nextId++}`)
 
   expect(sessions.open('token-a').sessionId).toBe('s-1')

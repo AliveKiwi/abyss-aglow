@@ -6,6 +6,7 @@ type ScatterTable = Partial<Record<number, number>>
 const pays: ScatterTable = gameData.scatter.pays
 const freeSpins: ScatterTable = gameData.scatter.freeSpins
 
+/** Created by AA-020. Modified by AA-021. */
 export function scoreScatters(window: ReelWindow) {
   const positions = findSymbolPositions(window, gameData.scatter.symbol)
   const count = positions.length

@@ -5,12 +5,14 @@ import type { IntegerDraw } from './stops'
 
 const lastRequest = new WeakMap<Session, Promise<SpinReply>>()
 
+/** Created by AA-028. */
 export async function requestPaidSpin(
   session: Session,
   requestId: string,
   lineBet: number,
   draw?: IntegerDraw,
 ): Promise<SpinReply> {
+  /** Created by AA-028. */
   function run(): SpinReply {
     // Check inside the queue, after any earlier copy has saved its result.
     const saved = session.replies.get(requestId)

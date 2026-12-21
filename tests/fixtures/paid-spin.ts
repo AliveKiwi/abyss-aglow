@@ -1,9 +1,11 @@
 import { expect, vi } from 'vitest'
 import { baseStops } from './base-stops'
 
+/** Created by AA-025. Modified by AA-027, AA-029. */
 export function scriptedDraw(id: string) {
   const stops = baseStops(id)
   let reel = 0
+  // Callback created by AA-025. Modified by AA-029.
   return vi.fn(() => stops[reel++])
 }
 

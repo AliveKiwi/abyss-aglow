@@ -5,25 +5,30 @@ import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { scoreWindow } from './score-window'
 import { buildWindow } from './window'
 
+/** Created by AA-019. Modified by AA-029. */
 function baseWindow(id: string) {
   return buildWindow(gameData.reelSets.base, baseStops(id))
 }
 
+// Created by AA-021.
 test('the handoff supplies all 24 window examples', () => {
   expect(vectors.windowEvaluation).toHaveLength(24)
 })
 
+// Created by AA-021.
 test.each(vectors.windowEvaluation)('Window %$ — $description', ({ window, expect: expected }) => {
   const input = structuredClone(window)
   const { lineCredits, wildPositions, scatterPositions, ...evaluation } = scoreWindow(input)
 
   expect(input).toStrictEqual(window)
   expect(evaluation).toStrictEqual(expected)
+  // Callback created by AA-021.
   expect(lineCredits).toBe(expected.lineWins.reduce((sum, win) => sum + win.pay, 0))
   expect(wildPositions).toHaveLength(expected.wildCount)
   if (expected.scatter) expect(scatterPositions).toEqual(expected.scatter.positions)
 })
 
+// Created by AA-021.
 test('unpaid wilds and scatters stay in reel and row order', () => {
   const window = [
     ['SC', 'A', 'J'],
@@ -42,15 +47,18 @@ test('unpaid wilds and scatters stay in reel and row order', () => {
   })
 })
 
+// Created by AA-019.
 test('seven winning lines add up to 55 credits', () => {
   const { lineWins, lineCredits } = scoreWindow(baseWindow('base_win_medium'))
 
+  // Callback created by AA-019.
   expect(lineWins.map(win => [win.line, win.pay])).toEqual([
     [1, 5], [4, 5], [7, 5], [10, 25], [12, 5], [17, 5], [20, 5],
   ])
   expect(lineCredits).toBe(55)
 })
 
+// Created by AA-019. Modified by AA-021.
 test('a clean loss has no winning lines and pays zero', () => {
   expect(scoreWindow(baseWindow('base_no_win'))).toStrictEqual({
     lineWins: [], lineCredits: 0,
@@ -59,6 +67,7 @@ test('a clean loss has no winning lines and pays zero', () => {
   })
 })
 
+// Created by AA-019.
 test('line 10 keeps the wild in the four winning Queen positions', () => {
   const { lineWins } = scoreWindow(baseWindow('base_win_medium'))
 
@@ -67,8 +76,10 @@ test('line 10 keeps the wild in the four winning Queen positions', () => {
   })
 })
 
+// Created by AA-019. Modified by AA-021.
 test('lines 1, 16 and 17 each pay for the same two Octopuses', () => {
   const pair = vectors.windowEvaluation.find(
+    // Callback created by AA-019.
     example => example.description === 'H1 pays from 2 of a kind',
   )!
 

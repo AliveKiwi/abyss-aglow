@@ -4,6 +4,7 @@ import type { IntegerDraw } from '../rounds/stops'
 import type { SessionStore } from '../session/open'
 import { hasText } from './has-text'
 
+/** Created by AA-027. */
 function isSpinRequest(body: unknown): body is SpinRequest {
   if (typeof body !== 'object' || body === null) return false
   // Accept only the three request fields. The server supplies the outcome.
@@ -13,6 +14,7 @@ function isSpinRequest(body: unknown): body is SpinRequest {
     && 'lineBet' in body && typeof body.lineBet === 'number'
 }
 
+/** Created by AA-027. Modified by AA-028. */
 export async function spin(
   body: unknown,
   sessions: SessionStore,
