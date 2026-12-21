@@ -26,8 +26,8 @@ export function startFreeSpins(spin: PaidAward, lineBet: number) {
 
 /**
  * Pay this spin at the new Lure Multiplier. Both pay and multipliedPay are in credits.
- * A retrigger extends the same feature, even on its last spin.
- * Created by AA-032. Modified by AA-033, AA-034, AA-035, AA-036.
+ * Keep the full awards for display even when the round cap ends the feature.
+ * Created by AA-032. Modified by AA-033, AA-034, AA-035, AA-036, AA-037.
  */
 export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) {
   const { lineBet, freeSpins } = state
@@ -43,17 +43,18 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
 
   const lineWins = result.lineWins.map(multiplyAward)
   const scatter = result.scatter && multiplyAward(result.scatter)
-  let win = scatter?.multipliedPay ?? 0
-  for (const line of lineWins) win += line.multipliedPay
+  let uncappedWin = scatter?.multipliedPay ?? 0
+  for (const line of lineWins) uncappedWin += line.multipliedPay
 
-  const { totalWin, featureWin } = creditFreeSpin({
+  const { totalWin, featureWin, creditedWin, capReached } = creditFreeSpin({
     totalWin: state.totalWin,
     featureWin: freeSpins.featureWin,
-  }, win)
+  }, uncappedWin)
+
   const extraSpins = result.freeSpinsAwarded
   const awarded = freeSpins.awarded + extraSpins
   const played = freeSpins.played + 1
-  const remaining = freeSpins.remaining - 1 + extraSpins
+  const remaining = capReached ? 0 : freeSpins.remaining - 1 + extraSpins
 
   return {
     spin: {
@@ -63,12 +64,15 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
       ...meter,
       lineWins,
       scatter,
-      win,
+      win: creditedWin,
+      ...(capReached && { capReached, uncappedWin }),
       freeSpinsRemaining: remaining,
     },
     next: {
       lineBet,
       totalWin,
+      capped: capReached,
+      complete: remaining === 0,
       freeSpins: { awarded, played, remaining, multiplier: meter.multiplier, featureWin },
     },
   }

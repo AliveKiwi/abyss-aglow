@@ -37,7 +37,7 @@ test('two scatters and an Angler leave the paid round without free spins', () =>
 // Callback created by AA-032.
 const quiet = qa.scenarios.find(scenario => scenario.id === 'free_no_win_no_wild')!
 
-// Created by AA-032. Modified by AA-036.
+// Created by AA-032. Modified by AA-036, AA-037.
 test('the first quiet free spin uses the free strips and leaves nine spins at the original bet', () => {
   const trigger = resolvePaidSpin(baseStops('base_trigger_3'), baseStrips)
   const initial = startFreeSpins(trigger, 10)
@@ -60,12 +60,14 @@ test('the first quiet free spin uses the free strips and leaves nine spins at th
   expect(next).toStrictEqual({
     lineBet: 10,
     totalWin: 40,
+    capped: false,
+    complete: false,
     freeSpins: { awarded: 10, played: 1, remaining: 9, multiplier: 1, featureWin: 0 },
   })
   expect(initial.freeSpins).toMatchObject({ played: 0, remaining: 10 })
 })
 
-// Created by AA-032. Modified by AA-036.
+// Created by AA-032. Modified by AA-036, AA-037.
 test('a later quiet spin keeps the earned multiplier and earlier winnings', () => {
   const state = {
     lineBet: 5,
@@ -79,11 +81,13 @@ test('a later quiet spin keeps the earned multiplier and earlier winnings', () =
   expect(next).toStrictEqual({
     lineBet: 5,
     totalWin: 300,
+    capped: false,
+    complete: false,
     freeSpins: { awarded: 15, played: 4, remaining: 11, multiplier: 4, featureWin: 100 },
   })
 })
 
-// Created by AA-032. Modified by AA-036.
+// Created by AA-032. Modified by AA-036, AA-037.
 test('a quiet final spin leaves zero remaining and cannot be followed by an extra spin', () => {
   const { next } = resolveFreeSpin(quiet.stops, {
     lineBet: 10,
@@ -91,7 +95,7 @@ test('a quiet final spin leaves zero remaining and cannot be followed by an extr
     freeSpins: { awarded: 10, played: 9, remaining: 1, multiplier: 1, featureWin: 0 },
   })
 
-  expect(next.freeSpins).toMatchObject({ played: 10, remaining: 0 })
+  expect(next).toMatchObject({ capped: false, complete: true, freeSpins: { played: 10, remaining: 0 } })
   // Callback created by AA-032.
   expect(() => resolveFreeSpin(quiet.stops, next)).toThrow(RangeError)
 })

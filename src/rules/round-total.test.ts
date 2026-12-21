@@ -47,3 +47,54 @@ test('each win increases both credit totals once, including a retrigger', () => 
     freeSpins: { featureWin: 150, remaining: 18 },
   })
 })
+
+const fiveWilds = vectors.rounds[3]
+
+// Created by AA-037.
+test('the third five-wild screen keeps all eight lines but credits only the room left in the round', () => {
+  const paid = resolvePaidSpin(fiveWilds.baseStops, gameData.reelSets.base)
+  const [first, second, third] = fiveWilds.freeSpinStops
+  const afterOne = resolveFreeSpin(first, startFreeSpins(paid, 5)).next
+  const before = resolveFreeSpin(second, afterOne).next
+  expect(before).toMatchObject({
+    totalWin: 61_170,
+    freeSpins: { remaining: 8, multiplier: 11, featureWin: 61_115 },
+  })
+
+  const { spin, next } = resolveFreeSpin(third, before)
+  expect(spin.lineWins).toStrictEqual(fiveWilds.expect.spins[3].lineWins)
+  expect(spin.win).toBe(38_830)
+  expect(spin).toMatchObject({
+    index: 3, multiplier: 16, uncappedWin: 57_520, capReached: true, freeSpinsRemaining: 0,
+  })
+  expect(next).toMatchObject({
+    totalWin: 100_000, capped: true, complete: true,
+    freeSpins: { awarded: 10, played: 3, remaining: 0, multiplier: 16, featureWin: 99_945 },
+  })
+  // Callback created by AA-037.
+  expect(() => resolveFreeSpin(third, next)).toThrow(RangeError)
+})
+
+// Created by AA-037.
+test.each([
+  { before: 42_475, totalWin: 99_995, remaining: 7, capped: false },
+  { before: 42_480, totalWin: 100_000, remaining: 0, capped: true },
+])('a full 57,520-credit win leaves $remaining spins at $totalWin credits', ({
+  before, totalWin, remaining, capped,
+}) => {
+  const { spin, next } = resolveFreeSpin(fiveWilds.freeSpinStops[2], {
+    lineBet: 10,
+    totalWin: before,
+    freeSpins: { awarded: 10, played: 2, remaining: 8, multiplier: 11, featureWin: before - 55 },
+  })
+
+  expect(spin.win).toBe(57_520)
+  expect(spin.freeSpinsRemaining).toBe(remaining)
+  expect(next).toMatchObject({ totalWin, capped, complete: capped, freeSpins: { remaining } })
+  if (capped) {
+    expect(spin).toMatchObject({ capReached: true, uncappedWin: 57_520 })
+  } else {
+    expect(spin).not.toHaveProperty('capReached')
+    expect(spin).not.toHaveProperty('uncappedWin')
+  }
+})

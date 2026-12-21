@@ -23,6 +23,8 @@ In tests, the rules can [play a quiet free spin](docs/walkthroughs/AA-032.md),
 [apply it to the current win](docs/walkthroughs/AA-034.md) and
 [keep it when scatters add more turns](docs/walkthroughs/AA-035.md).
 The rules [track free-spin winnings and the whole round separately](docs/walkthroughs/AA-036.md).
+At the [round payout limit](docs/walkthroughs/AA-037.md), Deep Dive ends
+and the last spin pays only the amount that still fits.
 The server's free-spin endpoint and the Spin button come later.
 
 ## Set up
