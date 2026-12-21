@@ -4,9 +4,10 @@ import type { PaidSpin, Round, SavedRound } from '../../protocol/round'
 import { startFreeSpins } from '../../rules/free-spins'
 import { resolvePaidSpin } from '../../rules/paid-spin'
 import { placeBet, rejectBet } from './place-bet'
+import { settleRound } from './settle'
 import type { IntegerDraw } from './stops'
 
-/** Created by AA-025. Modified by AA-026, AA-031, AA-036. */
+/** Created by AA-025. Modified by AA-026, AA-031, AA-036, AA-041. */
 export function playPaidSpin(
   session: { balance: number, round?: SavedRound | null },
   lineBet: number,
@@ -45,6 +46,6 @@ export function playPaidSpin(
   }
 
   session.round = complete ? null : structuredClone({ ...round, spins: [spin] })
-  session.balance = complete ? bet.balance + winMinorUnits : bet.balance
+  settleRound(session, round, bet.balance)
   return { balance: session.balance, round, spin }
 }

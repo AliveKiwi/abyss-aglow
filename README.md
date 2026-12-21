@@ -29,8 +29,9 @@ and the last spin pays only the amount that still fits. The result
 The tests [replay six complete rounds](docs/walkthroughs/AA-039.md) from
 the paid spin through the last free spin.
 The server can [play the next free spin](docs/walkthroughs/AA-040.md)
-at the saved bet. Paying the completed feature into the balance and
-adding the Spin button come later.
+at the saved bet and [pay the whole round once](docs/walkthroughs/AA-041.md)
+when the turns run out or the win reaches the limit. The Spin button
+comes later.
 
 ## Set up
 
@@ -85,8 +86,9 @@ curl -fsS http://localhost:5173/api/init \
 
 The first reply includes a session ID, a balance of 125,000 minor units,
 the game settings and `round: null`. Repeat the request to retrieve the
-same session's current balance and any open round. Changing the token
-opens a separate session. Restarting the API clears all practice sessions.
+same session's current balance and any open or unacknowledged round.
+Changing the token opens a separate session. Restarting the API clears
+all practice sessions.
 
 For a paid spin, send `POST /spin` to the API or `POST /api/spin` through
 Vite. Send the `sessionId` returned by startup, a fresh `requestId` for
@@ -105,6 +107,13 @@ IDs to retry that turn. The server keeps the original line bet. While
 the round is open, `round.totalWin` includes the paid win and all free
 wins so far. The available balance stays at its value after the stake.
 [Try a free spin and a wrong round ID](docs/walkthroughs/AA-040.md#5-replay-the-requests).
+
+The final free spin returns `round.complete: true`. Its `balance` already
+includes `round.totalWin`. Retrying the final request returns the same
+reply. Sending a fresh free-spin request for that round returns
+`NO_ROUND_IN_PROGRESS`. Reopening the session with `/init` still shows
+the finished result with `acknowledged: false`.
+[Replay a lost final reply](docs/walkthroughs/AA-041.md#5-replay-a-lost-reply).
 
 Press Ctrl+C in each terminal to stop the servers.
 

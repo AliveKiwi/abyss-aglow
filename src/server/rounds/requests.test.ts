@@ -1,26 +1,11 @@
 import { assert, expect, test, vi } from 'vitest'
 import { anglerWin, scriptedDraw } from '../../../tests/fixtures/paid-spin'
+import { trackBalance } from '../../../tests/fixtures/track-balance'
 import { createGameServer } from '../http/server'
 import { spin } from '../http/spin'
 import { listenForTest } from '../http/test-listener'
 import { createSessionStore } from '../session/open'
 import { requestPaidSpin } from './requests'
-
-/** Created by AA-028. */
-function trackBalance(session: { balance: number }) {
-  const writes: number[] = []
-  let balance = session.balance
-  Object.defineProperty(session, 'balance', {
-    /** Created by AA-028. */
-    get: () => balance,
-    /** Created by AA-028. */
-    set(value: number) {
-      writes.push(value)
-      balance = value
-    },
-  })
-  return writes
-}
 
 // Created by AA-028.
 test.each(['in sequence', 'together'])('two copies sent %s play only one paid spin', async timing => {
