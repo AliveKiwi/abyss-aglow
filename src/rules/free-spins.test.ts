@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { baseStops } from '../../tests/fixtures/base-stops'
 import qa from '../../tests/fixtures/qa-forcing.json' with { type: 'json' }
+import vectors from '../../tests/fixtures/test-vectors.json' with { type: 'json' }
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { resolveFreeSpin, startFreeSpins } from './free-spins'
 import { resolvePaidSpin } from './paid-spin'
@@ -193,4 +194,51 @@ test('consecutive retriggers keep unplayed spins and the Angler increase from th
   const second = resolveFreeSpin(fiveScatters.stops, first.next)
   expect(second.spin).toMatchObject({ multiplierBefore: 2, win: 2_000, freeSpinsRemaining: 43 })
   expect(second.next.freeSpins).toMatchObject({ awarded: 45, played: 2, remaining: 43, multiplier: 2 })
+})
+
+// Created by AA-038.
+test('round 5 keeps all five scatter positions but cancels the 25 extra spins at the cap', () => {
+  const round = vectors.rounds[4]
+  const paid = resolvePaidSpin(round.baseStops, baseStrips)
+  let before = startFreeSpins(paid, 5)
+  for (const stops of round.freeSpinStops.slice(0, 6)) {
+    before = resolveFreeSpin(stops, before).next
+  }
+  expect(before).toMatchObject({
+    totalWin: 89_915,
+    freeSpins: { awarded: 10, played: 6, remaining: 4, multiplier: 15, featureWin: 89_875 },
+  })
+
+  const { spin, next } = resolveFreeSpin(round.freeSpinStops[6], before)
+  expect(spin.scatterPositions).toStrictEqual([[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]])
+  expect(spin.scatter).toStrictEqual(round.expect.spins[7].scatter)
+  expect({ spin, next }).toMatchObject({
+    spin: {
+      index: 7, win: 10_085, uncappedWin: 15_000, capReached: true,
+      freeSpinsAwarded: 0, freeSpinsRemaining: 0,
+    },
+    next: {
+      totalWin: 100_000, capped: true, complete: true,
+      freeSpins: { awarded: 10, played: 7, remaining: 0, multiplier: 15, featureWin: 99_960 },
+    },
+  })
+  // Callback created by AA-038.
+  expect(() => resolveFreeSpin(quiet.stops, next)).toThrow(RangeError)
+})
+
+// Created by AA-038.
+test.each([
+  { before: 84_995, extra: 25, awarded: 45, remaining: 28, capped: false },
+  { before: 85_000, extra: 0, awarded: 20, remaining: 0, capped: true },
+])('five scatters at ×15 add $extra turns when the round starts the spin at $before credits', ({
+  before, extra, awarded, remaining, capped,
+}) => {
+  const { spin, next } = resolveFreeSpin(fiveScatters.stops, {
+    lineBet: 5,
+    totalWin: before,
+    freeSpins: { awarded: 20, played: 16, remaining: 4, multiplier: 15, featureWin: before - 40 },
+  })
+
+  expect(spin).toMatchObject({ win: 15_000, freeSpinsAwarded: extra, freeSpinsRemaining: remaining })
+  expect(next).toMatchObject({ capped, complete: capped, freeSpins: { awarded, played: 17, remaining } })
 })

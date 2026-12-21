@@ -24,10 +24,16 @@ export function startFreeSpins(spin: PaidAward, lineBet: number) {
   return { lineBet, totalWin: spin.win, freeSpins }
 }
 
+/** Created by AA-038. */
+function countFreeSpins(remainingBefore: number, extraSpins: number, capReached: boolean) {
+  if (capReached) return { extraSpins: 0, remaining: 0 }
+  return { extraSpins, remaining: remainingBefore - 1 + extraSpins }
+}
+
 /**
  * Pay this spin at the new Lure Multiplier. Both pay and multipliedPay are in credits.
- * Keep the full awards for display even when the round cap ends the feature.
- * Created by AA-032. Modified by AA-033, AA-034, AA-035, AA-036, AA-037.
+ * Keep the full line and scatter values for display even when the cap ends play.
+ * Created by AA-032. Modified by AA-033, AA-034, AA-035, AA-036, AA-037, AA-038.
  */
 export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) {
   const { lineBet, freeSpins } = state
@@ -51,10 +57,9 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
     featureWin: freeSpins.featureWin,
   }, uncappedWin)
 
-  const extraSpins = result.freeSpinsAwarded
+  const { extraSpins, remaining } = countFreeSpins(freeSpins.remaining, result.freeSpinsAwarded, capReached)
   const awarded = freeSpins.awarded + extraSpins
   const played = freeSpins.played + 1
-  const remaining = capReached ? 0 : freeSpins.remaining - 1 + extraSpins
 
   return {
     spin: {
@@ -66,6 +71,7 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
       scatter,
       win: creditedWin,
       ...(capReached && { capReached, uncappedWin }),
+      freeSpinsAwarded: extraSpins,
       freeSpinsRemaining: remaining,
     },
     next: {

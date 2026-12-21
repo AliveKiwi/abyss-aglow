@@ -8,7 +8,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Where does the player's balance come from? | [007–012 · First session](AA-007.md) |
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
-| How do free spins and the Lure Multiplier work in Deep Dive? | [031–037 · Free-spin rules](AA-031.md) |
+| How do free spins and the Lure Multiplier work in Deep Dive? | [031–038 · Free-spin rules](AA-031.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -47,7 +47,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 037**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 038**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -60,6 +60,8 @@ On the fourth free spin, [three scatters add 10 more turns](AA-035.md). The mete
 [Compare the two totals](AA-036.md). Deep Dive has earned 0 + 0 + 40 + 160 = **200 credits** ($10.00). The whole round includes the original 55 credits too, bringing it to **255 credits** ($12.75) so far.
 
 Now try [five Anglers across the middle](AA-037.md) on free spins 5, 6 and 7. Starting at ×4, the meter climbs to ×9, ×14 and ×19. The first two screens add 32,355 and 50,330 credits, bringing the round to 82,940. The last screen is worth 68,305 credits, but only **17,060** fit under the 100,000-credit limit. Deep Dive ends on spin 7 with the round worth $5,000 at this bet.
+
+Go back to the end of spin 6 at 82,940 credits and ×14. This time land [five scatters](AA-038.md) twice in a row. On spin 7 they pay 14,000 credits and add 25 turns, leaving 38 turns and 96,940 credits in the round. On spin 8 the same five symbols pay the last 3,060 credits. The result keeps all five scatter positions and awards zero extra turns. The round ends at 100,000 credits.
 
 A [separate test server](AA-029.md) can reproduce the same paid screen from five chosen stops. The regular server refuses requests that choose stops. A [clean loss](AA-030.md) also leaves $1,249.00 available, but reopening that session shows no round to resume. Free spins run in the rules tests. The server's free-spin endpoint and the Spin button come later.
 
@@ -134,6 +136,7 @@ Follow the paid spin into Deep Dive. Start with the original bet, count how many
 | AA-035 | [Keep the meter on a retrigger](AA-035.md) | Three scatters paid 120 credits and awarded 10 turns, yet the counter showed zero. Playing spin 11 proved the player could use the extra turns at ×3. |
 | AA-036 | [Keep the trigger in the round total](AA-036.md) | Ten losing turns left the feature at zero and the 55-credit round total missing. A winning replay showed why only the latest win belongs in each update. |
 | AA-037 | [Credit only the space below the cap](AA-037.md) | All eight lines were right, but only 38,830 of their 57,520 credits fit. A separate example caught seven extra turns when the win reached the limit exactly. |
+| AA-038 | [Cancel a retrigger at maximum win](AA-038.md) | The round ended with zero turns left, yet the spin promised 25 more. Checking both counters caught the false award and kept the original 10 turns on record. |
 
 ## Find a card in Git
 
