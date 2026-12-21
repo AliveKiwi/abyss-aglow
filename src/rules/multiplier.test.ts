@@ -8,9 +8,9 @@ const losingWild = qa.scenarios.find(scenario => scenario.id === 'free_wild_no_w
 // Callback created by AA-033.
 const quiet = qa.scenarios.find(scenario => scenario.id === 'free_no_win_no_wild')!
 
-// Created by AA-033.
+// Created by AA-033. Modified by AA-036.
 test('a losing Angler raises the multiplier for this spin and the next quiet spin', () => {
-  const initial = startFreeSpins({ type: 'base', freeSpinsAwarded: 10 }, 5)
+  const initial = startFreeSpins({ type: 'base', win: 40, freeSpinsAwarded: 10 }, 5)
   const { spin, next } = resolveFreeSpin(losingWild.stops, initial)
 
   expect(spin).toMatchObject({
@@ -27,10 +27,11 @@ test('a losing Angler raises the multiplier for this spin and the next quiet spi
   expect(second.next.freeSpins).toMatchObject({ played: 2, remaining: 8, multiplier: 2, featureWin: 0 })
 })
 
-// Created by AA-033.
+// Created by AA-033. Modified by AA-036.
 test('two Anglers on a loss each add one to an earned multiplier', () => {
   const { spin, next } = resolveFreeSpin([21, 6, 9, 8, 0], {
     lineBet: 5,
+    totalWin: 140,
     freeSpins: { awarded: 10, played: 3, remaining: 7, multiplier: 4, featureWin: 100 },
   })
 

@@ -6,7 +6,7 @@ import { resolvePaidSpin } from '../../rules/paid-spin'
 import { placeBet, rejectBet } from './place-bet'
 import type { IntegerDraw } from './stops'
 
-/** Created by AA-025. Modified by AA-026, AA-031. */
+/** Created by AA-025. Modified by AA-026, AA-031, AA-036. */
 export function playPaidSpin(
   session: { balance: number, round?: SavedRound | null },
   lineBet: number,
@@ -18,8 +18,9 @@ export function playPaidSpin(
   const bet = placeBet({ balance: session.balance }, lineBet, draw)
   if ('error' in bet) return bet
 
-  const { win: winCredits, lineWins, scatter, wildsInView, ...details } =
-    resolvePaidSpin(bet.stops, gameData.reelSets.base)
+  const paid = resolvePaidSpin(bet.stops, gameData.reelSets.base)
+  const { totalWin: winCredits, freeSpins } = startFreeSpins(paid, lineBet)
+  const { lineWins, scatter, wildsInView, ...details } = paid
   /** Created by AA-025. */
   const toMinorUnits = (credits: number) => credits * lineBet
   const winMinorUnits = toMinorUnits(winCredits)
@@ -31,11 +32,11 @@ export function playPaidSpin(
     win: winMinorUnits,
   }
 
-  const initial = startFreeSpins(spin, lineBet)
-  const complete = initial.freeSpins === null
+  const complete = freeSpins === null
   const round: Round = {
     id: randomUUID(),
-    ...initial,
+    lineBet,
+    freeSpins,
     totalBet: bet.totalBet,
     complete,
     acknowledged: complete,

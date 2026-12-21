@@ -1,32 +1,33 @@
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
-import type { PaidSpin, Round } from '../protocol/round'
 import { advanceMultiplier } from './multiplier'
+import type { resolvePaidSpin } from './paid-spin'
+import { creditFreeSpin } from './round-total'
 import { scoreStops } from './score-window'
 
-type PaidAward = Pick<PaidSpin, 'type' | 'freeSpinsAwarded'>
-type FreeSpinState = Pick<Round, 'lineBet' | 'freeSpins'>
+type PaidAward = Pick<ReturnType<typeof resolvePaidSpin>, 'type' | 'win' | 'freeSpinsAwarded'>
+type FreeSpinState = ReturnType<typeof startFreeSpins>
 
-/** Created by AA-026. Modified by AA-031. */
+/**
+ * Start the round total with the paid win in credits. The line bet is in minor units.
+ * Created by AA-026. Modified by AA-031, AA-036.
+ */
 export function startFreeSpins(spin: PaidAward, lineBet: number) {
   const awarded = spin.freeSpinsAwarded
-  if (awarded === 0) return { lineBet, freeSpins: null }
-
-  return {
-    lineBet,
-    freeSpins: {
-      awarded,
-      played: 0,
-      remaining: awarded,
-      multiplier: gameData.freeSpins.startMultiplier,
-      featureWin: 0,
-    },
+  const freeSpins = awarded === 0 ? null : {
+    awarded,
+    played: 0,
+    remaining: awarded,
+    multiplier: gameData.freeSpins.startMultiplier,
+    featureWin: 0,
   }
+
+  return { lineBet, totalWin: spin.win, freeSpins }
 }
 
 /**
  * Pay this spin at the new Lure Multiplier. Both pay and multipliedPay are in credits.
  * A retrigger extends the same feature, even on its last spin.
- * Created by AA-032. Modified by AA-033, AA-034, AA-035.
+ * Created by AA-032. Modified by AA-033, AA-034, AA-035, AA-036.
  */
 export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) {
   const { lineBet, freeSpins } = state
@@ -45,6 +46,10 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
   let win = scatter?.multipliedPay ?? 0
   for (const line of lineWins) win += line.multipliedPay
 
+  const { totalWin, featureWin } = creditFreeSpin({
+    totalWin: state.totalWin,
+    featureWin: freeSpins.featureWin,
+  }, win)
   const extraSpins = result.freeSpinsAwarded
   const awarded = freeSpins.awarded + extraSpins
   const played = freeSpins.played + 1
@@ -63,7 +68,8 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
     },
     next: {
       lineBet,
-      freeSpins: { ...freeSpins, awarded, played, remaining, multiplier: meter.multiplier },
+      totalWin,
+      freeSpins: { awarded, played, remaining, multiplier: meter.multiplier, featureWin },
     },
   }
 }
