@@ -36,6 +36,8 @@ the balance. The server [keeps the session across restarts](docs/walkthroughs/AA
 and [saves each reply with its balance change](docs/walkthroughs/AA-044.md).
 It can [read back every spin of a recorded round](docs/walkthroughs/AA-045.md)
 even after the player closes the summary.
+The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
+20 free spins, a lost final reply, a server restart and dismissal.
 The Spin button and result screen come later.
 
 ## Set up
@@ -177,3 +179,15 @@ npm test -- src/rules/score-window.test.ts src/rules/paid-spin.test.ts tests/acc
 ```
 
 In the round tests, spin 0 is the paid spin. Spin 1 is the first free spin.
+
+To play scripted round 2 through the HTTP routes, run the
+[feature round test](tests/acceptance/feature-round.test.ts). It starts its own
+local servers and reopens one temporary SQLite file.
+
+```sh
+npm test -- tests/acceptance/feature-round.test.ts
+```
+
+After the restart the same player has 138,475 cents and all 21 screens.
+After dismissal the balance stays the same and `/init` returns
+`round: null`. [Trace the last win and its retry](docs/walkthroughs/AA-046.md).

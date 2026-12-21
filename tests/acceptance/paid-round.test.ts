@@ -4,6 +4,7 @@ import type { SpinRequest } from '../../src/protocol/spin'
 import { createGameServer } from '../../src/server/http/server'
 import { listenForTest } from '../../src/server/http/test-listener'
 import { scriptedDraw } from '../fixtures/paid-spin'
+import { postJson } from '../fixtures/post-json'
 
 const startup: InitRequest = {
   sessionToken: 'paid-round',
@@ -11,24 +12,12 @@ const startup: InitRequest = {
   clientVersion: '1.0.0',
 }
 
-/** Created by AA-030. */
-async function post(origin: string, path: '/init' | '/spin', body: InitRequest | SpinRequest) {
-  const response = await fetch(origin + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  expect(response.status).toBe(200)
-  expect(response.headers.get('content-type')).toContain('application/json')
-  return response.json()
-}
-
-// Created by AA-030.
+// Created by AA-030. Modified by AA-046.
 test('a fresh session spends one dollar on a clean loss and keeps the new balance', async () => {
   await using server = createGameServer(undefined, scriptedDraw('base_no_win'))
   const origin = await listenForTest(server)
 
-  const opened: InitReply = await post(origin, '/init', startup)
+  const opened: InitReply = await postJson(origin, '/init', startup)
   expect(opened).toMatchObject({
     sessionId: expect.stringMatching(/\S/),
     balance: 125_000,
@@ -36,7 +25,7 @@ test('a fresh session spends one dollar on a clean loss and keeps the new balanc
   })
 
   const request: SpinRequest = { sessionId: opened.sessionId, requestId: 'press-1', lineBet: 5 }
-  const result = await post(origin, '/spin', request)
+  const result = await postJson(origin, '/spin', request)
   if (process.env.SHOW_SPIN === '1') console.log(JSON.stringify(result, null, 2))
 
   expect(result).toStrictEqual({
@@ -72,7 +61,7 @@ test('a fresh session spends one dollar on a clean loss and keeps the new balanc
     },
   })
 
-  const reopened = await post(origin, '/init', startup)
+  const reopened = await postJson(origin, '/init', startup)
   expect(reopened).toMatchObject({
     sessionId: opened.sessionId,
     balance: result.balance,
