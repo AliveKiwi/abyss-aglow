@@ -1,8 +1,8 @@
 # Abyss Aglow
 
 This practice game loads a session from a local Node server and displays
-its simulated balance. The browser and the example below use the same
-`practice-a` token.
+its simulated balance below the empty reels. The browser and the example
+below use the same `practice-a` token.
 
 ## Learn how the slot works
 
@@ -41,8 +41,9 @@ The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
 The browser [opens one PixiJS canvas](docs/walkthroughs/AA-047.md)
 behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048.md)
 on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md)
-before opening the display. The session stays open when you turn the screen.
-The Spin button and result screen come later.
+and [draws the empty reel frame](docs/walkthroughs/AA-050.md).
+The session stays open when you turn the screen. Symbols and the
+Spin button come later.
 
 ## Set up
 
@@ -84,10 +85,12 @@ ready, the page shows **STARTING GAME…** until the session and canvas
 are ready, then **BALANCE** and **$1,250.00** for a new session.
 If an image or the API is unavailable, the page shows an error without
 an amount. Restore the missing file or restart the API and reload.
-The canvas is transparent. To see how it starts and stops, try the
-[display restart exercise](docs/walkthroughs/AA-047.md#5-restart-the-display-in-the-browser).
-The game and background layers are still empty. To see where the Spin
-button will fit on a phone, [try the inset example](docs/walkthroughs/AA-048.md#5-try-the-same-phone-without-insets).
+
+Resize the window from [landscape](docs/walkthroughs/images/AA-050-landscape.jpg)
+to [portrait](docs/walkthroughs/images/AA-050-portrait.jpg). The stacked
+logo replaces the wide one. All five reels stay in view above the balance.
+Try the [display restart exercise](docs/walkthroughs/AA-047.md#5-restart-the-display-in-the-browser)
+or [simulate a phone cutout](docs/walkthroughs/AA-048.md#5-try-the-same-phone-without-insets).
 
 Append `/api/health` to the origin to check the connection to the API.
 You should see `{"ok":true}`. The API itself listens on

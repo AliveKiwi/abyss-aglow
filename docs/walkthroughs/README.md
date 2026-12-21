@@ -10,7 +10,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
-| How does the browser prepare the screen and pictures for a spin? | [047–049 · First playable](AA-047.md) |
+| How does the browser prepare the screen and draw the reels? | [047–050 · First playable](AA-047.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -49,7 +49,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 049**, the browser can open a practice session, [prepare a drawing surface](AA-047.md), [fit the game to the screen](AA-048.md) and [load the base artwork](AA-049.md). A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 050**, the browser can open a practice session, [prepare a drawing surface](AA-047.md), [fit the game to the screen](AA-048.md), [load the base artwork](AA-049.md) and [draw the empty reel frame](AA-050.md). A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -180,6 +180,7 @@ Start with the surface that will hold the reels. Follow the same player through 
 | AA-047 | [Open one Pixi canvas](AA-047.md) | A second mount left two canvases. Even a late first startup tried to run its ticker. Giving the latest mount control kept one drawing loop and the same balance. |
 | AA-048 | [Fit the stage to the screen](AA-048.md) | Ignoring the phone's margins put the bottom of Spin nearly 5 pixels into the gesture area. Fitting the game inside the safe rectangle left 21 pixels clear. |
 | AA-049 | [Load just the base artwork](AA-049.md) | Holding back the Wild left the bar at 94%. Removing its file stopped startup, and a late Octopus could no longer hide the reload message. |
+| AA-050 | [Draw the empty reel frame](AA-050.md) | Measuring from the gold border shifted every cell by 40 pixels in landscape and 36 in portrait. The opening has its own top-left corner. |
 
 ## Find a card in Git
 

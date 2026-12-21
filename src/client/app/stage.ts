@@ -1,4 +1,6 @@
 import type { Application } from 'pixi.js'
+import designs from '../data/layout.json' with { type: 'json' }
+import { createReelFrame } from '../reels/frame'
 import { fitLayout } from './layout'
 
 type StageHost = Pick<HTMLElement, 'append'>
@@ -6,7 +8,19 @@ type StageApp = Pick<Application, 'canvas' | 'start' | 'destroy'>
 
 const mounts = new WeakMap<StageHost, () => void>()
 
-/** Created by AA-047. Modified by AA-048. */
+/** Created by AA-050. */
+function positionBalance({ orientation, stage }: ReturnType<typeof fitLayout>) {
+  const { center, labelCenter, size } = designs[orientation].fields.balance
+  const style = document.getElementById('game')!.style
+  style.setProperty('--balance-x', `${stage.x + center[0] * stage.scale}px`)
+  style.setProperty('--balance-y', `${stage.y + center[1] * stage.scale}px`)
+  style.setProperty('--balance-label-y', `${stage.y + labelCenter[1] * stage.scale}px`)
+  style.setProperty('--balance-width', `${size[0]}px`)
+  style.setProperty('--balance-height', `${size[1]}px`)
+  style.setProperty('--balance-scale', String(stage.scale))
+}
+
+/** Created by AA-047. Modified by AA-048, AA-050. */
 async function createPixiApp() {
   const { Application, Container } = await import('pixi.js')
   const app = new Application()
@@ -14,8 +28,9 @@ async function createPixiApp() {
   const background = new Container({ label: 'background' })
   const game = new Container({ label: 'game' })
   app.stage.addChild(background, game)
+  const arrangeFrame = await createReelFrame(background, game)
 
-  /** Created by AA-048. */
+  /** Created by AA-048. Modified by AA-050. */
   function resize() {
     const style = getComputedStyle(document.documentElement)
     const layout = fitLayout(app.screen.width, app.screen.height, {
@@ -28,6 +43,8 @@ async function createPixiApp() {
     background.scale.set(layout.background.scale)
     game.position.set(layout.stage.x, layout.stage.y)
     game.scale.set(layout.stage.scale)
+    arrangeFrame(layout.orientation)
+    positionBalance(layout)
   }
 
   resize()

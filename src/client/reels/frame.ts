@@ -1,0 +1,54 @@
+import type { Container } from 'pixi.js'
+import designs from '../data/layout.json' with { type: 'json' }
+
+type Orientation = 'landscape' | 'portrait'
+
+/** Created by AA-050. */
+export function reelLayout(orientation: Orientation) {
+  const { reels } = designs[orientation]
+  const { cell, columns, rows } = reels
+  const [x, y] = reels.windowTopLeft
+  const [dx, dy] = reels.frameOffset
+
+  /**
+   * Column and row start at zero. Return design pixels from the stage's top left.
+   * Created by AA-050.
+   */
+  function cellCenter(column: number, row: number) {
+    return { x: x + (column + 0.5) * cell, y: y + (row + 0.5) * cell }
+  }
+
+  return {
+    window: { x, y, width: columns * cell, height: rows * cell },
+    frame: { x: x + dx, y: y + dy, scale: 'frameScale' in reels ? reels.frameScale : 1 },
+    cellCenter,
+  }
+}
+
+/** Created by AA-050. */
+export async function createReelFrame(background: Container, game: Container) {
+  const { Assets, Sprite } = await import('pixi.js')
+  const sea = new Sprite({ label: 'sea' })
+  const logo = new Sprite({ label: 'logo', anchor: 0.5 })
+  const panel = new Sprite({ label: 'panel', texture: Assets.get('panel') })
+  const frame = new Sprite({ label: 'frame', texture: Assets.get('frame') })
+  background.addChild(sea)
+  game.addChild(logo, panel, frame)
+
+  /** Created by AA-050. */
+  return function arrange(orientation: Orientation) {
+    const landscape = orientation === 'landscape'
+    const { center, width } = designs[orientation].logo
+    const { window: opening, frame: border } = reelLayout(orientation)
+
+    sea.texture = Assets.get(landscape ? 'landscapeBackground' : 'portraitBackground')
+    logo.texture = Assets.get(landscape ? 'wideLogo' : 'stackedLogo')
+    logo.position.set(center[0], center[1])
+    logo.scale.set(width / logo.texture.width)
+
+    panel.position.set(opening.x, opening.y)
+    panel.setSize(opening.width, opening.height)
+    frame.position.set(border.x, border.y)
+    frame.scale.set(border.scale)
+  }
+}
