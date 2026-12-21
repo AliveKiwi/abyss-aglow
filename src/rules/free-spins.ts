@@ -1,5 +1,6 @@
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { PaidSpin, Round } from '../protocol/round'
+import { advanceMultiplier } from './multiplier'
 import { scoreStops } from './score-window'
 
 type PaidAward = Pick<PaidSpin, 'type' | 'freeSpinsAwarded'>
@@ -23,14 +24,15 @@ export function startFreeSpins(spin: PaidAward, lineBet: number) {
 }
 
 /**
- * Advance one quiet spin. The screen score is in credits and the bet stays in cents.
- * Created by AA-032.
+ * Advance the free-spin counter and Lure Multiplier. The screen score is in credits.
+ * Created by AA-032. Modified by AA-033.
  */
 export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) {
   const { lineBet, freeSpins } = state
   if (!freeSpins || freeSpins.remaining <= 0) throw new RangeError('No free spins remaining')
 
   const result = scoreStops(stops, gameData.reelSets.freeSpins)
+  const meter = advanceMultiplier(freeSpins.multiplier, result.wildsInView)
   const played = freeSpins.played + 1
   const remaining = freeSpins.remaining - 1
 
@@ -39,9 +41,12 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
       type: 'free' as const,
       index: played,
       ...result,
-      multiplier: freeSpins.multiplier,
+      ...meter,
       freeSpinsRemaining: remaining,
     },
-    next: { lineBet, freeSpins: { ...freeSpins, played, remaining } },
+    next: {
+      lineBet,
+      freeSpins: { ...freeSpins, played, remaining, multiplier: meter.multiplier },
+    },
   }
 }
