@@ -34,10 +34,10 @@ npm run check
 ## Before each commit
 
 Run `npm run check`. It runs the boot test, the Vitest suite (including
-import boundaries), strict TypeScript checks for the client, server and
-tools, then the Vite production build. It stops at the first failed step.
-The HTTP tests use temporary loopback ports. Both development servers
-can stay stopped.
+import boundaries), strict TypeScript checks for the source, tools and
+acceptance tests, then the Vite production build. It stops at the first
+failed step. The HTTP tests use temporary loopback ports. Both development
+servers can stay stopped.
 
 ## Run locally
 
@@ -89,6 +89,17 @@ to see the result without changing the page's practice balance.
 Press Ctrl+C in each terminal to stop the servers.
 
 ## Reproduce a known screen in tests
+
+To [follow one losing spin](docs/walkthroughs/AA-030.md) without starting
+the browser or either development server, run this from the repository root.
+
+```sh
+SHOW_SPIN=1 npm test -- tests/acceptance/paid-round.test.ts --silent=false
+```
+
+The test prints the spin reply and checks all five columns of three symbols.
+It reopens the same session to verify that the server kept 124,900 cents
+after the $1.00 stake. The test closes its temporary server automatically.
 
 Run `npm test -- src/server/http/forced-stops.test.ts` to check a loss,
 an Angler Wild win and a three-scatter trigger. The tests start their

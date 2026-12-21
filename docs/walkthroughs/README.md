@@ -7,7 +7,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the game open and reach the server? | [001–006 · Boot](AA-001.md) |
 | Where does the player's balance come from? | [007–012 · First session](AA-007.md) |
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
-| How does the server charge once for a paid spin, even after a retry? | [023–029 · Paid spin](AA-023.md) |
+| How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -46,9 +46,9 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 029**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 030**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
-A [separate test server](AA-029.md) can reproduce the same screen from five chosen stops. The regular server refuses requests that choose stops. The Spin button and playing free spins come later.
+A [separate test server](AA-029.md) can reproduce the same screen from five chosen stops. The regular server refuses requests that choose stops. A [clean loss](AA-030.md) also leaves $1,249.00 available, but reopening that session shows no round to resume. The Spin button and playing free spins come later.
 
 ## Milestone 01 — Boot
 
@@ -106,6 +106,7 @@ Follow the server's part of a paid spin, starting with how it chooses the five p
 | AA-027 | [Expose the paid spin endpoint](AA-027.md) | The server could already pay line 16, but a client asking for a spin got HTTP 404. Reopening the session after a successful request checked that the new balance stuck. |
 | AA-028 | [Repeat a request without a second debit](AA-028.md) | One press sent twice caused ten draws and two balance changes. Saving the result per session lets a retry return the same five stops without taking another stake. |
 | AA-029 | [Allow scripted outcomes only in tests](AA-029.md) | The test server ignored a sixth stop and still charged a dollar. Validating the entire list first protects the balance. |
+| AA-030 | [Read a spin from the running service](AA-030.md) | Two losing spins left the same balance. Checking all 15 cells caught a wild where we expected a queen. |
 
 ## Find a card in Git
 

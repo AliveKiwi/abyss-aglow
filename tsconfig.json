@@ -6,5 +6,5 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["src", "tools"]
+  "include": ["src", "tools", "tests/acceptance"]
 }
