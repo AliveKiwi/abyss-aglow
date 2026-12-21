@@ -25,7 +25,8 @@ export function startFreeSpins(spin: PaidAward, lineBet: number) {
 
 /**
  * Pay this spin at the new Lure Multiplier. Both pay and multipliedPay are in credits.
- * Created by AA-032. Modified by AA-033, AA-034.
+ * A retrigger extends the same feature, even on its last spin.
+ * Created by AA-032. Modified by AA-033, AA-034, AA-035.
  */
 export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) {
   const { lineBet, freeSpins } = state
@@ -44,8 +45,10 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
   let win = scatter?.multipliedPay ?? 0
   for (const line of lineWins) win += line.multipliedPay
 
+  const extraSpins = result.freeSpinsAwarded
+  const awarded = freeSpins.awarded + extraSpins
   const played = freeSpins.played + 1
-  const remaining = freeSpins.remaining - 1
+  const remaining = freeSpins.remaining - 1 + extraSpins
 
   return {
     spin: {
@@ -60,7 +63,7 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
     },
     next: {
       lineBet,
-      freeSpins: { ...freeSpins, played, remaining, multiplier: meter.multiplier },
+      freeSpins: { ...freeSpins, awarded, played, remaining, multiplier: meter.multiplier },
     },
   }
 }

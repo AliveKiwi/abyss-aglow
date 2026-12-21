@@ -124,9 +124,11 @@ test.each([
   expect(spin.win * next.lineBet).toBe(cents)
 })
 
-// Created by AA-034.
+const wildRetriggerStops = [41, 37, 16, 6, 15]
+
+// Created by AA-034. Modified by AA-035.
 test('the new multiplier applies once to both Octopus lines and the scatter award', () => {
-  const { spin } = resolveFreeSpin([41, 37, 16, 6, 15], {
+  const { spin } = resolveFreeSpin(wildRetriggerStops, {
     lineBet: 5,
     freeSpins: { awarded: 10, played: 1, remaining: 9, multiplier: 3, featureWin: 150 },
   })
@@ -138,4 +140,46 @@ test('the new multiplier applies once to both Octopus lines and the scatter awar
   ])
   expect(spin.scatter).toMatchObject({ count: 3, payTotalBets: 2, pay: 40, multipliedPay: 160 })
   expect(spin.win).toBe(200)
+})
+
+// Callback created by AA-035.
+const threeScatters = qa.scenarios.find(scenario => scenario.id === 'free_retrigger')!
+// Callback created by AA-035.
+const fiveScatters = qa.scenarios.find(scenario => scenario.id === 'free_retrigger_5')!
+
+// Created by AA-035.
+test.each([
+  { count: 3, stops: threeScatters.stops, pay: 40, win: 120, extra: 10, awarded: 20 },
+  { count: 4, stops: [28, 11, 20, 6, 15], pay: 200, win: 600, extra: 15, awarded: 25 },
+  { count: 5, stops: fiveScatters.stops, pay: 1_000, win: 3_000, extra: 25, awarded: 35 },
+])('$count scatters on the last spin add $extra spins and keep ×3', ({
+  count, stops, pay, win, extra, awarded,
+}) => {
+  const { spin, next } = resolveFreeSpin(stops, {
+    lineBet: 5,
+    freeSpins: { awarded: 10, played: 9, remaining: 1, multiplier: 3, featureWin: 0 },
+  })
+
+  expect(spin).toMatchObject({
+    index: 10, multiplierBefore: 3, multiplier: 3, freeSpinsAwarded: extra,
+    scatter: { count, pay, multipliedPay: win }, win,
+  })
+  expect(spin.freeSpinsRemaining).toBe(extra)
+  expect(next.freeSpins).toMatchObject({ awarded, played: 10, remaining: extra, multiplier: 3 })
+
+  const following = resolveFreeSpin(quiet.stops, next)
+  expect(following.spin).toMatchObject({
+    index: 11, multiplierBefore: 3, freeSpinsRemaining: extra - 1,
+  })
+})
+
+// Created by AA-035.
+test('consecutive retriggers keep unplayed spins and the Angler increase from the first one', () => {
+  const initial = startFreeSpins({ type: 'base', freeSpinsAwarded: 10 }, 5)
+  const first = resolveFreeSpin(wildRetriggerStops, initial)
+  expect(first.next.freeSpins).toMatchObject({ awarded: 20, played: 1, remaining: 19, multiplier: 2 })
+
+  const second = resolveFreeSpin(fiveScatters.stops, first.next)
+  expect(second.spin).toMatchObject({ multiplierBefore: 2, win: 2_000, freeSpinsRemaining: 43 })
+  expect(second.next.freeSpins).toMatchObject({ awarded: 45, played: 2, remaining: 43, multiplier: 2 })
 })
