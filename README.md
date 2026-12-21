@@ -18,7 +18,8 @@ The browser shows the balance. In code, the server can
 [keep a round open](docs/walkthroughs/AA-026.md) when free spins remain.
 You can [send a paid spin over HTTP](docs/walkthroughs/AA-027.md) and
 [retry it after a lost reply](docs/walkthroughs/AA-028.md).
-The Spin button and playing free spins come later.
+The rules can [play a quiet free spin](docs/walkthroughs/AA-032.md)
+in a test. The server's free-spin endpoint and the Spin button come later.
 
 ## Set up
 

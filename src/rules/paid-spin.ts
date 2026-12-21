@@ -1,25 +1,10 @@
-import { scoreWindow } from './score-window'
-import { buildWindow, type ReelStrip } from './window'
+import { scoreStops } from './score-window'
+import type { ReelStrip } from './window'
 
 /**
  * Both win and pay are in credits. One credit equals one line bet.
- * Created by AA-022.
+ * Created by AA-022. Modified by AA-032.
  */
 export function resolvePaidSpin(stops: readonly number[], baseStrips: readonly ReelStrip[]) {
-  const window = buildWindow(baseStrips, stops)
-  const score = scoreWindow(window)
-
-  return {
-    type: 'base' as const,
-    stops: [...stops],
-    window,
-    wildsInView: score.wildCount,
-    wildPositions: score.wildPositions,
-    scatterPositions: score.scatterPositions,
-    multiplier: 1,
-    lineWins: score.lineWins,
-    scatter: score.scatter,
-    win: score.totalWin,
-    freeSpinsAwarded: score.freeSpinsAwarded,
-  }
+  return { type: 'base' as const, ...scoreStops(stops, baseStrips), multiplier: 1 }
 }
