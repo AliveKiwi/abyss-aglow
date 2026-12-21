@@ -26,6 +26,8 @@ The rules [track free-spin winnings and the whole round separately](docs/walkthr
 At the [round payout limit](docs/walkthroughs/AA-037.md), Deep Dive ends
 and the last spin pays only the amount that still fits. The result
 [keeps the scatter positions and awards no extra turns](docs/walkthroughs/AA-038.md).
+The tests [replay six complete rounds](docs/walkthroughs/AA-039.md) from
+the paid spin through the last free spin.
 The server's free-spin endpoint and the Spin button come later.
 
 ## Set up
@@ -114,3 +116,12 @@ an Angler Wild win and a three-scatter trigger. The tests start their
 own listeners. Only the test server accepts `force.stops`. The regular
 server rejects it with HTTP 400 before taking a stake.
 [Compare both servers with the same request](docs/walkthroughs/AA-029.md#6-replay-the-three-requests).
+
+To check all 24 screens, 30 paid spins and six complete rounds against
+the [supplied examples](tests/fixtures/test-vectors.json), run the rules tests together.
+
+```sh
+npm test -- src/rules/score-window.test.ts src/rules/paid-spin.test.ts tests/acceptance/round-vectors.test.ts
+```
+
+In the round tests, spin 0 is the paid spin. Spin 1 is the first free spin.
