@@ -1,24 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import gameData from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { PaidSpin, Round, SavedRound } from '../../protocol/round'
+import { startFreeSpins } from '../../rules/free-spins'
 import { resolvePaidSpin } from '../../rules/paid-spin'
 import { placeBet, rejectBet } from './place-bet'
 import type { IntegerDraw } from './stops'
 
-/** Created by AA-026. */
-function startFreeSpins(awarded: number): Round['freeSpins'] {
-  if (awarded === 0) return null
-
-  return {
-    awarded,
-    played: 0,
-    remaining: awarded,
-    multiplier: gameData.freeSpins.startMultiplier,
-    featureWin: 0,
-  }
-}
-
-/** Created by AA-025. Modified by AA-026. */
+/** Created by AA-025. Modified by AA-026, AA-031. */
 export function playPaidSpin(
   session: { balance: number, round?: SavedRound | null },
   lineBet: number,
@@ -43,17 +31,16 @@ export function playPaidSpin(
     win: winMinorUnits,
   }
 
-  const freeSpins = startFreeSpins(spin.freeSpinsAwarded)
-  const complete = freeSpins === null
+  const initial = startFreeSpins(spin, lineBet)
+  const complete = initial.freeSpins === null
   const round: Round = {
     id: randomUUID(),
-    lineBet,
+    ...initial,
     totalBet: bet.totalBet,
     complete,
     acknowledged: complete,
     totalWin: winMinorUnits,
     capped: false,
-    freeSpins,
   }
 
   session.round = complete ? null : structuredClone({ ...round, spins: [spin] })
