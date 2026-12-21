@@ -40,7 +40,8 @@ The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
 20 free spins, a lost final reply, a server restart and dismissal.
 The browser [opens one PixiJS canvas](docs/walkthroughs/AA-047.md)
 behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048.md)
-on resize. The session stays open when you turn the screen.
+on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md)
+before opening the display. The session stays open when you turn the screen.
 The Spin button and result screen come later.
 
 ## Set up
@@ -78,9 +79,11 @@ npm run dev
 ```
 
 Open the local URL printed by Vite, usually <http://localhost:5173/>.
-The page shows **LOADING 0%** while waiting for the API, then **BALANCE**
-and **$1,250.00** for a new session. If loading fails, the page shows an
-error without an amount. Reload after the API is available.
+The progress bar counts the base pictures as they load. Once they're
+ready, the page shows **STARTING GAME…** until the session and canvas
+are ready, then **BALANCE** and **$1,250.00** for a new session.
+If an image or the API is unavailable, the page shows an error without
+an amount. Restore the missing file or restart the API and reload.
 The canvas is transparent. To see how it starts and stops, try the
 [display restart exercise](docs/walkthroughs/AA-047.md#5-restart-the-display-in-the-browser).
 The game and background layers are still empty. To see where the Spin

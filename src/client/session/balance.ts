@@ -5,16 +5,29 @@ import { createMoneyFormatter } from './money'
 type BalanceView = {
   label: Pick<HTMLElement, 'textContent'>
   amount: Pick<HTMLElement, 'textContent'>
+  progress: Pick<HTMLProgressElement, 'value' | 'hidden'>
 }
 
-/** Created by AA-012. */
-export async function showBalance(view: BalanceView, load: () => Promise<LoadResult>) {
-  view.label.textContent = strings.ui.loading.replace('{percent}', '0')
+/** Created by AA-012. Modified by AA-049. */
+export async function showBalance(
+  view: BalanceView,
+  load: (report: (percent: number) => void) => Promise<LoadResult>,
+) {
+  /** Created by AA-049. */
+  function report(percent: number) {
+    view.progress.value = percent
+    view.progress.hidden = percent === 100
+    view.label.textContent = percent === 100
+      ? strings.ui.starting
+      : strings.ui.loading.replace('{percent}', String(percent))
+  }
+
+  report(0)
   view.amount.textContent = ''
 
   let amount: string
   try {
-    const result = await load()
+    const result = await load(report)
     if (result.status === 'error') {
       view.label.textContent = result.message
       return
@@ -25,6 +38,8 @@ export async function showBalance(view: BalanceView, load: () => Promise<LoadRes
   } catch {
     view.label.textContent = strings.errors.generic
     return
+  } finally {
+    view.progress.hidden = true
   }
 
   view.label.textContent = strings.ui.balance

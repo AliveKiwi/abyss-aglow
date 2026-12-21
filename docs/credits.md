@@ -18,8 +18,8 @@ Only tests use these fixed reel stops and expected outcomes.
 ## English text
 
 The [English labels, messages and rules](../src/client/data/strings.en.json)
-were written for this practice game and copied unchanged from
-`gdd/strings.en.json` in the Abyss Aglow studio handoff.
+come from `gdd/strings.en.json` in the Abyss Aglow studio handoff.
+Card 049 added the startup message and the artwork reload instructions.
 
 ## Browser renderer
 
@@ -33,3 +33,16 @@ Mathew Groves, Chad Engler. The package includes the MIT license in
 The [landscape and portrait layouts](../src/client/data/layout.json) were
 created for Abyss Aglow and copied unchanged from `gdd/layout.json` in the
 studio handoff. Device safe-area insets come from the browser.
+
+## Base artwork
+
+The [17 startup images](../public/assets/art/) are unmodified copies from
+`art/` in the Abyss Aglow studio handoff. The studio used OpenAI image
+generation through Codex for the backgrounds, lettering and symbol art,
+then cleaned, resized and composed the images for this practice game.
+
+The [browser's artwork list](../src/client/app/assets.ts) selects the two
+base backgrounds in WebP, the wide and stacked logos, the reel panel and
+standard frame, and the 11 static symbols. The logos, reel pieces and
+symbols use PNG. Check the source terms before using the artwork outside
+this practice project.
