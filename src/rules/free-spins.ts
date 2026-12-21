@@ -24,8 +24,8 @@ export function startFreeSpins(spin: PaidAward, lineBet: number) {
 }
 
 /**
- * Advance the free-spin counter and Lure Multiplier. The screen score is in credits.
- * Created by AA-032. Modified by AA-033.
+ * Pay this spin at the new Lure Multiplier. Both pay and multipliedPay are in credits.
+ * Created by AA-032. Modified by AA-033, AA-034.
  */
 export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) {
   const { lineBet, freeSpins } = state
@@ -33,6 +33,17 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
 
   const result = scoreStops(stops, gameData.reelSets.freeSpins)
   const meter = advanceMultiplier(freeSpins.multiplier, result.wildsInView)
+
+  /** Created by AA-034. */
+  function multiplyAward<T extends { pay: number }>(award: T) {
+    return { ...award, multipliedPay: award.pay * meter.multiplier }
+  }
+
+  const lineWins = result.lineWins.map(multiplyAward)
+  const scatter = result.scatter && multiplyAward(result.scatter)
+  let win = scatter?.multipliedPay ?? 0
+  for (const line of lineWins) win += line.multipliedPay
+
   const played = freeSpins.played + 1
   const remaining = freeSpins.remaining - 1
 
@@ -42,6 +53,9 @@ export function resolveFreeSpin(stops: readonly number[], state: FreeSpinState) 
       index: played,
       ...result,
       ...meter,
+      lineWins,
+      scatter,
+      win,
       freeSpinsRemaining: remaining,
     },
     next: {

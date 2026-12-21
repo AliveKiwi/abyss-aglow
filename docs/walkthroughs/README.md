@@ -8,7 +8,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Where does the player's balance come from? | [007–012 · First session](AA-007.md) |
 | How do five numbers become a screen, a payout and sometimes free spins? | [013–022 · Base rules](AA-013.md) |
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
-| How do free spins and the Lure Multiplier work in Deep Dive? | [031–033 · Free-spin rules](AA-031.md) |
+| How do free spins and the Lure Multiplier work in Deep Dive? | [031–034 · Free-spin rules](AA-031.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -47,11 +47,13 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 033**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 034**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
 Try two free spins on the feature's own strips. First, [an Angler lands on a loss](AA-033.md). The multiplier rises to ×2 with nine spins left. Then [a quiet free spin](AA-032.md) leaves the multiplier at ×2 with eight spins left. Neither spin pays, so the round still holds $2.75.
+
+On the third free spin, try [two Anglers and three Aces](AA-034.md). Starting at ×2, the two new Anglers take the meter to ×4. The Aces pay 10 × 4 = 40 credits, worth $2.00. Seven spins remain. The same screen on the first free spin would start at ×1 and pay $1.50.
 
 A [separate test server](AA-029.md) can reproduce the same paid screen from five chosen stops. The regular server refuses requests that choose stops. A [clean loss](AA-030.md) also leaves $1,249.00 available, but reopening that session shows no round to resume. Free spins run in the rules tests. The server's free-spin endpoint and the Spin button come later.
 
@@ -122,6 +124,7 @@ Follow the paid spin into Deep Dive. Start with the original bet, count how many
 | AA-031 | [Start Deep Dive at one](AA-031.md) | Counting paid Anglers still passed the five-scatter example. The four-scatter screen exposed a starting multiplier of ×2 instead of ×1. |
 | AA-032 | [Play one free spin without charging](AA-032.md) | Both sets of strips paid zero at the same stops. Checking the symbols caught an Ace in place of a Seahorse and an extra Angler. |
 | AA-033 | [Raise the meter on a losing wild](AA-033.md) | The scorer found the Angler, but the meter stayed at ×1. Playing a second spin checked that the new ×2 survived. |
+| AA-034 | [Use every new wild on the current win](AA-034.md) | The meter reached ×3 while three Aces still paid 10 credits. Checking both the line and the total caught the missing 20 credits. |
 
 ## Find a card in Git
 

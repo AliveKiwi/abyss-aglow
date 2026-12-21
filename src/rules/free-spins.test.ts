@@ -98,3 +98,44 @@ test('a paid round without a trigger has no free spin to play', () => {
   // Callback created by AA-032.
   expect(() => resolveFreeSpin(quiet.stops, state)).toThrow(RangeError)
 })
+
+// Created by AA-034.
+test.each([
+  {
+    id: 'free_two_wilds_win', wilds: 2, multiplier: 3, line: 8, symbol: 'A',
+    positions: [[0, 0], [1, 0], [2, 1]], pay: 10, multipliedPay: 30, cents: 150,
+  },
+  {
+    id: 'free_three_wilds', wilds: 3, multiplier: 4, line: 11, symbol: 'J',
+    positions: [[0, 1], [1, 0], [2, 1]], pay: 5, multipliedPay: 20, cents: 100,
+  },
+])('$id pays line $line at ×$multiplier on the current spin', ({
+  id, wilds, multiplier, line, symbol, positions, pay, multipliedPay, cents,
+}) => {
+  // Callback created by AA-034.
+  const { stops } = qa.scenarios.find(scenario => scenario.id === id)!
+  const initial = startFreeSpins({ type: 'base', freeSpinsAwarded: 10 }, 5)
+  const { spin, next } = resolveFreeSpin(stops, initial)
+
+  expect(spin).toMatchObject({ wildsInView: wilds, multiplierBefore: 1, multiplier, scatter: null })
+  expect(next.freeSpins.multiplier).toBe(multiplier)
+  expect(spin.win).toBe(multipliedPay)
+  expect(spin.lineWins).toStrictEqual([{ line, symbol, count: 3, positions, pay, multipliedPay }])
+  expect(spin.win * next.lineBet).toBe(cents)
+})
+
+// Created by AA-034.
+test('the new multiplier applies once to both Octopus lines and the scatter award', () => {
+  const { spin } = resolveFreeSpin([41, 37, 16, 6, 15], {
+    lineBet: 5,
+    freeSpins: { awarded: 10, played: 1, remaining: 9, multiplier: 3, featureWin: 150 },
+  })
+
+  expect(spin).toMatchObject({ multiplierBefore: 3, wildsInView: 1, multiplier: 4 })
+  expect(spin.lineWins).toMatchObject([
+    { line: 6, symbol: 'H1', pay: 5, multipliedPay: 20 },
+    { line: 11, symbol: 'H1', pay: 5, multipliedPay: 20 },
+  ])
+  expect(spin.scatter).toMatchObject({ count: 3, payTotalBets: 2, pay: 40, multipliedPay: 160 })
+  expect(spin.win).toBe(200)
+})
