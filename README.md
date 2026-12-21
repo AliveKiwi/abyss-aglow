@@ -30,8 +30,9 @@ The tests [replay six complete rounds](docs/walkthroughs/AA-039.md) from
 the paid spin through the last free spin.
 The server can [play the next free spin](docs/walkthroughs/AA-040.md)
 at the saved bet and [pay the whole round once](docs/walkthroughs/AA-041.md)
-when the turns run out or the win reaches the limit. The Spin button
-comes later.
+when the turns run out or the win reaches the limit. A client can
+[dismiss the finished result](docs/walkthroughs/AA-042.md) without changing
+the balance. The Spin button and result screen come later.
 
 ## Set up
 
@@ -114,6 +115,15 @@ reply. Sending a fresh free-spin request for that round returns
 `NO_ROUND_IN_PROGRESS`. Reopening the session with `/init` still shows
 the finished result with `acknowledged: false`.
 [Replay a lost final reply](docs/walkthroughs/AA-041.md#5-replay-a-lost-reply).
+
+When the player dismisses the result, send `POST /ack` to the API or
+`POST /api/ack` through Vite. Include the same `sessionId`, a fresh
+`requestId` and the finished result's `round.id` as `roundId`. The reply
+contains the request ID and unchanged balance. Now `/init` returns
+`round: null`. If the reply gets lost, retry with the same three IDs.
+Starting a new paid spin also dismisses the previous result once the
+server accepts the bet.
+[Replay a lost acknowledgement](docs/walkthroughs/AA-042.md#5-replay-a-lost-acknowledgement).
 
 Press Ctrl+C in each terminal to stop the servers.
 

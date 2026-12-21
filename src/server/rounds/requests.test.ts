@@ -65,19 +65,19 @@ test('a different session can use the same request ID for its own spin', async (
   expect(loss).toHaveBeenCalledTimes(5)
 })
 
-// Created by AA-028.
+// Created by AA-028. Modified by AA-042.
 test('editing either returned window cannot change the saved result', async () => {
   const player = createSessionStore().open('player-a')
   const draw = scriptedDraw('base_wild_substitutes')
   /** Created by AA-028. */
   const send = () => requestPaidSpin(player, 'press-1', 5, draw)
   const first = await send()
-  assert(!('error' in first))
+  assert('spin' in first)
   const original = structuredClone(first)
 
   first.spin.window[1][1] = 'K'
   const retry = await send()
-  assert(!('error' in retry))
+  assert('spin' in retry)
   expect(retry.spin.window[1][1]).toBe('WD')
 
   retry.spin.window[1][1] = 'Q'

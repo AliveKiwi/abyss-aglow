@@ -1,30 +1,35 @@
-import type { SpinIds, SpinReply } from '../../protocol/spin'
+import type { RequestIds, RoundReply, RoundRequest } from '../../protocol/spin'
 import type { Session, SessionStore } from '../session/open'
 import { hasText } from './has-text'
 
-/** Created by AA-040. */
-export function hasSpinIds(body: unknown): body is SpinIds {
+/** Created by AA-040. Modified by AA-042. */
+export function hasRequestIds(body: unknown): body is RequestIds {
   if (typeof body !== 'object' || body === null) return false
-  // The only other field is the line bet for a paid spin or the round ID for a free spin.
+  // The only other field is a line bet or a round ID.
   return Object.keys(body).length === 3
     && 'sessionId' in body && hasText(body.sessionId)
     && 'requestId' in body && hasText(body.requestId)
 }
 
-/** Created by AA-040. */
-export async function withSpinSession(
+/** Created by AA-040. Modified by AA-042. */
+export function isRoundRequest(body: unknown): body is RoundRequest {
+  return hasRequestIds(body) && 'roundId' in body && hasText(body.roundId)
+}
+
+/** Created by AA-040. Modified by AA-042. */
+export async function withSession(
   sessions: SessionStore,
   sessionId: string,
-  play: (session: Session) => Promise<SpinReply>,
-): Promise<SpinReply> {
+  perform: (session: Session) => Promise<RoundReply>,
+): Promise<RoundReply> {
   const session = sessions.findById(sessionId)
   if (!session) {
     return { error: { code: 'SESSION_EXPIRED', message: 'Session expired.', retryable: false } }
   }
 
   try {
-    return await play(session)
+    return await perform(session)
   } catch {
-    return { error: { code: 'SERVER_ERROR', message: 'Could not play the spin.', retryable: true } }
+    return { error: { code: 'SERVER_ERROR', message: 'Could not process the request.', retryable: true } }
   }
 }

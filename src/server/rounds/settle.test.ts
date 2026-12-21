@@ -21,7 +21,7 @@ const fiveWilds = freeStops('free_five_wilds_line')
 const nineLosses = Array<number[]>(9).fill(quiet)
 const startup = { sessionToken: 'diver', gameId: 'abyss-aglow', clientVersion: '1.0.0' }
 
-// Created by AA-041.
+// Created by AA-041. Modified by AA-042.
 test.each([
   {
     ending: 'a losing last spin',
@@ -51,7 +51,7 @@ test.each([
   const player = sessions.open(startup.sessionToken)
   const writes = trackBalance(player)
   const paid = await requestPaidSpin(player, 'paid', 5, scriptedDraw('base_trigger_3'))
-  assert(!('error' in paid))
+  assert('spin' in paid)
   const roundId = paid.round.id
   expect(paid).toMatchObject({ balance: 124_900, round: { totalWin: 200 } })
 
@@ -62,7 +62,7 @@ test.each([
   const history = [paid.spin]
   for (let index = 1; index < last.index; index++) {
     const reply = await requestFreeSpin(player, `free-${index}`, roundId, draw)
-    assert(!('error' in reply))
+    assert('spin' in reply)
     expect(reply).toMatchObject({ balance: 124_900, round: { complete: false } })
     history.push(reply.spin)
   }
@@ -71,7 +71,7 @@ test.each([
   expect(player.round?.freeSpins?.remaining).toBe(remainingBefore)
   const first = await requestFreeSpin(player, 'last', roundId, draw)
   const retry = await requestFreeSpin(player, 'last', roundId, draw)
-  assert(!('error' in first))
+  assert('spin' in first)
   expect(retry).toStrictEqual(first)
   expect(first).toMatchObject({
     requestId: 'last', balance,

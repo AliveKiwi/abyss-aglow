@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { SavedRound } from '../../protocol/round'
-import type { SpinReply } from '../../protocol/spin'
+import type { RoundReply } from '../../protocol/spin'
 
 export type Session = {
   readonly sessionId: string
   balance: number
   round: SavedRound | null
-  readonly replies: Map<string, SpinReply>
+  readonly replies: Map<string, RoundReply>
 }
 
 export type SessionStore = ReturnType<typeof createSessionStore>
