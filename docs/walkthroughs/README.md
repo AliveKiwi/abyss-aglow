@@ -10,6 +10,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
+| Where will the browser draw the server's results? | [047 · First playable](AA-047.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -48,7 +49,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 046**, the browser can open a practice session. A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
+**Through card 047**, the browser can open a practice session and [prepare a drawing surface](AA-047.md). A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
@@ -169,6 +170,14 @@ Follow the open round on the server. Check what the player can spend, what the r
 | AA-044 | [Commit a reply and wallet change together](AA-044.md) | A failed spin left a 200-cent charge on disk. Retrying a successful spin after restart charged twice. Saving the balance and reply in one transaction fixed both cases. |
 | AA-045 | [Record a round for replay](AA-045.md) | When the clock moved back, sorting by time put spin 8 in position 4. Sorting by the spin index restored all 21 screens, including the retrigger, in play order. |
 | AA-046 | [Make a full round work over HTTP](AA-046.md) | A fresh test server returned 125,000 cents after the final reply was lost. Reopening the same database restored 138,475 cents and all 21 screens before the retry. |
+
+## Milestone 07 — First playable
+
+Start with the surface that will hold the reels. Follow the same player through a resize and a display restart, counting both visible canvases and running animation loops.
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-047 | [Open one Pixi canvas](AA-047.md) | A second mount left two canvases. Even a late first startup tried to run its ticker. Giving the latest mount control kept one drawing loop and the same balance. |
 
 ## Find a card in Git
 

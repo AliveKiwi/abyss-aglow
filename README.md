@@ -38,6 +38,8 @@ It can [read back every spin of a recorded round](docs/walkthroughs/AA-045.md)
 even after the player closes the summary.
 The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
 20 free spins, a lost final reply, a server restart and dismissal.
+The browser now [opens one empty PixiJS stage](docs/walkthroughs/AA-047.md)
+behind the balance. Resizing the window keeps the same session open.
 The Spin button and result screen come later.
 
 ## Set up
@@ -78,6 +80,8 @@ Open the local URL printed by Vite, usually <http://localhost:5173/>.
 The page shows **LOADING 0%** while waiting for the API, then **BALANCE**
 and **$1,250.00** for a new session. If loading fails, the page shows an
 error without an amount. Reload after the API is available.
+The canvas is transparent. To see how it starts and stops, try the
+[display restart exercise](docs/walkthroughs/AA-047.md#5-restart-the-display-in-the-browser).
 
 Append `/api/health` to the origin to check the connection to the API.
 You should see `{"ok":true}`. The API itself listens on

@@ -7,11 +7,19 @@ body {
 
 #game {
   display: grid;
+  isolation: isolate;
   min-height: 100dvh;
   padding-inline: 1rem;
   align-content: center;
   justify-items: center;
   text-align: center;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
 }
 
 #balance-label {

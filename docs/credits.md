@@ -20,3 +20,10 @@ Only tests use these fixed reel stops and expected outcomes.
 The [English labels, messages and rules](../src/client/data/strings.en.json)
 were written for this practice game and copied unchanged from
 `gdd/strings.en.json` in the Abyss Aglow studio handoff.
+
+## Browser renderer
+
+[PixiJS](https://github.com/pixijs/pixijs) 8.24.0 is installed from npm
+through the [project lockfile](../package-lock.json). Copyright (c) 2013-2023
+Mathew Groves, Chad Engler. The package includes the MIT license in
+`node_modules/pixi.js/LICENSE`.

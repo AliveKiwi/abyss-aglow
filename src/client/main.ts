@@ -1,4 +1,5 @@
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
+import { mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
 import { showBalance } from './session/balance'
 import { loadSession } from './session/load'
@@ -16,3 +17,5 @@ void showBalance(view, () => loadSession({
   gameId: gameData.game.id,
   clientVersion: '1.0.0',
 }))
+
+void mountStage(document.getElementById('stage')!).catch(console.error)
