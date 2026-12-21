@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js'
 import designs from '../data/layout.json' with { type: 'json' }
 
-type Orientation = 'landscape' | 'portrait'
+export type Orientation = 'landscape' | 'portrait'
 
 /** Created by AA-050. */
 export function reelLayout(orientation: Orientation) {
@@ -25,15 +25,15 @@ export function reelLayout(orientation: Orientation) {
   }
 }
 
-/** Created by AA-050. */
-export async function createReelFrame(background: Container, game: Container) {
+/** Created by AA-050. Modified by AA-051. */
+export async function createReelFrame(background: Container, game: Container, symbols: Container) {
   const { Assets, Sprite } = await import('pixi.js')
   const sea = new Sprite({ label: 'sea' })
   const logo = new Sprite({ label: 'logo', anchor: 0.5 })
   const panel = new Sprite({ label: 'panel', texture: Assets.get('panel') })
   const frame = new Sprite({ label: 'frame', texture: Assets.get('frame') })
   background.addChild(sea)
-  game.addChild(logo, panel, frame)
+  game.addChild(logo, panel, symbols, frame)
 
   /** Created by AA-050. */
   return function arrange(orientation: Orientation) {

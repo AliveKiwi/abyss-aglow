@@ -1,8 +1,9 @@
 import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { loadBaseArtwork } from './app/assets'
-import { mountStage } from './app/stage'
+import { createPixiApp, mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
 import strings from './data/strings.en.json' with { type: 'json' }
+import { createReelWindow } from './reels/window'
 import { showBalance } from './session/balance'
 import { loadSession } from './session/load'
 
@@ -14,7 +15,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049.
+// Callback created by AA-012. Modified by AA-049, AA-051.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -30,6 +31,12 @@ void showBalance(view, async report => {
   }
 
   const result = await session
-  if (result.status === 'ready') await mountStage(document.getElementById('stage')!)
+  if (result.status === 'ready') {
+    const reels = await createReelWindow()
+    const latest = result.session.round?.spins.at(-1)
+    if (latest) reels.paint(latest.window)
+    // Callback created by AA-051.
+    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels))
+  }
   return result
 })

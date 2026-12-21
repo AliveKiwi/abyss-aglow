@@ -1,8 +1,9 @@
 # Abyss Aglow
 
-This practice game loads a session from a local Node server and displays
-its simulated balance below the empty reels. The browser and the example
-below use the same `practice-a` token.
+This practice game loads a session from a local Node server. The browser
+shows the simulated balance and the latest symbols from any round the
+server returns. The browser and the example below use the same `practice-a`
+token.
 
 ## Learn how the slot works
 
@@ -40,10 +41,11 @@ The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
 20 free spins, a lost final reply, a server restart and dismissal.
 The browser [opens one PixiJS canvas](docs/walkthroughs/AA-047.md)
 behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048.md)
-on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md)
-and [draws the empty reel frame](docs/walkthroughs/AA-050.md).
-The session stays open when you turn the screen. Symbols and the
-Spin button come later.
+on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md),
+[draws the reel frame](docs/walkthroughs/AA-050.md) and
+[places all 15 returned symbols](docs/walkthroughs/AA-051.md).
+The session stays open when you turn the screen. The bet controls
+and Spin button come later.
 
 ## Set up
 
@@ -86,9 +88,12 @@ are ready, then **BALANCE** and **$1,250.00** for a new session.
 If an image or the API is unavailable, the page shows an error without
 an amount. Restore the missing file or restart the API and reload.
 
-Resize the window from [landscape](docs/walkthroughs/images/AA-050-landscape.jpg)
-to [portrait](docs/walkthroughs/images/AA-050-portrait.jpg). The stacked
-logo replaces the wide one. All five reels stay in view above the balance.
+The reels start empty when there is no saved round. To see a result,
+[replay the three-scatter example](docs/walkthroughs/AA-051.md#5-replay-the-three-scatter-screen)
+with a temporary server. Resize the window from
+[landscape](docs/walkthroughs/images/AA-051-landscape.jpg) to
+[portrait](docs/walkthroughs/images/AA-051-portrait.jpg). The logo changes,
+and the same three Bathyspheres stay on reels 1, 3 and 5.
 Try the [display restart exercise](docs/walkthroughs/AA-047.md#5-restart-the-display-in-the-browser)
 or [simulate a phone cutout](docs/walkthroughs/AA-048.md#5-try-the-same-phone-without-insets).
 

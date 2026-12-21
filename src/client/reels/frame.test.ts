@@ -49,12 +49,13 @@ function cacheArtwork() {
   })
 }
 
-// Created by AA-050.
+// Created by AA-050. Modified by AA-051.
 test('rotating switches the sea and logo and keeps the panel behind the same frame', async () => {
   cacheArtwork()
   const background = new Container()
   const game = new Container()
-  const arrange = await createReelFrame(background, game)
+  const symbols = new Container()
+  const arrange = await createReelFrame(background, game, symbols)
   arrange('landscape')
   const sea = background.getChildByLabel('sea') as Sprite
   const logo = game.getChildByLabel('logo') as Sprite
@@ -68,7 +69,8 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
   expect(panel).toMatchObject({ x: 385, y: 165, width: 1150, height: 690 })
   expect(frame.texture).toBe(Cache.get('frame'))
   expect(frame).toMatchObject({ x: 345, y: 125, width: 1230, height: 770 })
-  expect(game.getChildIndex(panel)).toBeLessThan(game.getChildIndex(frame))
+  expect(game.getChildIndex(panel)).toBeLessThan(game.getChildIndex(symbols))
+  expect(game.getChildIndex(symbols)).toBeLessThan(game.getChildIndex(frame))
 
   arrange('portrait')
   expect(sea.texture).toBe(Cache.get('portraitBackground'))
@@ -82,7 +84,7 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
 
   arrange('landscape')
   expect(background.children).toHaveLength(1)
-  expect(game.children).toHaveLength(3)
+  expect(game.children).toHaveLength(4)
   expect(logo).toMatchObject({ width: 600, height: 95.5 })
   expect(frame.scale).toMatchObject({ x: 1, y: 1 })
   background.destroy({ children: true })

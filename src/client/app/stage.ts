@@ -1,6 +1,7 @@
 import type { Application } from 'pixi.js'
 import designs from '../data/layout.json' with { type: 'json' }
 import { createReelFrame } from '../reels/frame'
+import { createReelWindow, type ReelWindow } from '../reels/window'
 import { fitLayout } from './layout'
 
 type StageHost = Pick<HTMLElement, 'append'>
@@ -20,17 +21,18 @@ function positionBalance({ orientation, stage }: ReturnType<typeof fitLayout>) {
   style.setProperty('--balance-scale', String(stage.scale))
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050. */
-async function createPixiApp() {
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051. */
+export async function createPixiApp(view?: ReelWindow) {
   const { Application, Container } = await import('pixi.js')
+  const reels = view ?? await createReelWindow()
   const app = new Application()
   await app.init({ autoStart: false, backgroundAlpha: 0, resizeTo: window })
   const background = new Container({ label: 'background' })
   const game = new Container({ label: 'game' })
   app.stage.addChild(background, game)
-  const arrangeFrame = await createReelFrame(background, game)
+  const arrangeFrame = await createReelFrame(background, game, reels.layer)
 
-  /** Created by AA-048. Modified by AA-050. */
+  /** Created by AA-048. Modified by AA-050, AA-051. */
   function resize() {
     const style = getComputedStyle(document.documentElement)
     const layout = fitLayout(app.screen.width, app.screen.height, {
@@ -44,6 +46,7 @@ async function createPixiApp() {
     game.position.set(layout.stage.x, layout.stage.y)
     game.scale.set(layout.stage.scale)
     arrangeFrame(layout.orientation)
+    reels.arrange(layout.orientation)
     positionBalance(layout)
   }
 
