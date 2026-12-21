@@ -12,12 +12,15 @@ export type Session = SessionSnapshot & {
   readonly replies: Map<string, RoundReply>
 }
 
-export type SaveSession = (snapshot: SessionSnapshot) => void
+export type RequestStorage = {
+  findReply(sessionId: string, requestId: string): RoundReply | undefined
+  save(snapshot: SessionSnapshot, requestId: string, reply: RoundReply): void
+}
 
 export type SessionStore = {
   open(sessionToken: string): Session
   findById(sessionId: string): Session | undefined
-  save?: SaveSession
+  requests?: RequestStorage
 }
 
 /** Created by AA-043. */

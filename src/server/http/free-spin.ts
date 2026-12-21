@@ -4,7 +4,7 @@ import type { IntegerDraw } from '../rounds/stops'
 import type { SessionStore } from '../session/open'
 import { isRoundRequest, withSession } from './spin-request'
 
-/** Created by AA-040. Modified by AA-042, AA-043. */
+/** Created by AA-040. Modified by AA-042, AA-043, AA-044. */
 export async function freeSpin(
   body: unknown,
   sessions: SessionStore,
@@ -12,7 +12,7 @@ export async function freeSpin(
 ): Promise<RoundReply | null> {
   if (!isRoundRequest(body)) return null
 
-  // Callback created by AA-040. Modified by AA-043.
+  // Callback created by AA-040. Modified by AA-043, AA-044.
   return withSession(sessions, body.sessionId, session =>
-    requestFreeSpin(session, body.requestId, body.roundId, draw, sessions.save))
+    requestFreeSpin(session, body.requestId, body.roundId, draw, sessions.requests))
 }

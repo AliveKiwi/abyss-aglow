@@ -9,7 +9,7 @@ function isSpinRequest(body: unknown): body is SpinRequest {
   return hasRequestIds(body) && 'lineBet' in body && typeof body.lineBet === 'number'
 }
 
-/** Created by AA-027. Modified by AA-028, AA-040, AA-042, AA-043. */
+/** Created by AA-027. Modified by AA-028, AA-040, AA-042, AA-043, AA-044. */
 export async function spin(
   body: unknown,
   sessions: SessionStore,
@@ -17,7 +17,7 @@ export async function spin(
 ): Promise<RoundReply | null> {
   if (!isSpinRequest(body)) return null
 
-  // Callback created by AA-040. Modified by AA-043.
+  // Callback created by AA-040. Modified by AA-043, AA-044.
   return withSession(sessions, body.sessionId, session =>
-    requestPaidSpin(session, body.requestId, body.lineBet, draw, sessions.save))
+    requestPaidSpin(session, body.requestId, body.lineBet, draw, sessions.requests))
 }

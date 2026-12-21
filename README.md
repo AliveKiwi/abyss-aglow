@@ -32,7 +32,8 @@ The server can [play the next free spin](docs/walkthroughs/AA-040.md)
 at the saved bet and [pay the whole round once](docs/walkthroughs/AA-041.md)
 when the turns run out or the win reaches the limit. A client can
 [dismiss the finished result](docs/walkthroughs/AA-042.md) without changing
-the balance. The server [keeps the session across restarts](docs/walkthroughs/AA-043.md).
+the balance. The server [keeps the session across restarts](docs/walkthroughs/AA-043.md)
+and [saves each reply with its balance change](docs/walkthroughs/AA-044.md).
 The Spin button and result screen come later.
 
 ## Set up
@@ -103,10 +104,15 @@ For a paid spin, send `POST /spin` to the API or `POST /api/spin` through
 Vite. Send the `sessionId` returned by startup, a fresh `requestId` for
 the press and the `lineBet` in cents. The server chooses the symbols.
 If the reply is lost, send the same request again with the same IDs.
-The server returns the original result without charging again. Use a
-new request ID for a new press. The server still keeps individual replies
-in memory. After a server restart, recover with `/init` before playing
-again. Resending an old request can play another spin.
+SQLite saves the result and balance change together. Even after an API
+restart, retrying a saved request returns its original reply without
+another charge. Use a fresh request ID for each new action in the session,
+including free spins and acknowledgements. A late reply shows the balance
+at the time of that action. Use `/init` for the current balance and round.
+[Compare a retry with a new press](docs/walkthroughs/AA-044.md#5-retry-a-spin-after-restarting).
+
+Databases from card 043 keep their existing sessions. Replies from before
+the upgrade were held in memory, so use `/init` to recover those games.
 [Replay one spin on a temporary server](docs/walkthroughs/AA-027.md#6-replay-the-requests)
 to see the result without changing the page's practice balance.
 

@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { assert, expect, test } from 'vitest'
+import { freeDraw } from '../../../tests/fixtures/free-spin'
 import { scriptedDraw } from '../../../tests/fixtures/paid-spin'
-import qa from '../../../tests/fixtures/qa-forcing.json' with { type: 'json' }
 import { ack } from '../http/ack'
 import { freeSpin } from '../http/free-spin'
 import { init } from '../http/init'
@@ -27,16 +27,6 @@ test('each token and session ID restores only its own saved balance', async () =
   expect(reopened.open('a')).toBe(reopened.findById(first.sessionId))
   expect(reopened.open('b')).toMatchObject({ sessionId: second.sessionId, balance: 125_000 })
 })
-
-/** Created by AA-043. */
-function freeDraw(id: string) {
-  // Callback created by AA-043.
-  const screen = qa.scenarios.find(example => example.id === id)
-  assert(screen?.reelSet === 'freeSpins')
-  let reel = 0
-  // Callback created by AA-043.
-  return () => screen.stops[reel++]
-}
 
 /** Created by AA-043. */
 async function startFeature(path: string) {

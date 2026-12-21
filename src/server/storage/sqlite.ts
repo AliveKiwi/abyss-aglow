@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { newSession, type Session, type SessionStore } from '../session/open'
+import { createRequestStorage } from './transaction'
 
-/** Created by AA-043. */
+/** Created by AA-043. Modified by AA-044. */
 export function createSqliteSessionStore(db: DatabaseSync, createId: () => string = randomUUID) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
@@ -10,14 +11,19 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
       token TEXT NOT NULL UNIQUE,
       balance INTEGER NOT NULL,
       round TEXT
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS replies (
+      sessionId TEXT NOT NULL REFERENCES sessions(sessionId),
+      requestId TEXT NOT NULL,
+      reply TEXT NOT NULL,
+      PRIMARY KEY (sessionId, requestId)
     ) STRICT
   `)
   const byToken = db.prepare('SELECT sessionId FROM sessions WHERE token = ?')
   const byId = db.prepare('SELECT balance, round FROM sessions WHERE sessionId = ?')
   const insert = db.prepare('INSERT INTO sessions (token, sessionId, balance) VALUES (?, ?, ?)')
-  const update = db.prepare('UPDATE sessions SET balance = ?, round = ? WHERE sessionId = ?')
 
-  // All requests for one session must share its queue and in-memory replies.
+  // One live session keeps requests in the same queue. Replies stay in SQLite.
   const active = new Map<string, Session>()
 
   /** Created by AA-043. */
@@ -46,10 +52,6 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
       return session
     },
     findById,
-    /** Created by AA-043. */
-    save({ balance, round, sessionId }) {
-      const result = update.run(balance, round === null ? null : JSON.stringify(round), sessionId)
-      if (result.changes !== 1) throw new Error('Missing session snapshot')
-    },
+    requests: createRequestStorage(db),
   } satisfies SessionStore
 }
