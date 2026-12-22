@@ -7,6 +7,7 @@ import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
 import { startLineCycle, type CycleView } from '../wins/cycle'
 import { winningCells } from '../wins/highlight'
+import { winTier } from '../wins/tier'
 
 export type ResultView = {
   amount: Pick<HTMLElement, 'textContent'>
@@ -20,7 +21,7 @@ export type ResultView = {
 
 type Phase = 'idle' | 'requesting' | 'presenting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (locked: boolean) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -77,7 +78,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -91,6 +92,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
 
     enter('presenting')
     const { spin, balance, round } = result
+    const tier = round.complete && spin.type === 'base' ? winTier(spin.win, round.totalBet) : undefined
     const message = resultMessage(round, spin.win)
     const cells = winningCells(spin)
     view.paint(spin.window)
@@ -106,8 +108,8 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     view.win.textContent = format(spin.win)
     view.message.textContent = message
     enter(round.complete ? 'idle' : 'featurePending')
-    if (view.cycle && round.complete && spin.type === 'base' && spin.win > 0
-      && spin.win < round.totalBet * presentation.bigWin.tiers[0].minBet) {
+    // Callback created by AA-070.
+    if (view.cycle && presentation.win.tiers.some(({ id }) => id === tier)) {
       cancelCycle = startLineCycle(view.cycle, spin, view.message, format)
     }
   }

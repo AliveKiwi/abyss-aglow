@@ -142,6 +142,18 @@ test('Spin during the 300 ms wait prevents even the first tick', async () => {
   expect(play).not.toHaveBeenCalled()
 })
 
+// Created by AA-070.
+test('a 19.75× spin still explains each line while WIN keeps the full amount', async () => {
+  const { clock, message, play, settle, win } = await setup()
+  await settle(exampleSpin('base_win_19_75x'))
+  clock.advance(300)
+  expect(message.textContent).toBe('LINE 1 PAYS $3.75')
+  expect(play).toHaveBeenCalledExactlyOnceWith('payline_tick')
+  clock.advance(1300)
+  expect(message.textContent).toBe('LINE 5 PAYS $3.75')
+  expect(win.textContent).toBe('$19.75')
+})
+
 // Created by AA-069.
 test.each(['base_no_win', 'base_trigger_3', 'base_win_20x'])('%s skips the paid line cycle', async id => {
   const { clock, message, play, settle } = await setup()
