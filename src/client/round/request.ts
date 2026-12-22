@@ -32,7 +32,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -50,7 +50,7 @@ export function connectSpin(
 
   const presentation = createPresentation(view, session, lock)
 
-  /** Created by AA-053. Modified by AA-054, AA-059. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061. */
   async function spin(tap?: Event) {
     // Touch input can report two single clicks even when the server answers between taps.
     if (tap && ((tap as MouseEvent).detail > 1 || tap.timeStamp - lastTap < doubleTapMs)) return
@@ -61,8 +61,8 @@ export function connectSpin(
       const body = { sessionId: session.sessionId, requestId: crypto.randomUUID(), lineBet }
       view.motion?.start()
       const reply = await postSpin(body, request)
-      if ('error' in reply) view.motion?.cancel()
-      else view.motion?.finish(reply.spin)
+      if (view.motion && !('error' in reply)) await view.motion.finish(reply.spin)
+      view.motion?.cancel()
       presentation.present(reply)
     } catch {
       view.motion?.cancel()

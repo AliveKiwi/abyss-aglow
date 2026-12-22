@@ -1,7 +1,7 @@
-import type { PaidSpin } from '../../protocol/round'
 import layout from '../data/layout.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
+import { landingAt, planStops, type Landing, type ReelResult } from './stop'
 import type { ReelWindow } from './window'
 
 /** Created by AA-059. */
@@ -21,14 +21,17 @@ export function startAt(reel: number, elapsedMs: number) {
   return { distance: accelerating + cruising - windUp.distance, speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060. */
+/** Created by AA-059. Modified by AA-060, AA-061. */
 export function createReelMotion(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
   const { strips, cells } = view
   let elapsed = 0
   let detach: (() => void) | undefined
-  let origin = Array<number>(strips.length).fill(0)
+  const origin = Array<number>(strips.length).fill(0)
 
-  /** Created by AA-059. Modified by AA-060. */
+  let landings: Landing[] | undefined
+  let complete: (() => void) | undefined
+
+  /** Created by AA-059. Modified by AA-060, AA-061. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
@@ -40,7 +43,29 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
       }
       // Moving a picture down brings an earlier strip index into the top row.
       const cellsDown = step.distance / layout.landscape.reels.cell
-      strip.roll(origin[i] - cellsDown, step.speed)
+      const landing = landings?.[i]
+      if (!landing || elapsed < landing.brakeAt) {
+        strip.roll(origin[i] - cellsDown, step.speed)
+        continue
+      }
+      if (landing.settled) continue
+      if (!landing.seated) {
+        // A slow frame may cross both the blurred approach and the impact.
+        strip.roll(origin[i] - cellsDown, step.speed)
+        strip.reseat(landingAt(landing, landing.brakeAt).top)
+        landing.seated = true
+      }
+      const point = landingAt(landing, elapsed)
+      strip.roll(point.top, point.speed)
+      if (elapsed >= landing.settleAt) {
+        strip.stop()
+        landing.settled = true
+      }
+    }
+    if (landings && elapsed >= landings.at(-1)!.settleAt) {
+      detach?.()
+      for (const [i, landing] of landings.entries()) origin[i] = landing.target
+      complete?.()
     }
   }
 
@@ -51,8 +76,10 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
     detach = clock.onFrame(frame)
   }
 
-  /** Created by AA-059. */
+  /** Created by AA-059. Modified by AA-061. */
   function cancel() {
+    landings = undefined
+    complete = undefined
     detach?.()
     for (const strip of strips) {
       strip.stop()
@@ -61,10 +88,14 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
     for (const cell of cells) cell.sprite.visible = true
   }
 
-  /** Created by AA-059. */
-  function finish(spin: Pick<PaidSpin, 'stops'>) {
-    origin = spin.stops
-    cancel()
+  /** Created by AA-059. Modified by AA-061. */
+  function finish(spin: ReelResult) {
+    landings = planStops(spin, elapsed)
+    // Callback created by AA-061.
+    return new Promise<void>(resolve => {
+      complete = resolve
+      frame(0)
+    })
   }
 
   return { start, cancel, finish }

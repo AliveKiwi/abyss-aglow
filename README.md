@@ -124,11 +124,13 @@ In that case, the controls stay disabled at the stake that started it.
 
 Tap the round **Spin** button or press **Space** on the game page.
 When a bet button has keyboard focus, Space activates that button.
-While the spin request is pending, the balance shows one stake less,
-all three buttons lock and the previous symbols stay in place. A double
-tap or held Space sends just one request. **WIN** resets to $0.00 at the
-start of the spin. When the server replies, the browser displays the
-symbols, the amount won and the balance available to spend.
+The balance shows one stake less, the controls lock and **WIN** resets
+to $0.00. A double tap or held Space sends just one request. The reels
+[start 70 ms apart](docs/walkthroughs/AA-059.md) and
+[blur at speed](docs/walkthroughs/AA-060.md). The first impact waits
+for both the reply and 900 ms. The next four follow at 300 ms intervals.
+After the [last reel settles](docs/walkthroughs/AA-061.md), the browser
+shows the amount won and the balance available to spend.
 
 A $1.00 spin that pays $0.50 leaves a fresh practice balance at $1,249.50.
 Gold frames mark the cells that paid. If several paylines share a Wild,
@@ -140,8 +142,7 @@ When three scatters trigger Deep Dive, the browser shows how many free
 spins are pending. The award stays in the round until it ends. Reloading
 shows the saved round total and keeps the paid controls locked.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
-on a temporary server. Moving reels and playing free spins in the browser
-come later.
+on a temporary server. Playing free spins in the browser comes later.
 
 If the reply cannot be confirmed, the game keeps the controls locked.
 Reload to check the saved balance and round before trying another spin.
