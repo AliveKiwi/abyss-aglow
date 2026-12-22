@@ -1,7 +1,7 @@
 import clips from '../data/audio.json' with { type: 'json' }
 import { filesFor, type Play, type Sound } from './mixer'
 
-/** Created by AA-062. */
+/** Created by AA-062. Modified by AA-063. */
 export function openAudio(): Play {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -31,6 +31,15 @@ export function openAudio(): Play {
       }
     }
     throw new Error(`Cannot load audio for ${id}`)
+  }
+
+  // Decode impacts ahead of time so a landing does not trigger a network round trip.
+  for (const id of Object.keys(clips) as Sound[]) {
+    if (clips[id].bus !== 'sfx') continue
+    const pending = load(id)
+    buffers.set(id, pending)
+    // Callback created by AA-063.
+    void pending.catch(() => buffers.delete(id))
   }
 
   /** Created by AA-062. */

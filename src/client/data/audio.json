@@ -12,5 +12,54 @@
     "volume": 0.3,
     "ogg": "/assets/audio/ambience/amb_underwater_loop.ogg",
     "m4a": "/assets/audio/ambience/amb_underwater_loop.m4a"
+  },
+  "ui_spin": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.7,
+    "ogg": "/assets/audio/sfx/ui_spin.ogg",
+    "m4a": "/assets/audio/sfx/ui_spin.m4a"
+  },
+  "reel_spin_loop": {
+    "bus": "sfx",
+    "loop": true,
+    "volume": 0.35,
+    "ogg": "/assets/audio/sfx/reel_spin_loop.ogg",
+    "m4a": "/assets/audio/sfx/reel_spin_loop.m4a"
+  },
+  "reel_stop_1": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.75,
+    "ogg": "/assets/audio/sfx/reel_stop_1.ogg",
+    "m4a": "/assets/audio/sfx/reel_stop_1.m4a"
+  },
+  "reel_stop_2": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.75,
+    "ogg": "/assets/audio/sfx/reel_stop_2.ogg",
+    "m4a": "/assets/audio/sfx/reel_stop_2.m4a"
+  },
+  "reel_stop_3": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.75,
+    "ogg": "/assets/audio/sfx/reel_stop_3.ogg",
+    "m4a": "/assets/audio/sfx/reel_stop_3.m4a"
+  },
+  "reel_stop_4": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.75,
+    "ogg": "/assets/audio/sfx/reel_stop_4.ogg",
+    "m4a": "/assets/audio/sfx/reel_stop_4.m4a"
+  },
+  "reel_stop_5": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.75,
+    "ogg": "/assets/audio/sfx/reel_stop_5.ogg",
+    "m4a": "/assets/audio/sfx/reel_stop_5.m4a"
   }
 }

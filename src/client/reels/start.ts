@@ -1,3 +1,5 @@
+import type { Play } from '../audio/mixer'
+import { createReelSounds } from '../audio/reels'
 import layout from '../data/layout.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
@@ -21,8 +23,13 @@ export function startAt(reel: number, elapsedMs: number) {
   return { distance: accelerating + cruising - windUp.distance, speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061. */
-export function createReelMotion(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063. */
+export function createReelMotion(
+  clock: ReturnType<typeof createMotionClock>,
+  view: ReelWindow,
+  options: { play?: Play } = {},
+) {
+  const sounds = createReelSounds(options.play)
   const { strips, cells } = view
   let elapsed = 0
   let detach: (() => void) | undefined
@@ -31,7 +38,7 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
@@ -57,6 +64,10 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
       }
       const point = landingAt(landing, elapsed)
       strip.roll(point.top, point.speed)
+      if (!landing.hit && elapsed >= landing.impact) {
+        landing.hit = true
+        sounds.impact(i)
+      }
       if (elapsed >= landing.settleAt) {
         strip.stop()
         landing.settled = true
@@ -69,15 +80,17 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
     }
   }
 
-  /** Created by AA-059. */
+  /** Created by AA-059. Modified by AA-063. */
   function start() {
+    sounds.start()
     elapsed = 0
     frame(0)
     detach = clock.onFrame(frame)
   }
 
-  /** Created by AA-059. Modified by AA-061. */
+  /** Created by AA-059. Modified by AA-061, AA-063. */
   function cancel() {
+    sounds.stop()
     landings = undefined
     complete = undefined
     detach?.()

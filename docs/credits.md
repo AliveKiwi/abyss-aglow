@@ -106,3 +106,8 @@ The [Ogg and M4A files](../public/assets/audio/) are unchanged copies
 from `audio/music/` and `audio/ambience/`. The studio generated music and
 effects with ElevenLabs, then edited, levelled and encoded the clips.
 Check the applicable plan terms before use outside this practice game.
+
+AA-063 adds unchanged Ogg and M4A copies of `ui_spin`, `reel_spin_loop`
+and `reel_stop_1` through `reel_stop_5` from `audio/sfx/` to the
+[game effects](../public/assets/audio/sfx/). Their levels come from the
+same manifest.

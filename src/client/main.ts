@@ -14,7 +14,7 @@ import { showBalance } from './session/balance'
 import { loadSession } from './session/load'
 
 document.title = getGameTitle()
-connectMixer(document, openAudio)
+const play = connectMixer(document, openAudio)
 
 const view = {
   label: document.getElementById('balance-label')!,
@@ -22,7 +22,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -51,7 +51,7 @@ void showBalance(view, async report => {
     }, result.session)
     document.getElementById('win-label')!.textContent = strings.ui.win
     connectSpin({
-      motion: createReelMotion(clock, reels),
+      motion: createReelMotion(clock, reels, { play }),
       button: document.querySelector<HTMLButtonElement>('#spin')!,
       keys: document.body,
       amount: view.amount,
