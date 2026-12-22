@@ -1,5 +1,7 @@
 import type { Application } from 'pixi.js'
 import designs from '../data/layout.json' with { type: 'json' }
+import { createMotionClock } from '../motion/clock'
+import { connectMotionClock } from '../motion/ticker'
 import { createReelFrame } from '../reels/frame'
 import { createReelWindow, type ReelWindow } from '../reels/window'
 import { fitLayout } from './layout'
@@ -39,8 +41,8 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055. */
-export async function createPixiApp(view?: ReelWindow) {
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057. */
+export async function createPixiApp(view?: ReelWindow, clock = createMotionClock()) {
   const { Application, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
   const app = new Application()
@@ -70,6 +72,7 @@ export async function createPixiApp(view?: ReelWindow) {
 
   resize()
   app.renderer.on('resize', resize)
+  connectMotionClock(app, clock)
   return app
 }
 

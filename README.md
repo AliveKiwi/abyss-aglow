@@ -50,6 +50,8 @@ You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md),
 and [spot the winning symbols](docs/walkthroughs/AA-055.md).
 You can [replay a loss and an Angler win in Chromium](docs/walkthroughs/AA-056.md)
 and compare both sets of reels with the expected pictures.
+Then [step the browser's motion clock by hand](docs/walkthroughs/AA-057.md#5-replay-the-release)
+to see why a slow frame still sends one signal to release the Angler's orb.
 
 ## Set up
 

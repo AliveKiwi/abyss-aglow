@@ -11,6 +11,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
+| How does the browser time a cue when it skips a frame? | [057 · Reels & sound](AA-057.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -56,6 +57,8 @@ A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request
 The Angler helped three lines pay on spin 5. Does it also double the next win? [Deep Dive starts at ×1](AA-031.md). The player keeps the 5-cent line bet and all 10 spins. Only Anglers that land during free spins can raise the multiplier.
 
 Try two free spins on the feature's own strips. First, [an Angler lands on a loss](AA-033.md). The multiplier rises to ×2 with nine spins left. Then [a quiet free spin](AA-032.md) leaves the multiplier at ×2 with eight spins left. Neither spin pays, so the round still holds $2.75.
+
+How will the player see that first increase? The Angler will send an orb to the meter. [Step the browser clock](AA-057.md) from 250 to 350 milliseconds to catch the release signal at 300. Drawing the flight comes later.
 
 On the third free spin, try [two Anglers and three Aces](AA-034.md). Starting at ×2, the two new Anglers take the meter to ×4. The Aces pay 10 × 4 = 40 credits, worth $2.00. Seven spins remain. The same screen on the first free spin would start at ×1 and pay $1.50.
 
@@ -189,6 +192,14 @@ Start with the surface that will hold the reels. Follow the same player through 
 | AA-054 | [Show the result and settle the balance](AA-054.md) | A loss and a three-scatter trigger both left $1,249.00 available. Only the loss allowed another paid spin. The trigger showed $2.00 won and 10 free spins pending. |
 | AA-055 | [Highlight a winning line](AA-055.md) | Line 16 paid two Aces and a Wild. The extra Ace on reel 5 stayed dark. All three frames cleared as the next spin started. |
 | AA-056 | [Play a loss and a win in the browser](AA-056.md) | Reloading kept $1,248.50. A fresh test session restored $1,250.00. A second 50-cent win passed the money checks but failed the picture check. |
+
+## Milestone 08 — Reels & sound
+
+Start with the clock that tells the browser when to move a picture or play a sound.
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-057 | [Advance motions with one clock](AA-057.md) | A frame jumped from 250 to 350 ms. Checking which cues it crossed caught the Angler's release at 300 ms exactly once. |
 
 ## Find a card in Git
 

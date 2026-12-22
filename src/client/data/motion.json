@@ -1,0 +1,275 @@
+{
+  "sym_h1_octopus": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_h2_jellyfish": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_h3_turtle": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_h4_seahorse": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_l1_a": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_l2_k": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_l3_q": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_l4_j": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_l5_10": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 420,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    }
+  },
+  "sym_wild": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 450,
+      "loop": false
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    },
+    "collect": {
+      "durationMs": 900,
+      "loop": false,
+      "cues": {
+        "orb_release": 300
+      }
+    }
+  },
+  "sym_scatter": {
+    "idle": {
+      "durationMs": 2400,
+      "loop": true
+    },
+    "land": {
+      "durationMs": 500,
+      "loop": false
+    },
+    "anticipation": {
+      "durationMs": 800,
+      "loop": true
+    },
+    "win": {
+      "durationMs": 1400,
+      "loop": true
+    },
+    "trigger": {
+      "durationMs": 1800,
+      "loop": false,
+      "cues": {
+        "trigger_hit": 700
+      }
+    }
+  },
+  "bigwin": {
+    "big_in": {
+      "durationMs": 800,
+      "loop": false,
+      "cues": {
+        "title_hit": 260
+      }
+    },
+    "big_loop": {
+      "durationMs": 2000,
+      "loop": true
+    },
+    "mega_in": {
+      "durationMs": 800,
+      "loop": false,
+      "cues": {
+        "tier_up": 300
+      }
+    },
+    "mega_loop": {
+      "durationMs": 2000,
+      "loop": true
+    },
+    "epic_in": {
+      "durationMs": 800,
+      "loop": false,
+      "cues": {
+        "tier_up": 300
+      }
+    },
+    "epic_loop": {
+      "durationMs": 2000,
+      "loop": true
+    },
+    "big_out": {
+      "durationMs": 450,
+      "loop": false
+    },
+    "mega_out": {
+      "durationMs": 450,
+      "loop": false
+    },
+    "epic_out": {
+      "durationMs": 450,
+      "loop": false
+    }
+  },
+  "feature_title": {
+    "in": {
+      "durationMs": 700,
+      "loop": false,
+      "cues": {
+        "title_hit": 300
+      }
+    },
+    "loop": {
+      "durationMs": 2000,
+      "loop": true
+    },
+    "out": {
+      "durationMs": 400,
+      "loop": false
+    }
+  },
+  "lure_meter": {
+    "appear": {
+      "durationMs": 500,
+      "loop": false
+    },
+    "idle": {
+      "durationMs": 2000,
+      "loop": true
+    },
+    "bump": {
+      "durationMs": 500,
+      "loop": false,
+      "cues": {
+        "value_change": 100
+      }
+    },
+    "disappear": {
+      "durationMs": 350,
+      "loop": false
+    }
+  },
+  "transition": {
+    "dive": {
+      "durationMs": 1800,
+      "loop": false,
+      "cues": {
+        "covered": 800
+      }
+    },
+    "surface": {
+      "durationMs": 1800,
+      "loop": false,
+      "cues": {
+        "covered": 800
+      }
+    }
+  }
+}

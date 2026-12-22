@@ -77,3 +77,10 @@ The [Spin icon](../public/assets/art/ui/icons/icon_spin.png) and the
 are unchanged PNG files from `art/ui/icons/` and `art/ui/buttons/` in the
 Abyss Aglow studio handoff. The [shared button styles](../src/client/controls/buttons.css)
 keep the touch targets in place while the artwork changes.
+
+## Motion timings
+
+The [sprite durations, loops and named cues](../src/client/data/motion.json)
+are an unchanged copy of `animation/motion.json` from the Abyss Aglow
+studio handoff. The [browser clock](../src/client/motion/clock.ts) reads
+these times in milliseconds.

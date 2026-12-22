@@ -1,0 +1,66 @@
+import motions from '../data/motion.json' with { type: 'json' }
+
+type Timing = {
+  durationMs: number
+  loop: boolean
+  cues?: Record<string, number>
+}
+
+/** Created by AA-057. */
+export function createMotionClock() {
+  const active = new Set<(deltaMs: number) => void>()
+
+  /** Created by AA-057. */
+  function play<Group extends keyof typeof motions>(
+    group: Group,
+    name: keyof (typeof motions)[Group] & string,
+    emit?: (cue: string) => void,
+  ) {
+    const timings: Record<string, Timing> = motions[group]
+    const { durationMs, loop, cues } = timings[name]
+    const markers = Object.entries(cues ?? {})
+    let elapsedMs = 0
+    let paused = false
+
+    /** Created by AA-057. */
+    function cancel() {
+      active.delete(step)
+    }
+
+    /** Created by AA-057. */
+    function step(deltaMs: number) {
+      if (paused) return
+      const previous = elapsedMs
+      elapsedMs += deltaMs
+      if (!loop && elapsedMs >= durationMs) {
+        elapsedMs = durationMs
+        cancel()
+      }
+      for (const [cue, at] of markers) {
+        if (previous < at && at <= elapsedMs) emit?.(cue)
+      }
+    }
+
+    active.add(step)
+    return {
+      cancel,
+      /** Created by AA-057. */
+      get positionMs() { return loop ? elapsedMs % durationMs : elapsedMs },
+      /** Created by AA-057. */
+      pause() { paused = true },
+      /** Created by AA-057. */
+      resume() { paused = false },
+    }
+  }
+
+  /** Created by AA-057. */
+  function advance(deltaMs: number) {
+    if (!active.size || !Number.isFinite(deltaMs) || deltaMs <= 0) return
+    // A cue can cancel a pending motion or start a new one for the next frame.
+    for (const step of [...active]) {
+      if (active.has(step)) step(deltaMs)
+    }
+  }
+
+  return { play, advance }
+}
