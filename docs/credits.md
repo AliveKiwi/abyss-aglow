@@ -249,3 +249,6 @@ manifest sets `fs_outro_surface` to volume 0.9 with looping off.
 
 AA-091 uses the original [Menu icon](../public/assets/art/ui/icons/icon_menu.png)
 from the studio handoff's `art/ui/icons/` folder and reuses the popup panel.
+
+AA-096 uses the original [Autoplay icon](../public/assets/art/ui/icons/icon_auto.png)
+from the studio handoff's `art/ui/icons/` folder.

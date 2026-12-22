@@ -258,6 +258,7 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | AA-093 | [Open the rules and line diagrams](AA-093.md) | Line 4 runs top to bottom and back. Both layouts show all 20 paths and 96.06% RTP without spending a bet. |
 | AA-094 | [Remember sound and Turbo choices](AA-094.md) | Muting music leaves effects audible. Reload restores master mute before playback and respects Turbo restrictions. |
 | AA-095 | [Respect reduced motion](AA-095.md) | At 149 ms the old scene remains. At 150 ms it changes once. A $20 win still counts through $10 without coins. |
+| AA-096 | [Count only paid autoplay spins](AA-096.md) | Ten free spins leave nine paid starts. A 350 ms wait separates settled rounds. The tenth reply unlocks the bet. |
 
 ## Find a card in Git
 

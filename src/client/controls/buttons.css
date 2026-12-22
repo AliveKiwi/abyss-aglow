@@ -16,7 +16,7 @@
   --icon: url('/assets/art/ui/icons/icon_skip.png');
 }
 
-#bet button, #menu, #turbo, #info, #sound {
+#bet button, #autoplay, #menu, #turbo, #info, #sound {
   /* 12px of shadow around the 96px face. */
   --art-inset: -12.5%;
   --icon-size: 60%;
@@ -71,7 +71,7 @@
   outline-offset: -5px;
 }
 
-:is(#bet button, #menu, #turbo, #spin, #info, #sound) {
+:is(#bet button, #autoplay, #menu, #turbo, #spin, #info, #sound) {
   border: 0;
   border-radius: 50%;
   padding: 0;
@@ -80,7 +80,7 @@
   touch-action: manipulation;
 }
 
-:is(#bet button, #menu, #turbo, #spin, #info, #sound)::before {
+:is(#bet button, #autoplay, #menu, #turbo, #spin, #info, #sound)::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -89,21 +89,21 @@
     var(--face) center / contain no-repeat;
 }
 
-:is(#bet button, #menu, #turbo, #spin, #info, #sound):enabled[data-pressed]::before {
+:is(#bet button, #autoplay, #menu, #turbo, #spin, #info, #sound):enabled[data-pressed]::before {
   background-image: var(--icon), var(--pressed);
   transform: scale(var(--pressed-scale));
 }
 
-:is(#bet button, #menu, #turbo, #spin, #info, #sound):disabled {
+:is(#bet button, #autoplay, #menu, #turbo, #spin, #info, #sound):disabled {
   cursor: default;
 }
 
-:is(#bet button, #menu, #turbo, #spin, #info, #sound):disabled::before {
+:is(#bet button, #autoplay, #menu, #turbo, #spin, #info, #sound):disabled::before {
   background-image: var(--icon), var(--disabled);
   opacity: 0.65;
 }
 
-:is(#bet button, #menu, #turbo, #spin, #info, #sound):focus-visible {
+:is(#bet button, #autoplay, #menu, #turbo, #spin, #info, #sound):focus-visible {
   outline: 5px solid #b4fcff;
   outline-offset: 4px;
 }
@@ -112,7 +112,7 @@
   --icon: url('/assets/art/ui/icons/icon_menu.png');
 }
 
-#options {
+:is(#options, #auto-panel) {
   box-sizing: border-box;
   width: min(38rem, 94vw);
   max-height: 92dvh;
@@ -124,18 +124,18 @@
   font-size: clamp(1rem, 2.8vmin, 1.2rem);
 }
 
-#options::backdrop {
+:is(#options, #auto-panel)::backdrop {
   background: #01091cc9;
 }
 
-#menu-title {
+#menu-title, #auto-title {
   margin: 0 0 0.55em;
   color: #ffdf85;
   font-size: 1.45em;
   outline: none;
 }
 
-#options button {
+:is(#options, #auto-panel) button {
   min-height: max(44px, calc(76px * var(--stage-scale)));
   min-width: max(44px, calc(76px * var(--stage-scale)));
   padding: 0.3em 1.2em;
@@ -148,7 +148,7 @@
   cursor: pointer;
 }
 
-#options form {
+:is(#options, #auto-panel) form {
   margin-top: 1em;
 }
 
@@ -165,4 +165,22 @@
 #menu-content [aria-pressed="true"]::before {
   content: "✓ ";
   color: #ffe093;
+}
+
+#autoplay {
+  --icon: url('/assets/art/ui/icons/icon_auto.png');
+}
+
+#autoplay:not(:empty) {
+  --icon: none;
+  font: 800 38px system-ui, sans-serif;
+  color: #ffdf80;
+}
+
+#autoplay::before { z-index: -1; }
+
+#auto-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6em;
 }

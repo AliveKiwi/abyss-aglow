@@ -51,7 +51,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -69,21 +69,22 @@ export function connectSpin(
     view.button.disabled = disabled
   }
 
-  /** Created by AA-053. Modified by AA-066, AA-067, AA-071, AA-091. */
+  /** Created by AA-053. Modified by AA-066, AA-067, AA-071, AA-091, AA-096. */
   function lock(phase: Phase) {
-    const locked = phase !== 'idle'
+    view.autoplay?.update(phase)
+    const locked = phase !== 'idle' || !!view.autoplay?.active
     if (phase === 'counting') setAction('skip', false)
     else setAction('spin', locked)
-    view.menu?.update(phase)
+    view.menu?.update(phase === 'idle' && locked ? 'requesting' : phase)
     bet.setLocked(locked)
     view.turbo?.setLocked(locked)
   }
 
   const presentation = createPresentation(view, session, lock, requestTurn, request)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-091. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-091, AA-096. */
   function spin(tap?: Event) {
-    if (view.menu?.open) return
+    if (view.menu?.open || view.autoplay?.open) return
     // A press on Skip can end after the button has already changed back to Spin.
     const heldSkip = pressedSkip && tap && (tap as MouseEvent).detail > 0
     if (tap) pressedSkip = false
@@ -102,11 +103,18 @@ export function connectSpin(
     }
     // Touch input can report two single clicks even when the server answers between taps.
     if (tap && ((tap as MouseEvent).detail > 1 || tap.timeStamp - lastTap < doubleTapMs)) return
-    const { lineBet, totalBet } = bet
-    if (!presentation.begin(totalBet)) return
-    if (tap) lastTap = tap.timeStamp
-    void requestTurn({ lineBet })
+    if (view.autoplay?.active) return
+    if (pay() && tap) lastTap = tap.timeStamp
   }
+
+  /** Created by AA-096. */
+  function pay() {
+    const { lineBet, totalBet } = bet
+    if (view.menu?.open || view.autoplay?.open || !presentation.begin(totalBet)) return false
+    void requestTurn({ lineBet })
+    return true
+  }
+  view.autoplay?.connect(pay)
 
   /** Created by AA-081. */
   async function requestTurn(turn: Turn) {

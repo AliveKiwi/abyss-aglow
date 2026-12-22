@@ -118,3 +118,30 @@ test('sound, music and Turbo persist independently after reload', async ({ page 
     await expect(page.locator('#menu-music')).toHaveAttribute('aria-pressed', 'false')
   })
 })
+
+// Created by AA-096.
+test('autoplay offers four counts and locks the stake through the first paid wait', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  // Callback created by AA-096.
+  await withFreshGame(['base_no_win', 'base_no_win'], async url => {
+    await page.goto(url)
+    const auto = page.locator('#autoplay')
+    await expect(auto).toBeEnabled()
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    await auto.click()
+    await expect(page.locator('#auto-choices button')).toHaveText(['10', '25', '50', '100'])
+    const first = page.waitForResponse('**/api/spin')
+    await page.getByRole('button', { name: '10', exact: true }).click()
+    await (await first).finished()
+    await expect(auto).toHaveText('9')
+    await page.clock.fastForward(2400)
+    await page.clock.fastForward(336)
+    await expect(auto).toHaveText('9')
+    await expect(page.locator('#bet-plus')).toBeDisabled()
+    const second = page.waitForResponse('**/api/spin')
+    await page.clock.fastForward(32)
+    await (await second).finished()
+    await expect(auto).toHaveText('8')
+    await expect(page.locator('#balance-amount')).toHaveText('$1,248.00')
+  })
+})

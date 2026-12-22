@@ -27,6 +27,12 @@
         <div id="win-label" class="money-label"></div>
         <output id="win-amount" class="money-amount" aria-labelledby="win-label"></output>
       </div>
+      <button type="button" id="autoplay" hidden disabled aria-haspopup="dialog"></button>
+      <dialog id="auto-panel" aria-labelledby="auto-title">
+        <h2 id="auto-title"></h2>
+        <section id="auto-choices"></section>
+        <form method="dialog"><button autofocus></button></form>
+      </dialog>
       <button type="button" id="menu" aria-haspopup="dialog" hidden disabled></button>
       <dialog id="options" aria-labelledby="menu-title">
         <h2 id="menu-title" tabindex="-1" autofocus></h2>
