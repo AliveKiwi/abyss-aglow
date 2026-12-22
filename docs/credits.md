@@ -115,3 +115,7 @@ same manifest.
 AA-064 adds `wild_land` and the five rising `scatter_land_1` through
 `scatter_land_5` variants in Ogg and M4A from the same `audio/sfx/`
 folder, with their supplied levels.
+
+AA-065 uses the original [reel glow](../public/assets/art/reels/reel_anticipation_glow.png)
+from `art/reels/` and the `reel_anticipation` riser from `audio/sfx/`.
+Both audio formats and the playback level come from the same handoff.

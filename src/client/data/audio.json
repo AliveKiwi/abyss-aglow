@@ -103,5 +103,12 @@
     "volume": 0.9,
     "ogg": "/assets/audio/sfx/scatter_land_5.ogg",
     "m4a": "/assets/audio/sfx/scatter_land_5.m4a"
+  },
+  "reel_anticipation": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.8,
+    "ogg": "/assets/audio/sfx/reel_anticipation.ogg",
+    "m4a": "/assets/audio/sfx/reel_anticipation.m4a"
   }
 }

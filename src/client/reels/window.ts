@@ -8,8 +8,8 @@ import { createStrip } from './strip'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. Modified by AA-055, AA-059. */
-export async function createReelWindow() {
+/** Created by AA-051. Modified by AA-055, AA-059, AA-065. */
+export async function createReelWindow(set: keyof typeof math.reelSets = 'base') {
   const { Assets, Container, Sprite } = await import('pixi.js')
   const layer = new Container({ label: 'symbols', visible: false })
   const textures = new Map<string, Texture>()
@@ -27,11 +27,21 @@ export async function createReelWindow() {
 
   const highlights = await createHighlights(cells)
   const moving = new Container({ label: 'moving' })
-  // Callback created by AA-059.
-  const strips = await Promise.all(math.reelSets.base.map((_, i) => createStrip(i, 'base')))
+  // Callback created by AA-059. Modified by AA-065.
+  const strips = await Promise.all(math.reelSets[set].map((_, i) => createStrip(i, set)))
   for (const strip of strips) moving.addChild(strip.layer).visible = false
+  const glow = moving.addChild(new Sprite({
+    texture: Assets.get('anticipationGlow'), anchor: 0.5, visible: false, blendMode: 'add',
+  }))
+  let glowingReel = 0
 
-  /** Created by AA-051. Modified by AA-055, AA-059. */
+  /** Created by AA-065. */
+  function glowAt(reel: number) {
+    glowingReel = reel
+    glow.position.copyFrom(cells[math.grid.reels + reel].sprite.position)
+  }
+
+  /** Created by AA-051. Modified by AA-055, AA-059, AA-065. */
   function arrange(orientation: Orientation) {
     for (const strip of strips) strip.arrange(orientation)
     const { cellCenter } = reelLayout(orientation)
@@ -41,6 +51,8 @@ export async function createReelWindow() {
       sprite.position.copyFrom(cellCenter(reel, row))
       sprite.scale.set(scale)
     }
+    glow.scale.set(layout[orientation].reels.cell / layout.landscape.reels.cell)
+    glowAt(glowingReel)
     highlights.arrange(orientation)
   }
 
@@ -58,5 +70,5 @@ export async function createReelWindow() {
     layer.visible = true
   }
 
-  return { layer, arrange, paint, highlights, moving, strips, cells }
+  return { layer, arrange, paint, highlights, moving, strips, cells, set, glow, glowAt }
 }

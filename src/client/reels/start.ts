@@ -3,6 +3,7 @@ import { createReelSounds } from '../audio/reels'
 import layout from '../data/layout.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
+import { createAnticipation } from './anticipation'
 import { createLandings } from './land'
 import { landingAt, planStops, type Landing, type ReelResult } from './stop'
 import type { ReelWindow } from './window'
@@ -24,12 +25,13 @@ export function startAt(reel: number, elapsedMs: number) {
   return { distance: accelerating + cruising - windUp.distance, speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
   options: { play?: Play } = {},
 ) {
+  const anticipation = createAnticipation(view, options.play)
   const specials = createLandings(clock, view)
   const sounds = createReelSounds(options.play)
   const { strips, cells } = view
@@ -40,7 +42,7 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
@@ -50,9 +52,15 @@ export function createReelMotion(
         for (const cell of cells) if (cell.reel === i) cell.sprite.visible = false
         strip.layer.visible = true
       }
+      const landing = landings?.[i]
+      if (landings && landing?.holdAt !== undefined && !landing.hit && elapsed >= landing.holdAt) {
+        const age = elapsed - landing.holdAt
+        anticipation.show(i, landings, age)
+        step.distance += (landing.approachSpeed - step.speed) * age / 1000
+        step.speed = landing.approachSpeed
+      }
       // Moving a picture down brings an earlier strip index into the top row.
       const cellsDown = step.distance / layout.landscape.reels.cell
-      const landing = landings?.[i]
       if (!landing || elapsed < landing.brakeAt) {
         strip.roll(origin[i] - cellsDown, step.speed)
         continue
@@ -67,6 +75,7 @@ export function createReelMotion(
       const point = landingAt(landing, elapsed)
       strip.roll(point.top, point.speed)
       if (!landing.hit && elapsed >= landing.impact) {
+        if (landing.holdAt !== undefined) anticipation.end()
         landing.hit = true
         sounds.impact(i, specials.hit(i, landing.column, elapsed - landing.impact))
       }
@@ -91,8 +100,9 @@ export function createReelMotion(
     detach = clock.onFrame(frame)
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-063. */
+  /** Created by AA-059. Modified by AA-061, AA-063, AA-065. */
   function cancel() {
+    anticipation.end()
     sounds.stop()
     landings = undefined
     complete = undefined
@@ -104,9 +114,9 @@ export function createReelMotion(
     for (const cell of cells) cell.sprite.visible = true
   }
 
-  /** Created by AA-059. Modified by AA-061. */
+  /** Created by AA-059. Modified by AA-061, AA-065. */
   function finish(spin: ReelResult) {
-    landings = planStops(spin, elapsed)
+    landings = planStops(spin, elapsed, view.set)
     // Callback created by AA-061.
     return new Promise<void>(resolve => {
       complete = resolve

@@ -11,7 +11,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
-| How do the reels move and play sounds in time? | [057–064 · Reels & sound](AA-057.md) |
+| How do the reels move and play sounds in time? | [057–065 · Reels & sound](AA-057.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -207,6 +207,7 @@ Start with the clock that tells the browser when to move a picture or play a sou
 | AA-062 | [Unlock audio on the first gesture](AA-062.md) | Two gestures opened one mixer. The Web Audio ramp reached 0.55 in 0.6 seconds. |
 | AA-063 | [Time the reel sounds to impact](AA-063.md) | Jumping straight from 900 to 2099 ms played three more thuds. The loop lasted one more millisecond. |
 | AA-064 | [Give wilds and scatters distinct landings](AA-064.md) | A Wild between two Scatters leaves pitch 2 for the second Scatter. The next spin starts at pitch 1. |
+| AA-065 | [Delay only reels after two scatters](AA-065.md) | Which reels wait after the second Scatter lands? |
 
 ## Find a card in Git
 
