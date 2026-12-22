@@ -2,6 +2,7 @@ import type { InitReply } from '../../protocol/init'
 import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
+import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
 import type { createBigWin } from '../wins/big-win'
@@ -20,12 +21,13 @@ export type ResultView = {
   showLines?: (lines: PaidSpin['lineWins'], winners: ReadonlySet<number>) => Promise<void>
   counter?: ReturnType<typeof createWinCounter>
   bigWin?: ReturnType<typeof createBigWin>
+  trigger?: TriggerView
   cycle?: CycleView
 }
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -93,7 +95,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -120,15 +122,23 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     confirmedBalance = balance
     confirmedWin = spin.win
     if (balance !== preview) view.amount.textContent = format(balance)
-    view.message.textContent = big && view.bigWin ? '' : message
     if (big && view.bigWin) {
+      view.message.textContent = ''
       await view.bigWin(spin.win, round.totalBet, showWin)
       view.message.textContent = message
     } else if (ordinary && view.counter) {
+      view.message.textContent = message
       enter('counting')
       await view.counter.count(spin.win, ordinary, showWin)
     } else {
       showWin(spin.win)
+      const startsDive = spin.type === 'base' && !round.complete && spin.freeSpinsAwarded > 0
+      if (startsDive && spin.scatter && view.trigger) {
+        view.message.textContent = strings.messages.scatterWin
+          .replace('{count}', String(spin.scatter.count)).replace('{amount}', format(spin.scatter.amount))
+        await playTrigger(view.trigger, spin.scatter)
+      }
+      view.message.textContent = message
     }
     enter(round.complete ? 'idle' : 'featurePending')
     if (view.cycle && ordinary) {

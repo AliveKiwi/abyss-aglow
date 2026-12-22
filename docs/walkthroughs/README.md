@@ -13,6 +13,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
+| How does the browser announce free spins? | [077 · Deep Dive](AA-077.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -227,6 +228,14 @@ Follow the server’s awards onto the settled reels, starting with a spin where 
 | AA-074 | [Climb from Big to Mega and Epic](AA-074.md) | At six seconds a 53× win shows $51.50 and a 120× win shows $75.00 on a $1.00 bet. Both say MEGA. Only the second reaches EPIC. |
 | AA-075 | [Skip a big win in two taps](AA-075.md) | The first tap jumps from BIG at $25.00 to EPIC at $120.00. The second restores music and controls. A third tap on the reels leaves the paid request count at one. |
 | AA-076 | [Add a bounded coin shower](AA-076.md) | Three seconds of EPIC can send 135 coins through the screen. The browser keeps at most 120 live, reuses fallen coins and clears the shower on the first tap. |
+
+## Milestone 10 — Deep Dive
+
+Follow a paid spin from its Scatter award into free spins.
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-077 | [Play one trigger cue for all scatters](AA-077.md) | Three, four or five Scatters pulse together. One sound plays at 700 ms and the invitation waits until 2,200 ms. |
 
 ## Find a card in Git
 

@@ -26,7 +26,7 @@ export function winningCells(spin: Pick<PaidSpin, 'lineWins' | 'scatter'>) {
   return cells
 }
 
-/** Created by AA-055. Modified by AA-068. */
+/** Created by AA-055. Modified by AA-068, AA-077. */
 export async function createHighlights(cells: readonly { sprite: Sprite }[]) {
   const { Assets, Container, RenderLayer, Sprite } = await import('pixi.js')
   const winners = new RenderLayer()
@@ -39,22 +39,27 @@ export async function createHighlights(cells: readonly { sprite: Sprite }[]) {
   ))
 
   let baseScale = 1
-  let age = 0
+  let pulseScale = 1
 
-  /** Created by AA-068. */
-  function pulse(elapsedMs: number) {
-    age = elapsedMs
-    // All symbols share the same win cycle. The gold frames pulse twice per second.
-    const period = motion.sym_wild.win.durationMs
-    const wave = Math.sin(Math.PI * (age % period) / period)
-    frames.alpha = 0.8 + 0.2 * Math.cos(2 * Math.PI * age / 500)
-    for (const sprite of winners.renderLayerChildren) sprite.scale.set(baseScale * (1 + 0.09 * wave))
+  /** Created by AA-077. */
+  function scaleWinners(scale: number) {
+    pulseScale = scale
+    for (const sprite of winners.renderLayerChildren) sprite.scale.set(baseScale * scale)
   }
 
-  /** Created by AA-055. Modified by AA-068. */
+  /** Created by AA-068. Modified by AA-077. */
+  function pulse(elapsedMs: number) {
+    // All symbols share the same win cycle. The gold frames pulse twice per second.
+    const period = motion.sym_wild.win.durationMs
+    const wave = Math.sin(Math.PI * (elapsedMs % period) / period)
+    frames.alpha = 0.8 + 0.2 * Math.cos(2 * Math.PI * elapsedMs / 500)
+    scaleWinners(1 + 0.09 * wave)
+  }
+
+  /** Created by AA-055. Modified by AA-068, AA-077. */
   function arrange(orientation: Orientation, symbolScale: number) {
     baseScale = symbolScale
-    pulse(age)
+    scaleWinners(pulseScale)
     // The 2x frame includes a 30-pixel glow beyond each edge of a landscape cell.
     const scale = layout[orientation].reels.cell / layout.landscape.reels.cell / 2
     for (const [index, glow] of glows.entries()) {
@@ -72,5 +77,5 @@ export async function createHighlights(cells: readonly { sprite: Sprite }[]) {
     }
   }
 
-  return { winners, frames, arrange, show, pulse }
+  return { winners, frames, arrange, show, pulse, scaleWinners }
 }

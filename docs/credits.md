@@ -173,3 +173,10 @@ unchanged copies from `audio/sfx/`. The studio manifest sets the loop level
 to 0.45. The project copy of the [presentation settings](../src/client/data/presentation.json)
 uses the shipped atlas path and includes the frame rate, gravity and coin
 limit from section 11 of the design document.
+
+## Deep Dive
+
+AA-077 uses the original [Ogg](../public/assets/audio/sfx/fs_trigger.ogg)
+and [M4A](../public/assets/audio/sfx/fs_trigger.m4a) copies of `fs_trigger`
+from the studio handoff's `audio/sfx/` folder. The studio audio manifest
+sets the volume to 1 and disables looping.

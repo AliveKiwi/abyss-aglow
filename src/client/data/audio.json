@@ -194,5 +194,12 @@
     "volume": 0.7,
     "ogg": "/assets/audio/music/mus_bigwin_loop.ogg",
     "m4a": "/assets/audio/music/mus_bigwin_loop.m4a"
+  },
+  "fs_trigger": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 1,
+    "ogg": "/assets/audio/sfx/fs_trigger.ogg",
+    "m4a": "/assets/audio/sfx/fs_trigger.m4a"
   }
 }
