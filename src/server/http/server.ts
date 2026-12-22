@@ -4,6 +4,7 @@ import type { IntegerDraw } from '../rounds/stops'
 import { createSessionStore, type SessionStore } from '../session/open'
 import { ack } from './ack'
 import { freeSpin } from './free-spin'
+import { history } from './history'
 import { init } from './init'
 import { spin } from './spin'
 import { serverError } from './spin-request'
@@ -19,13 +20,15 @@ export function createGameServer(sessions = createSessionStore(), draw?: Integer
   return createHttpServer(sessions, { '/spin': spin, '/freespin': freeSpin }, draw)
 }
 
-/** Created by AA-029. Modified by AA-040, AA-042, AA-043. */
+/** Created by AA-029. Modified by AA-040, AA-042, AA-043, AA-099. */
 export function createHttpServer(
   sessions: SessionStore,
   handlers: { '/spin': typeof spin, '/freespin': typeof freeSpin },
   draw?: IntegerDraw,
 ) {
-  const routes: Record<string, typeof init | typeof spin> = { '/init': init, '/ack': ack, ...handlers }
+  const routes: Record<string, typeof init | typeof spin | typeof history> = {
+    '/init': init, '/ack': ack, '/history': history, ...handlers,
+  }
   // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-043.
   return createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {

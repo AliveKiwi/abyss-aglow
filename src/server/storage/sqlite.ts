@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { newSession, type Session, type SessionStore } from '../session/open'
+import { readHistory } from './round-log'
 import { createRequestStorage } from './transaction'
 
-/** Created by AA-043. Modified by AA-044, AA-045. */
+/** Created by AA-043. Modified by AA-044, AA-045, AA-099. */
 export function createSqliteSessionStore(db: DatabaseSync, createId: () => string = randomUUID) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
@@ -66,5 +67,9 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
     },
     findById,
     requests: createRequestStorage(db),
+    /** Created by AA-099. */
+    history(sessionId, roundId) {
+      return readHistory(db, sessionId, roundId)
+    },
   } satisfies SessionStore
 }

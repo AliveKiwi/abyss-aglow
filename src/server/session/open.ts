@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { HistoryResult } from '../../protocol/history'
 import type { SavedRound } from '../../protocol/round'
 import type { RoundReply } from '../../protocol/spin'
 
@@ -21,6 +22,7 @@ export type SessionStore = {
   open(sessionToken: string): Session
   findById(sessionId: string): Session | undefined
   requests?: RequestStorage
+  history?(sessionId: string, roundId?: string): HistoryResult
 }
 
 /** Created by AA-043. */

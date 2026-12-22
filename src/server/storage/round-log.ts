@@ -39,3 +39,21 @@ export function readRoundLog(db: DatabaseSync, sessionId: string, roundId: strin
     spin: JSON.parse(String(row.spin)),
   }))
 }
+
+/** Created by AA-099. */
+export function readHistory(db: DatabaseSync, sessionId: string, roundId?: string) {
+  if (roundId) {
+    const log = readRoundLog(db, sessionId, roundId)
+    if (!log.at(-1)?.round.complete) return { steps: [] }
+    // Callback created by AA-099.
+    return { steps: log.map(({ round, spin }) => ({ round, spin })) }
+  }
+  const rows = db.prepare(`
+    SELECT roundId, json_extract(round, '$.totalBet') AS bet, json_extract(round, '$.totalWin') AS win
+    FROM round_log WHERE sessionId = ? AND json_extract(round, '$.complete') = 1
+    ORDER BY rowid DESC
+  `).all(sessionId)
+  // Callback created by AA-099.
+  const rounds = rows.map(row => ({ id: String(row.roundId), totalBet: Number(row.bet), totalWin: Number(row.win) }))
+  return { rounds }
+}
