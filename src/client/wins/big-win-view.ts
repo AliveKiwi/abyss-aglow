@@ -14,7 +14,7 @@ const font = '/assets/art/fonts/abyss_gold.fnt'
 // Keep the taller EPIC artwork clear of the fixed amount below it.
 const titleWidth = { big: 820, mega: 940, epic: 700 }
 
-/** Created by AA-073. Modified by AA-074. */
+/** Created by AA-073. Modified by AA-074, AA-075. */
 export async function createBigWinLayer() {
   const { Assets, BitmapText, Container, Sprite, Texture } = await import('pixi.js')
   const layer = new Container({ label: 'bigWin', visible: false })
@@ -33,9 +33,10 @@ export async function createBigWinLayer() {
     group.scale.set(stage.scale * scale)
   }
 
-  /** Created by AA-073. Modified by AA-074. */
+  /** Created by AA-073. Modified by AA-074, AA-075. */
   async function load(controls: HTMLElement) {
     await Assets.load([...Object.values(lettering), rays, font])
+    const button = controls.querySelector<HTMLButtonElement>('#big-win-skip')!
     const burst = group.addChild(new Sprite({
       texture: Assets.get(rays), anchor: 0.5, blendMode: 'add', alpha: 0.6,
     }))
@@ -82,7 +83,7 @@ export async function createBigWinLayer() {
       controls.style.removeProperty('--control-opacity')
     }
 
-    return { setTitle, draw, close }
+    return { button, setTitle, draw, close }
   }
 
   return { layer, arrange, load }

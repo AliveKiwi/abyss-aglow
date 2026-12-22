@@ -1,8 +1,23 @@
+import { expect, type Page } from '@playwright/test'
 import { preview } from 'vite'
 import { createTestGameServer } from '../../src/server/http/forced-stops'
 import { listenForTest } from '../../src/server/http/test-listener'
 import { createSessionStore } from '../../src/server/session/open'
 import { baseStops } from '../fixtures/base-stops'
+
+/** Created by AA-068. Modified by AA-075. */
+export async function rotate(page: Page, width: number, height: number) {
+  // Chromium delivers resize on its own schedule. Pixi then uses the next animation frame.
+  // Callback created by AA-068.
+  const resized = page.evaluate(() => {
+    // Callback created by AA-068.
+    return new Promise<Event>(resolve => window.addEventListener('resize', resolve, { once: true }))
+  })
+  await page.setViewportSize({ width, height })
+  await resized
+  await page.clock.runFor(160)
+  await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
+}
 
 /** Created by AA-056. */
 export async function withFreshGame(scenarios: string[], play: (url: string) => Promise<void>) {

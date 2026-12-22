@@ -102,8 +102,9 @@ The [quiet-win test](tests/browser/quiet-win.spec.ts) turns off below-bet
 celebrations in the test session and checks a $1.00 payout at two stakes.
 The [Big Win tests](tests/browser/big-win.spec.ts) play $19.75, $20.00
 and $20.25 wins on a $1.00 bet, then follow $53.00 and $120.00 wins
-through MEGA and EPIC. They check both screen layouts, the music levels
-and the return to a normal spin.
+through MEGA and EPIC. They check both screen layouts and the music levels.
+A touchscreen test skips a $120.00 win and counts paid requests to check
+that only a new press on Spin buys the next spin.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -191,8 +192,13 @@ A completed paid spin worth at least 20 times the bet opens
 The [title changes to MEGA at 50× and EPIC at 100×](docs/walkthroughs/AA-074.md).
 A 120× payout spends four seconds in BIG, four in MEGA and five in EPIC.
 The final title stays for 1.8 seconds, then fades out over 450 ms. The base
-music returns to its usual level and Spin becomes available. Two-tap
-skipping comes later.
+music returns to its usual level and Spin becomes available.
+
+To [skip a Big Win](docs/walkthroughs/AA-075.md), tap or click anywhere on
+the celebration. The first tap shows the final title and exact amount.
+Tap again to close it. If the total is already showing, one tap closes it.
+With a keyboard, focus **Skip count** with Tab and use Space or Enter.
+The same button changes to **CLOSE** when the count finishes.
 
 When three scatters trigger Deep Dive, the browser shows how many free
 spins are pending. The award stays in the round until it ends. Reloading

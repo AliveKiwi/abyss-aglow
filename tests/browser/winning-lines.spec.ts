@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { withFreshGame } from './game'
+import { rotate, withFreshGame } from './game'
 
-// Created by AA-068. Modified by AA-069, AA-071.
+// Created by AA-068. Modified by AA-069, AA-071, AA-075.
 test('seven winning lines stay behind the winners when the phone turns', async ({ page }) => {
-  // Callback created by AA-068. Modified by AA-069, AA-071.
+  // Callback created by AA-068. Modified by AA-069, AA-071, AA-075.
   await withFreshGame(['base_win_medium', 'base_no_win'], async url => {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
     await page.goto(url)
@@ -21,20 +21,6 @@ test('seven winning lines stay behind the winners when the phone turns', async (
       await page.clock.fastForward(2400)
     }
 
-    /** Created by AA-068. */
-    async function rotate(width: number, height: number) {
-      // Chromium delivers resize on its own schedule. Pixi then uses the next animation frame.
-      // Callback created by AA-068.
-      const resized = page.evaluate(() => {
-        // Callback created by AA-068.
-        return new Promise<Event>(resolve => window.addEventListener('resize', resolve, { once: true }))
-      })
-      await page.setViewportSize({ width, height })
-      await resized
-      await page.clock.runFor(160)
-      await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
-    }
-
     await land()
     await expect(spin).toBeDisabled()
     await page.clock.fastForward(400)
@@ -44,7 +30,7 @@ test('seven winning lines stay behind the winners when the phone turns', async (
     })
 
     await page.keyboard.press('Space')
-    await rotate(540, 960)
+    await rotate(page, 540, 960)
     await page.clock.fastForward(100)
     await expect(spin).toBeDisabled()
     await expect(page).toHaveScreenshot('seven-lines-portrait.png', {
@@ -67,7 +53,7 @@ test('seven winning lines stay behind the winners when the phone turns', async (
     await page.clock.fastForward(1300)
     await expect(message).toHaveText('LINE 4 PAYS $0.25')
 
-    await rotate(960, 540)
+    await rotate(page, 960, 540)
     for (const line of [7, 10, 12, 17, 20, 1]) {
       await page.clock.fastForward(1300)
       const amount = line === 10 ? '$1.25' : '$0.25'

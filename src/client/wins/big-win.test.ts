@@ -9,7 +9,126 @@ import { createMoneyFormatter } from '../session/money'
 import { createBigWin } from './big-win'
 import { createWinCounter } from './counter'
 
-// Created by AA-074.
+/** Created by AA-075. */
+function bigWinView() {
+  const button = Object.assign(new EventTarget(), { hidden: true, ariaLabel: '' })
+  return { button, setTitle: vi.fn(), draw: vi.fn(), close: vi.fn() }
+}
+
+// Created by AA-075.
+test('two taps jump from BIG to the 120× total and dismiss only once', async () => {
+  const clock = createMotionClock()
+  const view = bigWinView()
+  const stopMusic = vi.fn()
+  const stopStart = vi.fn()
+  const stopEnd = vi.fn()
+  // Callback created by AA-075.
+  const play = vi.fn((id: string) => {
+    if (id === 'mus_bigwin_loop') return stopMusic
+    if (id === 'bigwin_start') return stopStart
+    if (id === 'bigwin_end') return stopEnd
+  })
+  const win = { textContent: '' }
+  const message = { textContent: '' }
+  const amount = { textContent: '' }
+  const lock = vi.fn()
+  const presenter = createPresentation({
+    win, message, amount, paint: vi.fn(), highlight: vi.fn(), bigWin: createBigWin(clock, play, view),
+  }, initReply, lock)
+  const result = exampleSpin('base_epic_120x')
+  expect(presenter.begin(100)).toBe(true)
+  const done = presenter.present({ ...result, requestId: 'skip' })
+  clock.advance(2_000)
+  expect(message.textContent).toBe('BIG WIN')
+  expect(win.textContent).toBe('$25.00')
+  expect(amount.textContent).toBe('$1,369.00')
+  expect(view.button.hidden).toBe(false)
+  expect(view.button.ariaLabel).toBe('Skip count')
+
+  view.button.dispatchEvent(new Event('click'))
+  expect(message.textContent).toBe('EPIC WIN')
+  expect(win.textContent).toBe('$120.00')
+  expect(view.setTitle.mock.calls).toEqual([['big', 0], ['epic', 8_000]])
+  expect(view.draw).toHaveBeenLastCalledWith('$120.00', 13_000, 1)
+  expect(view.button.ariaLabel).toBe('CLOSE')
+  expect(presenter.begin(100)).toBe(false)
+  expect(stopMusic).not.toHaveBeenCalled()
+  expect(view.close).not.toHaveBeenCalled()
+
+  clock.advance(500)
+  view.button.dispatchEvent(new Event('click'))
+  expect(view.close).toHaveBeenCalledOnce()
+  expect(view.button.hidden).toBe(true)
+  await done
+  expect(message.textContent).toBe('YOU WON $120.00')
+  expect(presenter.phase).toBe('idle')
+  view.button.dispatchEvent(new Event('click'))
+  clock.advance(20_000)
+  expect(view.close).toHaveBeenCalledOnce()
+  expect(stopMusic).toHaveBeenCalledExactlyOnceWith(0)
+  expect(stopStart).toHaveBeenCalledOnce()
+  expect(stopEnd).toHaveBeenCalledOnce()
+  expect(play.mock.calls).toEqual([['mus_bigwin_loop', 600], ['bigwin_start'], ['bigwin_end']])
+  expect(lock.mock.calls).toEqual([['idle'], ['requesting'], ['presenting'], ['idle']])
+  expect(amount.textContent).toBe('$1,369.00')
+})
+
+// Created by AA-075.
+test.each([
+  { cents: 2_000, title: 'big' },
+  { cents: 5_000, title: 'mega' },
+  { cents: 5_300, title: 'mega' },
+  { cents: 10_000, title: 'epic' },
+])('skipping to $cents cents before the first sound holds $title and fades without another tap', async ({ cents, title }) => {
+  const clock = createMotionClock()
+  const view = bigWinView()
+  const stopMusic = vi.fn()
+  // Callback created by AA-075.
+  const play = vi.fn((id: string) => id === 'mus_bigwin_loop' ? stopMusic : undefined)
+  const show = vi.fn(createMoneyFormatter(initReply.currency))
+  const bigWin = createBigWin(clock, play, view)
+  const done = bigWin(cents, 100, show)
+  clock.advance(100)
+  view.button.dispatchEvent(new Event('click'))
+  expect(show).toHaveBeenLastCalledWith(cents, title)
+  expect(view.setTitle).toHaveBeenCalledTimes(title === 'big' ? 1 : 2)
+  clock.advance(1_799)
+  expect(stopMusic).not.toHaveBeenCalled()
+  clock.advance(1)
+  expect(stopMusic).toHaveBeenCalledExactlyOnceWith(450)
+  clock.advance(449)
+  expect(view.close).not.toHaveBeenCalled()
+  clock.advance(1)
+  await done
+  view.button.dispatchEvent(new Event('click'))
+  expect(view.close).toHaveBeenCalledOnce()
+  expect(play.mock.calls).toEqual([['mus_bigwin_loop', 600], ['bigwin_end']])
+})
+
+// Created by AA-075.
+test.each([
+  { elapsed: 13_500, fade: 0 },
+  { elapsed: 14_800, fade: 450 },
+])('a tap at $elapsed ms closes the finished count without repeating the ending', async ({ elapsed, fade }) => {
+  const clock = createMotionClock()
+  const view = bigWinView()
+  const stopMusic = vi.fn()
+  // Callback created by AA-075.
+  const play = vi.fn((id: string) => id === 'mus_bigwin_loop' ? stopMusic : undefined)
+  const bigWin = createBigWin(clock, play, view)
+  const done = bigWin(12_000, 100, createMoneyFormatter(initReply.currency))
+  clock.advance(elapsed)
+  expect(view.button.ariaLabel).toBe('CLOSE')
+  view.button.dispatchEvent(new Event('click'))
+  expect(view.close).toHaveBeenCalledOnce()
+  await done
+  clock.advance(20_000)
+  expect(stopMusic).toHaveBeenCalledExactlyOnceWith(fade)
+  expect(play).toHaveBeenCalledTimes(5)
+  expect(view.close).toHaveBeenCalledOnce()
+})
+
+// Created by AA-074. Modified by AA-075.
 test.each([
   { id: 'base_epic_120x', cents: 12_000, final: '$120.00', titles: ['big', 'mega', 'epic'] },
   { id: 'base_mega_win', cents: 5_300, final: '$53.00', titles: ['big', 'mega'] },
@@ -18,14 +137,12 @@ test.each([
   const fadeMusic = vi.fn()
   // Callback created by AA-074.
   const play = vi.fn((id: string) => id === 'mus_bigwin_loop' ? fadeMusic : undefined)
-  const setTitle = vi.fn()
-  const close = vi.fn()
-  const draw = vi.fn()
+  const view = bigWinView()
   const win = { textContent: '' }
   const message = { textContent: '' }
   const presenter = createPresentation({
     win, message, amount: { textContent: '' }, paint: vi.fn(), highlight: vi.fn(),
-    bigWin: createBigWin(clock, play, { setTitle, draw, close }),
+    bigWin: createBigWin(clock, play, view),
   }, initReply, vi.fn())
   const result = exampleSpin(id)
   expect(result.spin.win).toBe(cents)
@@ -53,7 +170,7 @@ test.each([
   }
   expect(win.textContent).toBe(final)
   // Callback created by AA-074.
-  expect(setTitle.mock.calls.map(([title]) => title)).toEqual(titles)
+  expect(view.setTitle.mock.calls.map(([title]) => title)).toEqual(titles)
   expect(play.mock.calls).toEqual([
     ['mus_bigwin_loop', 600], ['bigwin_start'],
     ...Array(titles.length - 1).fill(['bigwin_tier_up']), ['bigwin_end'],
@@ -67,21 +184,21 @@ test.each([
   expect(fadeMusic).toHaveBeenCalledExactlyOnceWith(450)
   clock.advance(450)
   await done
-  expect(close).toHaveBeenCalledOnce()
+  expect(view.close).toHaveBeenCalledOnce()
   expect(presenter.phase).toBe('idle')
   expect(message.textContent).toBe(`YOU WON ${final}`)
 })
 
-// Created by AA-074.
+// Created by AA-074. Modified by AA-075.
 test('one frame crossing both changes keeps each cue and uses the time left in EPIC', async () => {
   const clock = createMotionClock()
-  const setTitle = vi.fn()
+  const view = bigWinView()
   const play = vi.fn()
   const show = vi.fn(createMoneyFormatter(initReply.currency))
-  const bigWin = createBigWin(clock, play, { setTitle, draw: vi.fn(), close: vi.fn() })
+  const bigWin = createBigWin(clock, play, view)
   const done = bigWin(12_000, 100, show)
   clock.advance(8_299)
-  expect(setTitle.mock.calls).toEqual([['big', 0], ['mega', 4_000], ['epic', 8_000]])
+  expect(view.setTitle.mock.calls).toEqual([['big', 0], ['mega', 4_000], ['epic', 8_000]])
   expect(show).toHaveBeenLastCalledWith(10_119, 'epic')
   expect(play.mock.calls).toEqual([['mus_bigwin_loop', 600], ['bigwin_start'], ['bigwin_tier_up']])
   clock.advance(1)
@@ -94,7 +211,7 @@ test('one frame crossing both changes keeps each cue and uses the time left in E
   expect(play).toHaveBeenLastCalledWith('bigwin_end')
 })
 
-// Created by AA-074.
+// Created by AA-074. Modified by AA-075.
 test.each([
   { cents: 5_000, bet: 100, title: 'mega', duration: 4_000 },
   { cents: 10_000, bet: 100, title: 'epic', duration: 8_000 },
@@ -102,16 +219,16 @@ test.each([
   { cents: 12_000, bet: 300, title: 'big', duration: 4_000 },
 ])('$cents cents on $bet cents holds $title as soon as the count finishes', async ({ cents, bet, title, duration }) => {
   const clock = createMotionClock()
-  const close = vi.fn()
+  const view = bigWinView()
   const show = vi.fn(createMoneyFormatter(initReply.currency))
-  const bigWin = createBigWin(clock, vi.fn(), { setTitle: vi.fn(), draw: vi.fn(), close })
+  const bigWin = createBigWin(clock, vi.fn(), view)
   const done = bigWin(cents, bet, show)
   clock.advance(duration)
   expect(show).toHaveBeenLastCalledWith(cents, title)
   clock.advance(1_800 + 449)
-  expect(close).not.toHaveBeenCalled()
+  expect(view.close).not.toHaveBeenCalled()
   clock.advance(1)
-  expect(close).toHaveBeenCalledOnce()
+  expect(view.close).toHaveBeenCalledOnce()
   await done
 })
 
@@ -160,15 +277,15 @@ test('19.75× counts normally and exactly 20× opens one Big Win after the lines
   expect(play.mock.calls).toEqual([['win_large'], ['countup_loop'], ['countup_end']])
 })
 
-// Created by AA-073. Modified by AA-074.
+// Created by AA-073. Modified by AA-074, AA-075.
 test('the title hits at 260 ms, counts once, holds the exact total and clears', async () => {
   const clock = createMotionClock()
   const fadeMusic = vi.fn()
   // Callback created by AA-073.
   const play = vi.fn((id: string) => id === 'mus_bigwin_loop' ? fadeMusic : undefined)
-  const draw = vi.fn()
-  const close = vi.fn()
-  const bigWin = createBigWin(clock, play, { setTitle: vi.fn(), draw, close })
+  const view = bigWinView()
+  const { draw, close } = view
+  const bigWin = createBigWin(clock, play, view)
   const show = vi.fn(createMoneyFormatter(initReply.currency))
   const done = bigWin(2_000, 100, show)
   expect(draw).toHaveBeenLastCalledWith('$0.00', 0, 0)
@@ -198,22 +315,22 @@ test('the title hits at 260 ms, counts once, holds the exact total and clears', 
   expect(show).toHaveBeenLastCalledWith(2_000, 'big')
 })
 
-// Created by AA-073. Modified by AA-074.
+// Created by AA-073. Modified by AA-074, AA-075.
 test('a late frame can cross the count, hold and exit without leaving a second clock running', async () => {
   const clock = createMotionClock()
-  const close = vi.fn()
+  const view = bigWinView()
   const fadeMusic = vi.fn()
   // Callback created by AA-073.
   const play = vi.fn((id: string) => id === 'mus_bigwin_loop' ? fadeMusic : undefined)
   const show = vi.fn(createMoneyFormatter(initReply.currency))
-  const bigWin = createBigWin(clock, play, { setTitle: vi.fn(), draw: vi.fn(), close })
+  const bigWin = createBigWin(clock, play, view)
   const done = bigWin(2_025, 100, show)
   clock.advance(7_000)
   await done
   clock.advance(7_000)
   expect(show.mock.calls).toEqual([[0, 'big'], [2_025, 'big']])
   expect(fadeMusic).toHaveBeenCalledExactlyOnceWith(0)
-  expect(close).toHaveBeenCalledOnce()
+  expect(view.close).toHaveBeenCalledOnce()
   expect(play.mock.calls).toEqual([['mus_bigwin_loop', 600], ['bigwin_start'], ['bigwin_end']])
 })
 

@@ -39,6 +39,22 @@
   pointer-events: none;
 }
 
+#big-win-skip {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#big-win-skip:focus-visible {
+  outline: 5px solid #b4fcff;
+  outline-offset: -5px;
+}
+
 :is(#bet button, #turbo, #spin) {
   border: 0;
   border-radius: 50%;

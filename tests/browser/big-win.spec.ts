@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { withFreshGame } from './game'
+import { rotate, withFreshGame } from './game'
 
 declare global {
-  interface Window { musicLevels: number[] }
+  interface Window { musicLevels: number[], sceneMusic?: AudioParam }
 }
 
 /** Created by AA-073. Modified by AA-074. */
@@ -28,21 +28,25 @@ async function setup(page: Page, url: string) {
   return { spin, win, balance, message, land }
 }
 
-// Created by AA-073. Modified by AA-074.
-test('BIG survives a turn at 20× and clears before another paid spin', async ({ page }) => {
+/** Created by AA-075. */
+async function watchMusic(page: Page) {
   // Watch the same audio control fade down and back up without replacing the sound.
-  // Callback created by AA-073.
+  // Callback created by AA-073. Modified by AA-075.
   await page.addInitScript(() => {
     window.musicLevels = []
     const ramp = AudioParam.prototype.linearRampToValueAtTime
-    let scene: AudioParam | undefined
-    /** Created by AA-073. */
+    /** Created by AA-073. Modified by AA-075. */
     AudioParam.prototype.linearRampToValueAtTime = function (value, time) {
-      if (value === 0.35) scene = this
-      if (this === scene) window.musicLevels.push(value)
+      if (value === 0.35) window.sceneMusic = this
+      if (this === window.sceneMusic) window.musicLevels.push(value)
       return ramp.call(this, value, time)
     }
   })
+}
+
+// Created by AA-073. Modified by AA-074, AA-075.
+test('BIG survives a turn at 20× and clears before another paid spin', async ({ page }) => {
+  await watchMusic(page)
 
   /** Created by AA-073. */
   function levels() {
@@ -50,7 +54,7 @@ test('BIG survives a turn at 20× and clears before another paid spin', async ({
     return page.evaluate(() => window.musicLevels)
   }
 
-  // Callback created by AA-073. Modified by AA-074.
+  // Callback created by AA-073. Modified by AA-074, AA-075.
   await withFreshGame(['base_win_19_75x', 'base_win_20x', 'base_big_win', 'base_no_win'], async url => {
     const { spin, win, balance, message, land } = await setup(page, url)
     await land()
@@ -79,9 +83,7 @@ test('BIG survives a turn at 20× and clears before another paid spin', async ({
     await expect(page).toHaveScreenshot('big-win-landscape.png', {
       clip: { x: 170, y: 70, width: 620, height: 370 },
     })
-    await page.setViewportSize({ width: 540, height: 960 })
-    await page.clock.runFor(160)
-    await expect(page.locator('canvas')).toHaveAttribute('width', '540')
+    await rotate(page, 540, 960)
     await expect(message).toHaveText('BIG WIN')
     await expect(win).toHaveText('$20.00')
     await page.clock.fastForward(1_700)
@@ -110,9 +112,9 @@ test('BIG survives a turn at 20× and clears before another paid spin', async ({
   })
 })
 
-// Created by AA-074.
+// Created by AA-074. Modified by AA-075.
 test('a 53× win finishes on MEGA and a 120× win continues to EPIC', async ({ page }) => {
-  // Callback created by AA-074.
+  // Callback created by AA-074. Modified by AA-075.
   await withFreshGame(['base_mega_win', 'base_epic_120x', 'base_win_20x'], async url => {
     const { spin, win, balance, message, land } = await setup(page, url)
 
@@ -130,9 +132,7 @@ test('a 53× win finishes on MEGA and a 120× win continues to EPIC', async ({ p
     await page.clock.fastForward(2_250)
     await expect(spin).toBeEnabled()
 
-    await page.setViewportSize({ width: 540, height: 960 })
-    await page.clock.runFor(160)
-    await expect(page.locator('canvas')).toHaveAttribute('width', '540')
+    await rotate(page, 540, 960)
     await land()
     await expect(message).toHaveText('BIG WIN')
     await expect(balance).toHaveText('$1,421.00')
@@ -162,5 +162,66 @@ test('a 53× win finishes on MEGA and a 120× win continues to EPIC', async ({ p
     await expect(message).toHaveText('BIG WIN')
     await page.clock.fastForward(2_250)
     await expect(spin).toBeEnabled()
+  })
+})
+
+// Created by AA-075.
+test.describe('Big Win touch input', () => {
+  test.use({ hasTouch: true })
+
+  // Created by AA-075.
+  test('two taps reveal EPIC and release the controls without buying a spin', async ({ page }) => {
+    await watchMusic(page)
+    /** Created by AA-075. */
+    function volume() {
+      // Callback created by AA-075.
+      return page.evaluate(() => window.sceneMusic?.value)
+    }
+
+    let spins = 0
+    // Callback created by AA-075.
+    page.on('request', request => {
+      if (request.url().endsWith('/api/spin')) spins++
+    })
+    // Callback created by AA-075.
+    await withFreshGame(['base_epic_120x', 'base_no_win'], async url => {
+      const { spin, win, balance, message, land } = await setup(page, url)
+      const bet = page.getByRole('button', { name: 'Increase bet' })
+      const turbo = page.getByRole('button', { name: 'Turbo' })
+      await land()
+      await page.clock.fastForward(2_000)
+      await expect(message).toHaveText('BIG WIN')
+      await expect(win).toHaveText('$25.00')
+      await expect(balance).toHaveText('$1,369.00')
+      await expect.poll(volume).toBeCloseTo(0.35)
+      await expect(page.getByRole('button', { name: 'Skip count' })).toBeVisible()
+      await page.touchscreen.tap(480, 270)
+      await expect(message).toHaveText('EPIC WIN')
+      await expect(win).toHaveText('$120.00')
+      await expect(page.getByRole('button', { name: 'CLOSE' })).toBeVisible()
+      expect(await volume()).toBeCloseTo(0.35)
+      await expect(spin).toBeDisabled()
+      await expect(bet).toBeDisabled()
+      await expect(turbo).toBeDisabled()
+
+      await rotate(page, 540, 960)
+      await expect(message).toHaveText('EPIC WIN')
+      await expect(win).toHaveText('$120.00')
+      await page.touchscreen.tap(270, 480)
+      await expect(message).toHaveText('YOU WON $120.00')
+      await expect(page.locator('#big-win-skip')).toBeHidden()
+      await expect.poll(volume).toBeCloseTo(1)
+      await expect(spin).toBeEnabled()
+      await expect(bet).toBeEnabled()
+      await expect(turbo).toBeEnabled()
+      await page.touchscreen.tap(270, 480)
+      await page.clock.fastForward(20_000)
+      await expect(balance).toHaveText('$1,369.00')
+      expect(spins).toBe(1)
+      await land()
+      await expect(win).toHaveText('$0.00')
+      await expect(balance).toHaveText('$1,368.00')
+      expect(spins).toBe(2)
+    })
   })
 })
