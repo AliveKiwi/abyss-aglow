@@ -6,6 +6,7 @@ import { playCollect, type CollectView } from '../deep-dive/collect'
 import { hudValues, type Feature } from '../deep-dive/hud'
 import { showIntro, type IntroView } from '../deep-dive/intro'
 import { waitForFreeSpin, type FreeTurn } from '../deep-dive/loop'
+import { showOutro, type OutroView } from '../deep-dive/outro'
 import { freeSpinPayout } from '../deep-dive/payout'
 import { playRetrigger } from '../deep-dive/retrigger'
 import { changeScene, playDive, type TransitionView } from '../deep-dive/transition'
@@ -30,6 +31,7 @@ export type ResultView = {
   bigWin?: ReturnType<typeof createBigWin>
   trigger?: TriggerView
   intro?: IntroView
+  outro?: OutroView
   transition?: TransitionView
   collect?: CollectView
   cycle?: CycleView
@@ -37,7 +39,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
 ) {
@@ -111,11 +113,15 @@ export function createPresentation(
     enter(next)
   }
 
-  /** Created by AA-081. */
+  /** Created by AA-081. Modified by AA-086. */
   function readyForNextSpin(round: Round, message: string) {
     view.message.textContent = message
     // A finished feature still owns the controls until the result is acknowledged.
-    if (round.complete) return enter('featureComplete')
+    if (round.complete) {
+      enter('featureComplete')
+      if (view.outro) return showOutro(view.outro, round, format, view.bigWin)
+      return
+    }
     enter('featurePending')
     if (!view.transition || !requestFree) return
     // Callback created by AA-081.

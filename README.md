@@ -273,9 +273,11 @@ together with one sound. The banner shows **+10**, **+15** or **+25 FREE
 SPINS** for 1,800 ms. On spin 10 of 10, a +15 award takes the counter to
 10/25. The next spin starts at 11/25 with the same Lure Multiplier.
 
-For now the browser holds the finished result with paid play locked.
-The server has credited the full win. Reloading restores the saved balance.
-The final celebration and return to paid play come later.
+The [TOTAL WIN panel](docs/walkthroughs/AA-086.md) includes the triggering
+spin and shows how many free spins were played. From 20× the bet, the
+whole round gets one Big Win sequence before the panel opens. For now
+the browser holds the finished result with paid play locked. The server
+has credited the full win. Reloading restores the saved balance.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
 on a temporary server to see how the original paid results were selected.
 

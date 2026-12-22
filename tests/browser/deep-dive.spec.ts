@@ -29,10 +29,10 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085. */
+/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086. */
 async function watchTrigger(page: Page, includePayout = false) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085.
+  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086.
   await page.addInitScript((payout: boolean) => {
     window.sceneAudio = []
     const files = new WeakMap<ArrayBuffer, string>()
@@ -41,11 +41,11 @@ async function watchTrigger(page: Page, includePayout = false) {
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
     const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085. */
+    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
-      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_retrigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
-        ?? (payout ? this.url.match(/\/(win_medium|win_large|countup_loop|countup_end|bigwin_start)\./)?.[1] : undefined)
+      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_total_win|fs_retrigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
+        ?? (payout ? this.url.match(/\/(win_medium|win_large|countup_loop|countup_end|bigwin_start|bigwin_end)\./)?.[1] : undefined)
       if (id) files.set(bytes, id)
       return bytes
     }
@@ -549,6 +549,60 @@ for (const { id, count, win, award, portrait } of [
       await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
       expect(await sounds()).toEqual(deep)
       expect(requests).toBe(1)
+    })
+  })
+}
+
+for (const format of ['ogg', 'm4a']) {
+  // Created by AA-086.
+  test(`one round celebration precedes the total panel with ${format} audio`, async ({ page }) => {
+    const session = startFeature('base_trigger_3')
+    for (let turn = 1; turn <= 9; turn++) playFeatureTurn(session, session.round!.id, 'free_no_win_no_wild')
+    const sounds = await watchTrigger(page, true)
+    const spins = await serveFeature(page, session, 'free_largest_screen')
+    // Callback created by AA-086.
+    if (format === 'm4a') await page.route('**/fs_total_win.ogg', route => route.fulfill({ status: 404 }))
+    // Callback created by AA-086.
+    await withFreshGame([], async url => {
+      await page.goto(url)
+      await checkHud(page, 'x1', '9/10', '$2.00')
+      const clip = page.waitForResponse(new URL('/assets/audio/sfx/fs_total_win.' + format, url).href)
+      await page.keyboard.press('Tab')
+      expect((await clip).ok()).toBe(true)
+      const last = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      await (await last).finished()
+      await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+      await page.clock.fastForward(2_600)
+      await page.clock.fastForward(1_536)
+      await expect(page.locator('#spin-message')).toHaveText('$181.00 x6 = $1,086.00')
+      await page.clock.fastForward(1_200)
+      await page.clock.fastForward(1_600)
+      const summary = page.locator('#feature-outro')
+      await expect(page.locator('#big-win-skip')).toBeVisible()
+      await expect(summary).toBeHidden()
+      await page.clock.fastForward(300)
+      await expect.poll(sounds).toContain('bigwin_start')
+      await expect(page.locator('#win-amount')).toHaveText('$1,088.00')
+      await page.clock.fastForward(12_700)
+      await expect.poll(sounds).toContain('bigwin_end')
+      await expect(summary).toBeHidden()
+      await page.clock.fastForward(3_300)
+      await expect(summary).toBeVisible()
+      await expect(page.locator('#outro-title')).toHaveText('TOTAL WIN')
+      await expect(page.locator('#outro-amount')).toHaveText('$1,088.00')
+      await expect(page.locator('#outro-caption')).toHaveText('IN 10 FREE SPINS')
+      await expect.poll(sounds).toContain('fs_total_win')
+      // Callback created by AA-086.
+      expect((await sounds()).filter(id => ['bigwin_start', 'bigwin_end', 'fs_total_win'].includes(id)))
+        .toEqual(['bigwin_start', 'bigwin_end', 'fs_total_win'])
+      await page.clock.runFor(32)
+      if (format === 'ogg') await expect(page).toHaveScreenshot('outro-total-landscape.png')
+      await rotate(page, 540, 960)
+      if (format === 'm4a') await expect(page).toHaveScreenshot('outro-total-portrait.png')
+      await expect(page.locator('#outro-amount')).toHaveText('$1,088.00')
+      await expect(page.locator('#spin')).toBeDisabled()
+      expect(spins()).toBe(1)
     })
   })
 }

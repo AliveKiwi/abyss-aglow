@@ -231,3 +231,8 @@ and [M4A](../public/assets/audio/sfx/fs_retrigger.m4a) files for
 `fs_retrigger` from the studio handoff's `audio/sfx/` folder. Both are
 unchanged. The studio audio manifest puts this one-shot sound on the
 effects bus at volume 1.
+
+AA-086 uses the total-win sound from the studio handoff's
+`audio/sfx/` folder. Both [Ogg](../public/assets/audio/sfx/fs_total_win.ogg)
+and [M4A](../public/assets/audio/sfx/fs_total_win.m4a) are unchanged. The studio
+manifest sets `fs_total_win` to volume 1 with looping off.

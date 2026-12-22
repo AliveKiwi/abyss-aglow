@@ -31,7 +31,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -104,6 +104,16 @@ void showBalance(view, async report => {
       cycle: { clock, reels, play },
       trigger: { clock, play, highlights: reels.highlights },
       intro: { ...intro.view, musicLevel },
+      outro: {
+        play, musicLevel,
+        /** Created by AA-086. */
+        open(title, amount, caption) {
+          document.getElementById('outro-title')!.textContent = title
+          document.getElementById('outro-amount')!.textContent = amount
+          document.getElementById('outro-caption')!.textContent = caption
+          document.getElementById('feature-outro')!.hidden = false
+        },
+      },
       transition: {
         reels, clock, music, play, draw: water.draw, hud: hud.view,
         /** Created by AA-079. Modified by AA-080, AA-082. */
