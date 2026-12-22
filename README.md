@@ -119,7 +119,9 @@ spin finishes once. On a losing Wild they check flight sound playback,
 compare the gold trail in both layouts and confirm the meter changes
 while WIN stays at $10.00. With five Anglers they turn the screen during
 the flights, check each note and compare all five meter readings with
-screenshots. The browser tests use their own in-memory sessions
+screenshots. On winning spins they check that the last meter note comes
+before the win sound, then read WIN halfway through the count and at
+the end. The browser tests use their own in-memory sessions
 and leave your normal practice balance and random spins alone.
 
 ## Run locally
@@ -254,6 +256,14 @@ left to right, then top to bottom within a reel, 160 ms apart. Each
 arrival makes the meter pulse. Its number advances 100 ms later with
 a rising note. The eighth note repeats for higher steps while the
 multiplier keeps climbing.
+
+After the [last meter change](docs/walkthroughs/AA-084.md), the game
+shows the winning lines and the calculation for that spin. For example,
+`$0.50 x3 = $1.50` adds $1.50 to the $2.00 already in WIN. After the
+1,200 ms line display, WIN counts up to $3.50. **Skip count** finishes
+at the same total. Even the largest free spin uses at most the large
+win sound and 1,600 ms count. If the round reaches its limit, the message
+reads **MAXIMUM WIN REACHED** and WIN stops at the server's capped total.
 
 For now the browser holds the finished result with paid play locked.
 The server has credited the full win. Reloading restores the saved balance.

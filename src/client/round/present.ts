@@ -6,6 +6,7 @@ import { playCollect, type CollectView } from '../deep-dive/collect'
 import { hudValues, type Feature } from '../deep-dive/hud'
 import { showIntro, type IntroView } from '../deep-dive/intro'
 import { waitForFreeSpin, type FreeTurn } from '../deep-dive/loop'
+import { freeSpinPayout } from '../deep-dive/payout'
 import { changeScene, playDive, type TransitionView } from '../deep-dive/transition'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
@@ -35,7 +36,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
 ) {
@@ -49,8 +50,9 @@ export function createPresentation(
   let phase: Phase
   let cancelCycle: (() => void) | undefined
 
-  /** Created by AA-054. */
+  /** Created by AA-054. Modified by AA-084. */
   function resultMessage(round: Round, win: number) {
+    if (round.capped) return strings.messages.maxWin
     if (round.complete) return win ? strings.messages.totalWin.replace('{amount}', format(win)) : ''
     const remaining = round.freeSpins?.remaining
     if (remaining === undefined || !Number.isSafeInteger(remaining) || remaining < 1) {
@@ -124,7 +126,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -160,9 +162,11 @@ export function createPresentation(
         hud?.show(hudValues(feature))
       }
     }
+    const payout = spin.type === 'free' && !quiet && spin.win > 0 ? freeSpinPayout(spin, round, format) : undefined
+    if (payout) view.message.textContent = payout.message
     if (!quiet) view.highlight(cells)
     if (cells.size && view.showLines) {
-      view.message.textContent = ''
+      if (!payout) view.message.textContent = ''
       if (ordinary) view.counter?.announce(ordinary)
       await view.showLines(spin.lineWins, cells)
     }
@@ -171,7 +175,10 @@ export function createPresentation(
     if (spin.type === 'free') {
       beforeFreeSpin = null
       confirmedWin = round.totalWin
-      showWin(confirmedWin)
+      if (payout && ordinary && view.counter) {
+        enter('counting')
+        await view.counter.count(payout.target, ordinary, showWin, payout.start)
+      } else showWin(confirmedWin)
       return readyForNextSpin(round, message)
     }
     confirmedWin = spin.win

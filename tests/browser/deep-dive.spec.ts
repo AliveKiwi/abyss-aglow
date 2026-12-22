@@ -29,11 +29,11 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. Modified by AA-079, AA-082, AA-083. */
-async function watchTrigger(page: Page) {
+/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084. */
+async function watchTrigger(page: Page, includePayout = false) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083.
-  await page.addInitScript(() => {
+  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084.
+  await page.addInitScript((payout: boolean) => {
     window.sceneAudio = []
     const files = new WeakMap<ArrayBuffer, string>()
     const clips = new WeakMap<AudioBuffer, string>()
@@ -41,10 +41,11 @@ async function watchTrigger(page: Page) {
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
     const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079, AA-082, AA-083. */
+    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
       const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
+        ?? (payout ? this.url.match(/\/(win_medium|win_large|countup_loop|countup_end|bigwin_start)\./)?.[1] : undefined)
       if (id) files.set(bytes, id)
       return bytes
     }
@@ -67,7 +68,7 @@ async function watchTrigger(page: Page) {
       const id = this.buffer && clips.get(this.buffer)
       if (id) window.sceneAudio.push('stop ' + id)
     }
-  })
+  }, includePayout)
   /** Created by AA-077. Modified by AA-079. */
   return function sounds() {
     // Callback created by AA-077. Modified by AA-079.
@@ -249,13 +250,78 @@ test('five Anglers keep distinct flights, meter steps and sounds through a turn'
   })
 })
 
+for (const { scenario, wilds, equation, tier, duration, halfway, total } of [
+  { scenario: 'free_two_wilds_win', wilds: 2, equation: '$0.50 x3 = $1.50', tier: 'win_medium',
+    duration: 900, halfway: '$2.75', total: '$3.50' },
+  { scenario: 'free_three_wilds', wilds: 3, equation: '$0.25 x4 = $1.00', tier: 'win_medium',
+    duration: 900, halfway: '$2.50', total: '$3.00' },
+  { scenario: 'free_largest_screen', wilds: 5, equation: '$181.00 x6 = $1,086.00', tier: 'win_large',
+    duration: 1_600, halfway: '$545.00', total: '$1,088.00' },
+]) {
+  // Created by AA-084.
+  test(`${scenario} shows the final multiplier before paying into the existing WIN`, async ({ page }) => {
+    const sounds = await watchTrigger(page, true)
+    const spins = await serveFeature(page, startFeature('base_trigger_3'), scenario)
+    // Callback created by AA-084.
+    await withFreshGame([], async url => {
+      await page.goto(url)
+      await checkHud(page, 'x1', '0/10', '$2.00')
+      await page.keyboard.press('Tab')
+      await page.clock.runFor(32)
+      const first = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      await (await first).finished()
+      await expect.poll(sounds).toEqual(['mus_freespins_loop'])
+      await page.clock.fastForward(2_600)
+      await expect(page.getByRole('button', { name: 'Spin', exact: true })).toBeDisabled()
+      const meter = page.locator('#lure-multiplier')
+      const win = page.locator('#win-amount')
+      const message = page.locator('#spin-message')
+      // Turn the phone with both orbs in flight. Stop a frame before the last number changes.
+      const lastChange = 880 + (wilds - 1) * 160
+      if (wilds === 2) {
+        await page.clock.fastForward(512)
+        await rotate(page, 540, 960)
+        await page.clock.fastForward(lastChange - 672 - 16)
+      } else await page.clock.fastForward(lastChange - 16)
+      await expect(meter).toHaveText('x' + wilds)
+      await expect(message).toHaveText('FREE SPIN 1 OF 10')
+      await expect(win).toHaveText('$2.00')
+      expect(await sounds()).not.toContain(tier)
+      await page.clock.fastForward(32)
+      await expect(meter).toHaveText('x' + (wilds + 1))
+      await expect(message).toHaveText(equation)
+      await expect.poll(sounds).toContain(tier)
+      const played = await sounds()
+      expect(played.indexOf('multiplier_up_' + wilds)).toBe(played.indexOf(tier) - 1)
+      await page.clock.fastForward(320)
+      if (wilds === 2) await expect(page).toHaveScreenshot('payout-two-portrait.png')
+      if (wilds === 5) await expect(page).toHaveScreenshot('payout-largest-landscape.png')
+      await page.clock.fastForward(880)
+      const skip = page.getByRole('button', { name: 'Skip count' })
+      await expect(skip).toBeEnabled()
+      await expect(win).toHaveText('$2.00')
+      await page.clock.fastForward(duration / 2)
+      await expect(win).toHaveText(halfway)
+      await expect(message).toHaveText(equation)
+      if (wilds === 3) await skip.tap()
+      else await page.clock.fastForward(duration / 2)
+      await checkHud(page, 'x' + (wilds + 1), '1/10', total)
+      await expect.poll(sounds).toContain('countup_end')
+      expect(await sounds()).not.toContain('bigwin_start')
+      await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
+      expect(spins()).toBe(1)
+    })
+  })
+}
+
 for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_3', count: 3, win: '$2.00', award: 10, portrait: false },
   { id: 'base_trigger_3_early', count: 3, win: '$2.00', award: 10, portrait: true },
   { id: 'base_trigger_4', count: 4, win: '$10.00', award: 15, portrait: true },
   { id: 'base_trigger_5', count: 5, win: '$50.00', award: 25, portrait: false },
 ]) {
-  // Created by AA-077. Modified by AA-078, AA-079, AA-080, AA-081.
+  // Created by AA-077. Modified by AA-078, AA-079, AA-080, AA-081, AA-084.
   test(`${id} plays one trigger and dives after awarding ${award} spins with paid controls locked`, async ({ page }, info) => {
     const sounds = await watchTrigger(page)
     const trigger = ['mus_base_loop', 'fs_trigger']
@@ -278,7 +344,7 @@ for (const { id, count, win, award, portrait } of [
       if (request.url().endsWith('/api/spin')) requests++
       if (request.url().endsWith('/api/freespin')) freeRequests++
     })
-    // Callback created by AA-077. Modified by AA-078, AA-079, AA-080, AA-081.
+    // Callback created by AA-077. Modified by AA-078, AA-079, AA-080, AA-081, AA-084.
     await withFreshGame([id, 'free_no_win_no_wild', 'free_tease'], async url => {
       await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
       await page.goto(url)
@@ -399,6 +465,10 @@ for (const { id, count, win, award, portrait } of [
         await page.clock.fastForward(3_000)
         await expect(spin).toBeDisabled()
         await page.clock.fastForward(1_200)
+        await expect(page.getByRole('button', { name: 'Skip count' })).toBeEnabled()
+        await expect(message).toHaveText('$2.75 x1 = $2.75')
+        await expect(page.locator('#win-amount')).toHaveText('$10.00')
+        await page.clock.fastForward(900)
         await checkHud(page, 'x1', '2/15', '$12.75')
         expect(freeRequests).toBe(2)
       }

@@ -90,7 +90,7 @@ function planCollection(cells: CollectView['cells'], spin: CollectSpin) {
   return { flights, cues }
 }
 
-/** Created by AA-082. Modified by AA-083. */
+/** Created by AA-082. Modified by AA-083, AA-084. */
 export async function playCollect(view: CollectView, spin: CollectSpin, show: (multiplier: number) => void) {
   if (!spin.wildPositions.length) return
   const landing = view.whenLanded()
@@ -99,9 +99,9 @@ export async function playCollect(view: CollectView, spin: CollectSpin, show: (m
   const { flights, cues } = planCollection(view.cells, spin)
   let elapsed = 0
   let nextCue = 0
-  // Callback created by AA-082. Modified by AA-083.
+  // Callback created by AA-082. Modified by AA-083, AA-084.
   await new Promise<void>(resolve => {
-    // Callback created by AA-082. Modified by AA-083.
+    // Callback created by AA-082. Modified by AA-083, AA-084.
     const detach = view.clock.onFrame(delta => {
       const previous = elapsed
       elapsed += delta
@@ -112,6 +112,8 @@ export async function playCollect(view: CollectView, spin: CollectSpin, show: (m
         else {
           show(cue.multiplier)
           view.play(cue.note)
+          // Winning lines may start as soon as the last number appears. Finish fading the orb separately.
+          if (nextCue === cues.length) resolve()
         }
       }
       for (const [index, { sprite, rotation, delay }] of flights.entries()) {
@@ -125,9 +127,7 @@ export async function playCollect(view: CollectView, spin: CollectSpin, show: (m
         // Read both ends again when the phone turns, preserving the same elapsed time.
         view.draw(age < durationMs ? flightFrame(lurePoint(sprite), view.meter, age) : null, index)
       }
-      if (elapsed < flights.at(-1)!.delay + durationMs) return
-      detach()
-      resolve()
+      if (elapsed >= flights.at(-1)!.delay + durationMs) detach()
     })
   })
 }
