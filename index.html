@@ -30,7 +30,7 @@
       <button type="button" id="menu" aria-haspopup="dialog" hidden disabled></button>
       <dialog id="options" aria-labelledby="menu-title">
         <h2 id="menu-title" tabindex="-1" autofocus></h2>
-        <section id="menu-content"></section>
+        <section id="menu-content"><button id="read-rules"></button></section>
         <form method="dialog"><button id="menu-close"></button></form>
       </dialog>
       <button type="button" id="turbo" hidden></button>
@@ -54,8 +54,13 @@
       <button type="button" id="info" aria-haspopup="dialog" hidden disabled></button>
       <dialog id="feature-info" aria-labelledby="feature-heading">
         <h2 id="feature-heading"></h2>
-        <ul></ul>
-        <form method="dialog"><button autofocus></button></form>
+        <section></section>
+        <nav>
+          <button class="previous">‹</button>
+          <output></output>
+          <button class="next">›</button>
+          <form method="dialog"><button autofocus></button></form>
+        </nav>
       </dialog>
     </main>
     <script type="module" src="/src/client/main.ts"></script>

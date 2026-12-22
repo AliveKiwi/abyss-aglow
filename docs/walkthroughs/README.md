@@ -255,6 +255,7 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | AA-090 | [Make buttons safe to press](AA-090.md) | A 76-pixel target stays 76 while its picture shrinks to 72.96. Cancelling leaves the $1 bet alone. |
 | AA-091 | [Keep menu taps away from the reels](AA-091.md) | Space and a tap over Spin leave $1,250 alone. Closing Menu restores a single $1 spin. |
 | AA-092 | [Calculate paytable amounts for the current bet](AA-092.md) | Two Wilds pay 50¢ at the default stake. Three Scatters use the full $1 and pay $2. |
+| AA-093 | [Open the rules and line diagrams](AA-093.md) | Line 4 runs top to bottom and back. Both layouts show all 20 paths and 96.06% RTP without spending a bet. |
 
 ## Find a card in Git
 

@@ -58,3 +58,43 @@ test('Menu owns Space and the area above Spin until closed', async ({ page }) =>
     await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
   })
 })
+
+// Created by AA-093.
+test('both orientations can read all rules, swipe and reopen with the new bet', async ({ page }) => {
+  // Callback created by AA-093.
+  await withFreshGame([], async url => {
+    let calls = 0
+    // Callback created by AA-093.
+    page.on('request', request => {
+      if (request.url().endsWith('/api/spin')) calls++
+    })
+    await page.goto(url)
+    const rules = page.locator('#feature-info')
+    const wild = rules.locator('tbody tr').first().locator('td').nth(1)
+    for (const [width, height] of [[960, 540], [540, 960]]) {
+      await page.setViewportSize({ width, height })
+      await page.locator('#info').click()
+      await expect(wild).toHaveText('$0.50')
+      const box = (await rules.locator('section').boundingBox())!
+      await page.mouse.move(box.x + 155, box.y + 30)
+      await page.mouse.down()
+      await page.mouse.move(box.x + 70, box.y + 30)
+      await page.mouse.up()
+      await expect(rules.locator('.paths > div')).toHaveCount(20)
+      await expect(rules.locator('.paths b')).toHaveCount(100)
+      for (const phrase of ['HOW TO PLAY', 'LINE WINS', 'except SCATTER', 'Lure Multiplier', '5,000', '96.06%']) {
+        await rules.locator('.next').click()
+        await expect(rules).toContainText(phrase)
+      }
+      await page.keyboard.press('Escape')
+      await page.locator('#bet-plus').click()
+      await page.locator('#menu').click()
+      await page.locator('#read-rules').click()
+      await expect(wild).toHaveText('$1.00')
+      await rules.locator('form button').click()
+      await page.locator('#bet-minus').click()
+    }
+    expect(calls).toBe(0)
+    await expect(page.locator('#balance-amount')).toHaveText('$1,250.00')
+  })
+})
