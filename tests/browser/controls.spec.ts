@@ -145,3 +145,33 @@ test('autoplay offers four counts and locks the stake through the first paid wai
     await expect(page.locator('#balance-amount')).toHaveText('$1,248.00')
   })
 })
+
+// Created by AA-097.
+test('Stop during the paid wait leaves Menu open beyond the old deadline', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  // Callback created by AA-097.
+  await withFreshGame(['base_no_win'], async url => {
+    let requests = 0
+    // Callback created by AA-097.
+    page.on('request', request => {
+      if (request.url().endsWith('/api/spin')) requests++
+    })
+    await page.goto(url)
+    const auto = page.locator('#autoplay')
+    await expect(auto).toBeEnabled()
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    await auto.click()
+    const result = page.waitForResponse('**/api/spin')
+    await page.getByRole('button', { name: '10', exact: true }).click()
+    await (await result).finished()
+    await page.clock.fastForward(2400)
+    await page.clock.fastForward(320)
+    await page.getByRole('button', { name: 'STOP AUTOPLAY' }).click()
+    await expect(auto).toHaveText('')
+    await page.locator('#menu').click()
+    await page.clock.fastForward(5000)
+    await expect(page.locator('#options')).toBeVisible()
+    await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
+    expect(requests).toBe(1)
+  })
+})

@@ -83,3 +83,57 @@ test('unavailable autoplay cannot start', () => {
   autoplay.start(10)
   expect(request).not.toHaveBeenCalled()
 })
+
+// Created by AA-097.
+test('Stop during a request leaves that turn to finish', async () => {
+  const { autoplay, reply, request, clock, bet, changes } = setup()
+  autoplay.start(10)
+  autoplay.stop()
+  expect(autoplay.active).toBe(false)
+  expect(bet.setLocked).toHaveBeenLastCalledWith(true)
+  await reply(exampleSpin('base_no_win'))
+  clock.advance(5000)
+  expect(request).toHaveBeenCalledTimes(1)
+  expect(changes.at(-1)).toBe('$1,249.00')
+  expect(bet.setLocked).toHaveBeenLastCalledWith(false)
+})
+
+// Created by AA-097.
+test('Stop at 349 ms removes the timer even when another sequence starts', async () => {
+  const { autoplay, reply, request, clock, bet } = setup()
+  autoplay.start(10)
+  await reply(exampleSpin('base_no_win'))
+  clock.advance(349)
+  autoplay.stop()
+  expect(bet.setLocked).toHaveBeenLastCalledWith(false)
+  autoplay.start(25)
+  await reply(exampleSpin('base_no_win'))
+  clock.advance(1)
+  expect(request).toHaveBeenCalledTimes(2)
+  expect(autoplay.remaining).toBe(24)
+})
+
+// Created by AA-097.
+test('failure with a paid start scheduled leaves no running count or late request', async () => {
+  const { autoplay, reply, request, clock, presentation } = setup()
+  autoplay.start(10)
+  await reply(exampleSpin('base_no_win'))
+  clock.advance(349)
+  presentation.fail()
+  clock.advance(5000)
+  expect(autoplay.active).toBe(false)
+  expect(autoplay.remaining).toBe(0)
+  expect(request).toHaveBeenCalledTimes(1)
+})
+
+// Created by AA-097.
+test('a lost reply blocks the spin and stops autoplay', async () => {
+  const { autoplay, request, clock, presentation } = setup()
+  request.mockRejectedValueOnce(new Error('offline'))
+  autoplay.start(10)
+  await flushReply()
+  clock.advance(5000)
+  expect(presentation.phase).toBe('blocked')
+  expect(autoplay.active).toBe(false)
+  expect(request).toHaveBeenCalledTimes(1)
+})

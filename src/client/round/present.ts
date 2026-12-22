@@ -43,7 +43,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
   request: typeof fetch = fetch,
@@ -107,8 +107,9 @@ export function createPresentation(
     return true
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-081. */
+  /** Created by AA-054. Modified by AA-055, AA-081, AA-097. */
   function fail(message = strings.errors.spinUnconfirmed, next: 'idle' | 'blocked' = 'blocked') {
+    view.autoplay?.stop()
     // The server may have charged the stake even if its answer never arrived.
     view.amount.textContent = format(confirmedBalance)
     view.win.textContent = format(confirmedWin)
@@ -160,7 +161,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -250,7 +251,10 @@ export function createPresentation(
       view.message.textContent = message
     }
     // If the dive could not load, keep the award pending on its original screen.
-    if (!round.complete) return enter('featurePending')
+    if (!round.complete) {
+      view.autoplay?.stop()
+      return enter('featurePending')
+    }
     const automatic = view.autoplay?.active
     view.autoplay?.settled()
     enter('idle')

@@ -51,7 +51,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -114,7 +114,11 @@ export function connectSpin(
     void requestTurn({ lineBet })
     return true
   }
-  view.autoplay?.connect(pay)
+  // Callback created by AA-097.
+  view.autoplay?.connect(pay, () => {
+    if (presentation.phase === 'idle') lock('idle')
+    else view.autoplay?.update(presentation.phase)
+  })
 
   /** Created by AA-081. */
   async function requestTurn(turn: Turn) {
