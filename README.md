@@ -95,7 +95,8 @@ Space for a $0.50 Wild win. It checks the controls, amounts and
 again. On the second run it also presses Stop before the loss arrives
 and checks for exactly four paid requests across the four spins.
 The [seven-line test](tests/browser/winning-lines.spec.ts) rotates the
-screen during a $2.75 win, checks each line's number and amount, then
+screen during a $2.75 win, skips the count at $1.37,
+checks each line's number and amount, then
 checks the next loss for leftover markings.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
@@ -156,7 +157,12 @@ A loss skips the display.
 
 The browser [chooses a win tier](docs/walkthroughs/AA-070.md) using the
 whole payout and the total bet. For a paid win below 20 times the bet
-with no free spins pending, it waits 300 ms, then
+with no free spins pending, [WIN counts up](docs/walkthroughs/AA-071.md)
+for 400, 900 or 1,600 ms. The balance already includes the full payout.
+Press **Space** or the double-arrow **Skip count** button to finish
+immediately. Skipping uses the same result and costs nothing.
+
+Once the count finishes, the browser waits 300 ms, then
 [explains one award at a time](docs/walkthroughs/AA-069.md).
 Each turn starts with a tick and lasts 1.3 seconds. The message shows
 the line number and amount while WIN keeps the total. Pressing Spin

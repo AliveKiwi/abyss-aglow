@@ -5,7 +5,7 @@ import type { createTurbo } from '../controls/turbo'
 import timings from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { createReelMotion } from '../reels/start'
-import { createPresentation, type ResultView } from './present'
+import { createPresentation, type Phase, type ResultView } from './present'
 
 type SpinView = ResultView & {
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel' | 'dataset'>
@@ -35,7 +35,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -43,26 +43,37 @@ export function connectSpin(
   request: typeof fetch = fetch,
 ) {
   let lastTap = -Infinity
+  let pressedSkip = false
   const canStop = !!view.motion && timings.reels.slamStop.enabled && session.settings.slamStopAllowed
 
-  /** Created by AA-067. */
-  function setAction(action: 'spin' | 'stop', disabled: boolean) {
+  /** Created by AA-067. Modified by AA-071. */
+  function setAction(action: 'spin' | 'stop' | 'skip', disabled: boolean) {
     view.button.ariaLabel = strings.ui[action]
     view.button.dataset.action = action
     view.button.disabled = disabled
   }
 
-  /** Created by AA-053. Modified by AA-066, AA-067. */
-  function lock(locked: boolean) {
-    setAction('spin', locked)
+  /** Created by AA-053. Modified by AA-066, AA-067, AA-071. */
+  function lock(phase: Phase) {
+    const locked = phase !== 'idle'
+    if (phase === 'counting') setAction('skip', false)
+    else setAction('spin', locked)
     bet.setLocked(locked)
     view.turbo?.setLocked(locked)
   }
 
   const presentation = createPresentation(view, session, lock)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071. */
   async function spin(tap?: Event) {
+    // A press on Skip can end after the button has already changed back to Spin.
+    const heldSkip = pressedSkip && tap && (tap as MouseEvent).detail > 0
+    if (tap) pressedSkip = false
+    if (presentation.phase === 'counting' || heldSkip) {
+      if (tap) lastTap = tap.timeStamp
+      view.counter?.skip()
+      return
+    }
     if (presentation.phase === 'requesting') {
       if (canStop && !view.button.disabled) {
         if (tap) lastTap = tap.timeStamp
@@ -93,6 +104,8 @@ export function connectSpin(
     }
   }
 
+  // Callback created by AA-071.
+  view.button.addEventListener('pointerdown', () => { pressedSkip = presentation.phase === 'counting' })
   view.button.addEventListener('click', spin)
   // Callback created by AA-053.
   view.keys.addEventListener('keydown', event => {

@@ -12,6 +12,10 @@
   --icon: url('/assets/art/ui/icons/icon_stop_large.png');
 }
 
+#spin[data-action="skip"] {
+  --icon: url('/assets/art/ui/icons/icon_skip.png');
+}
+
 #bet button, #turbo {
   /* 12px of shadow around the 96px face. */
   --art-inset: -12.5%;

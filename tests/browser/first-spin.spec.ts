@@ -4,7 +4,7 @@ import { withFreshGame } from './game'
 // The 1920 × 1080 stage is shown at half size. Include only the five reels.
 const clip = { x: 192, y: 82, width: 576, height: 346 }
 
-/** Created by AA-056. Modified by AA-067, AA-069. */
+/** Created by AA-056. Modified by AA-067, AA-069, AA-071. */
 async function playPair(page: Page, queueStop = false) {
   const spin = page.getByRole('button', { name: 'Spin', exact: true })
   const stop = page.getByRole('button', { name: 'STOP', exact: true })
@@ -58,6 +58,20 @@ async function playPair(page: Page, queueStop = false) {
   await page.clock.fastForward(2400)
   await expect(spin).toBeDisabled()
   await page.clock.fastForward(1200)
+  await page.clock.fastForward(200)
+  await expect(win).toHaveText('$0.25')
+  const skip = page.getByRole('button', { name: 'Skip count' })
+  await expect(skip).toBeEnabled()
+  if (queueStop) {
+    await skip.press('Space')
+  } else {
+    // A press that started on Skip must never buy a spin on release.
+    await skip.hover()
+    await page.mouse.down()
+    await page.clock.fastForward(200)
+    await expect(spin).toBeEnabled()
+    await page.mouse.up()
+  }
   await page.clock.fastForward(32)
   await expect(win).toHaveText('$0.50')
   await expect(balance).toHaveText('$1,248.50')

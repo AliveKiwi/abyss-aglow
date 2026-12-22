@@ -13,6 +13,7 @@ import { createReelWindow } from './reels/window'
 import { connectSpin } from './round/request'
 import { showBalance } from './session/balance'
 import { loadSession } from './session/load'
+import { createWinCounter } from './wins/counter'
 
 document.title = getGameTitle()
 const play = connectMixer(document, openAudio)
@@ -23,7 +24,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -61,6 +62,7 @@ void showBalance(view, async report => {
       message: document.getElementById('spin-message')!,
       paint: reels.paint,
       highlight: reels.highlights.show,
+      counter: createWinCounter(clock, play),
       cycle: { clock, reels, play },
       // Callback created by AA-068.
       showLines: (lines, winners) => reels.lines.show(clock, lines, winners),

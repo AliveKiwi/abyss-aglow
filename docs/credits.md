@@ -24,6 +24,7 @@ Card 052 added the accessible names for the two bet buttons.
 Card 053 added the accessible Spin label and the message for an unconfirmed spin.
 Card 054 added the Deep Dive messages for one or more pending free spins.
 Card 066 added the accessible Turbo label.
+Card 071 added the accessible Skip count label.
 
 ## Browser renderer
 
@@ -132,3 +133,9 @@ Ogg and M4A from `audio/sfx/`. It uses the level from the studio manifest.
 AA-069 adds unchanged [Ogg](../public/assets/audio/sfx/payline_tick.ogg)
 and [M4A](../public/assets/audio/sfx/payline_tick.m4a) copies of
 `payline_tick` from `audio/sfx/`. Each award uses the studio playback level of 0.5.
+
+AA-071 uses the supplied [Skip icon](../public/assets/art/ui/icons/icon_skip.png)
+from `art/ui/icons/` and the five win effects in [audio/sfx](../public/assets/audio/sfx).
+The Ogg and M4A copies of `win_small`, `win_medium`, `win_large`,
+`countup_loop` and `countup_end` are unchanged. Playback levels and
+loop settings come from the studio audio manifest.

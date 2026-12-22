@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { withFreshGame } from './game'
 
-// Created by AA-068. Modified by AA-069.
+// Created by AA-068. Modified by AA-069, AA-071.
 test('seven winning lines stay behind the winners when the phone turns', async ({ page }) => {
-  // Callback created by AA-068. Modified by AA-069.
+  // Callback created by AA-068. Modified by AA-069, AA-071.
   await withFreshGame(['base_win_medium', 'base_no_win'], async url => {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
     await page.goto(url)
@@ -52,6 +52,11 @@ test('seven winning lines stay behind the winners when the phone turns', async (
     })
 
     await page.clock.fastForward(600)
+    await page.clock.fastForward(450)
+    await expect(win).toHaveText('$1.37')
+    await expect(page.getByRole('button', { name: 'Increase bet' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Turbo' })).toBeDisabled()
+    await page.getByRole('button', { name: 'Skip count' }).click()
     await expect(spin).toBeEnabled()
     await expect(win).toHaveText('$2.75')
     await expect(page.locator('#balance-amount')).toHaveText('$1,251.75')

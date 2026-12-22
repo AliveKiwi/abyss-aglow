@@ -124,5 +124,40 @@
     "volume": 0.5,
     "ogg": "/assets/audio/sfx/payline_tick.ogg",
     "m4a": "/assets/audio/sfx/payline_tick.m4a"
+  },
+  "win_small": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.7,
+    "ogg": "/assets/audio/sfx/win_small.ogg",
+    "m4a": "/assets/audio/sfx/win_small.m4a"
+  },
+  "win_medium": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.8,
+    "ogg": "/assets/audio/sfx/win_medium.ogg",
+    "m4a": "/assets/audio/sfx/win_medium.m4a"
+  },
+  "win_large": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/win_large.ogg",
+    "m4a": "/assets/audio/sfx/win_large.m4a"
+  },
+  "countup_loop": {
+    "bus": "sfx",
+    "loop": true,
+    "volume": 0.5,
+    "ogg": "/assets/audio/sfx/countup_loop.ogg",
+    "m4a": "/assets/audio/sfx/countup_loop.m4a"
+  },
+  "countup_end": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.8,
+    "ogg": "/assets/audio/sfx/countup_end.ogg",
+    "m4a": "/assets/audio/sfx/countup_end.m4a"
   }
 }
