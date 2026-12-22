@@ -1,9 +1,10 @@
 import type { InitReply } from '../../protocol/init'
-import type { SpinReply, SpinRequest } from '../../protocol/spin'
+import type { FreeSpinRequest, SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
 import type { createTurbo } from '../controls/turbo'
 import timings from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
+import type { FreeTurn } from '../deep-dive/loop'
 import type { createReelMotion } from '../reels/start'
 import { createPresentation, type Phase, type ResultView } from './present'
 
@@ -16,9 +17,16 @@ type SpinView = ResultView & {
 
 const doubleTapMs = 350
 
-/** Created by AA-053. Modified by AA-054. */
-async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinReply> {
-  const response = await request('/api/spin', {
+type Turn = { lineBet: number } | FreeTurn
+
+/** Created by AA-053. Modified by AA-054, AA-081. */
+async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): Promise<SpinReply> {
+  const requestId = crypto.randomUUID()
+  const free = 'roundId' in turn
+  const body: FreeSpinRequest | SpinRequest = free
+    ? { sessionId, requestId, roundId: turn.roundId }
+    : { sessionId, requestId, lineBet: turn.lineBet }
+  const response = await request(free ? '/api/freespin' : '/api/spin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -26,7 +34,12 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   if (!response.ok) throw new Error('Spin request failed')
   const reply: SpinReply = await response.json()
   if ('error' in reply) return reply
-  if (reply.requestId !== body.requestId || reply.spin?.type !== 'base'
+  const matchesTurn = free
+    ? reply.spin?.type === 'free' && reply.round?.id === turn.roundId
+      && reply.spin.index === turn.index && reply.round.freeSpins?.played === turn.index
+      && Number.isSafeInteger(reply.round.totalWin) && reply.round.totalWin >= 0
+    : reply.spin?.type === 'base'
+  if (reply.requestId !== requestId || !matchesTurn
     || !Number.isSafeInteger(reply.spin.win) || reply.spin.win < 0
     || typeof reply.round?.complete !== 'boolean'
     || !Number.isSafeInteger(reply.balance) || reply.balance < 0) {
@@ -35,7 +48,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -62,10 +75,10 @@ export function connectSpin(
     view.turbo?.setLocked(locked)
   }
 
-  const presentation = createPresentation(view, session, lock)
+  const presentation = createPresentation(view, session, lock, requestTurn)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071. */
-  async function spin(tap?: Event) {
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081. */
+  function spin(tap?: Event) {
     // A press on Skip can end after the button has already changed back to Spin.
     const heldSkip = pressedSkip && tap && (tap as MouseEvent).detail > 0
     if (tap) pressedSkip = false
@@ -87,14 +100,18 @@ export function connectSpin(
     const { lineBet, totalBet } = bet
     if (!presentation.begin(totalBet)) return
     if (tap) lastTap = tap.timeStamp
+    void requestTurn({ lineBet })
+  }
+
+  /** Created by AA-081. */
+  async function requestTurn(turn: Turn) {
     try {
-      const body = { sessionId: session.sessionId, requestId: crypto.randomUUID(), lineBet }
       view.motion?.start({
         quick: session.settings.quickSpinAllowed && !!view.turbo?.active,
         minSpinTimeMs: session.settings.minSpinTimeMs,
       })
       if (canStop) setAction('stop', false)
-      const reply = await postSpin(body, request)
+      const reply = await postSpin(session.sessionId, turn, request)
       if (view.motion && !('error' in reply)) await view.motion.finish(reply.spin)
       view.motion?.cancel()
       await presentation.present(reply)
@@ -107,7 +124,7 @@ export function connectSpin(
   // Callback created by AA-071.
   view.button.addEventListener('pointerdown', () => { pressedSkip = presentation.phase === 'counting' })
   view.button.addEventListener('click', spin)
-  // Callback created by AA-053.
+  // Callback created by AA-053. Modified by AA-081.
   view.keys.addEventListener('keydown', event => {
     const key = event as KeyboardEvent
     if (key.code !== 'Space' && key.key !== ' ') return
@@ -119,7 +136,7 @@ export function connectSpin(
       return
     }
     event.preventDefault()
-    if (!key.repeat) void spin()
+    if (!key.repeat) spin()
   })
   return presentation
 }

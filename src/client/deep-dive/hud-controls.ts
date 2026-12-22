@@ -1,7 +1,7 @@
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { HudView } from './hud'
 
-/** Created by AA-080. */
+/** Created by AA-080. Modified by AA-081. */
 export function createHudControls(root: HTMLElement, setMuted: (muted: boolean) => void): HudView {
   const readouts = root.querySelector<HTMLElement>('#feature-readouts')!
   const meter = root.querySelector<HTMLOutputElement>('#lure-multiplier')!
@@ -43,6 +43,8 @@ export function createHudControls(root: HTMLElement, setMuted: (muted: boolean) 
 
   return {
     betweenSpins,
+    /** Created by AA-081. */
+    infoOpen() { return rules.open },
     /** Created by AA-080. */
     show({ multiplier, count }) {
       meter.value = multiplier

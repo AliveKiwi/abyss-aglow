@@ -113,9 +113,10 @@ They delay the background and the music separately, check that the dive
 waits for each and compare both layouts after the scene changes.
 The tests also compare a four-Scatter trigger with a saved round, fitting
 ×1 and ×123 inside the same meter in landscape and portrait. They check
-that Sound and Info work while the bet and Spin stay locked.
-Each test page load starts with $1,250.00 in memory. Your normal
-practice balance and random spins stay separate.
+that Sound and Info work while the bet and Spin stay locked. They follow
+a blank free spin and a two-Scatter tease, and check that a saved last
+spin finishes once. The browser tests use their own in-memory sessions
+and leave your normal practice balance and random spins alone.
 
 ## Run locally
 
@@ -233,8 +234,20 @@ The counter reads **played / awarded**. Reloading an open feature restores
 the saved multiplier, count and whole round WIN. Between spins, **Sound**
 mutes or restores audio for this page and **Info** opens the Deep Dive rules.
 Close them with **CLOSE** or Escape. The paid controls stay locked.
+
+The browser [requests one free spin at a time](docs/walkthroughs/AA-081.md).
+It waits 450 ms after the dive or previous result finishes. Reading Info
+pauses that wait. The counter ticks as the reels start. When allowed,
+**STOP** or Space brings the reels down early and keeps the same result.
+The last spin shows **LAST FREE SPIN**. If it awards more spins, play
+continues with the new total.
+
+For now the browser holds the finished result with paid play locked.
+The server has credited the full win. Reloading restores the saved balance.
+The Wild collection animation, final celebration and return to paid play
+come later.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
-on a temporary server. Playing free spins in the browser comes later.
+on a temporary server to see how the original paid results were selected.
 
 If the reply cannot be confirmed, the game keeps the controls locked.
 Reload to check the saved balance and round before trying another spin.
@@ -289,8 +302,8 @@ the upgrade were held in memory, so use `/init` to recover those games.
 [Replay one spin on a temporary server](docs/walkthroughs/AA-027.md#6-replay-the-requests)
 to see the result without changing the page's practice balance.
 
-When the paid spin awards free spins, send `POST /freespin` to the API
-or `POST /api/freespin` through Vite. Include the same `sessionId`, a new
+When testing the API separately from the browser, send `POST /freespin`
+or `POST /api/freespin` through Vite after a free-spin award. Include the same `sessionId`, a new
 `requestId` and the paid reply's `round.id` as `roundId`. Reuse all three
 IDs to retry that turn. The server keeps the original line bet. While
 the round is open, `round.totalWin` includes the paid win and all free

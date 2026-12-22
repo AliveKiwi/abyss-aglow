@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { withOneFreeSpinLeft } from '../fixtures/saved-feature'
+import { playFeatureTurn, withOneFreeSpinLeft } from '../fixtures/saved-feature'
 import { rotate, withFreshGame } from './game'
 
 declare global {
@@ -89,7 +89,7 @@ async function checkHud(page: Page, multiplier: string, counter: string, win: st
   }
 }
 
-// Created by AA-080.
+// Created by AA-080. Modified by AA-081.
 test('a saved x123 fits both layouts with live Sound and Info and no paid input', async ({ page }) => {
   const session = withOneFreeSpinLeft()
   session.round!.freeSpins!.multiplier = 123
@@ -101,13 +101,28 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
   const sounds = await watchTrigger(page)
   // Callback created by AA-080.
   await page.route('**/api/init', route => route.fulfill({ json: session }))
-  // Callback created by AA-080.
+  // Callback created by AA-081.
+  await page.route('**/api/freespin', route => {
+    const { requestId, roundId } = route.request().postDataJSON()
+    const result = playFeatureTurn(session, roundId, 'free_no_win_no_wild')
+    return route.fulfill({ json: { ...result, requestId } })
+  })
+  // Callback created by AA-080. Modified by AA-081.
   await withFreshGame([], async url => {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
     await page.goto(url)
     await checkHud(page, 'x123', '9/10', '$3.50')
-    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    const info = page.getByRole('button', { name: 'Info' })
+    const rules = page.getByRole('dialog')
+    await info.tap()
+    await expect(rules).toContainText('The Lure Multiplier starts at x1')
     await page.clock.fastForward(1_000)
+    await expect(rules).toBeVisible()
+    expect(spins).toBe(0)
+    await rules.getByRole('button', { name: 'CLOSE' }).click()
+    await expect(rules).toBeHidden()
+    await page.clock.runFor(32)
     await expect(page).toHaveScreenshot('hud-saved-landscape.png')
     await rotate(page, 540, 960)
     await checkHud(page, 'x123', '9/10', '$3.50')
@@ -118,12 +133,6 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
     await expect.poll(sounds).toEqual(['mus_freespins_loop'])
     await sound.press('Space')
     await expect(sound).toHaveAttribute('aria-pressed', 'true')
-    const info = page.getByRole('button', { name: 'Info' })
-    await info.tap()
-    const rules = page.getByRole('dialog')
-    await expect(rules).toContainText('The Lure Multiplier starts at x1')
-    await rules.getByRole('button', { name: 'CLOSE' }).click()
-    await expect(rules).toBeHidden()
     await info.press('Enter')
     await expect(rules).toBeVisible()
     await page.keyboard.press('Escape')
@@ -131,11 +140,22 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
     await page.touchscreen.tap(492, 734)
     await page.touchscreen.tap(270, 855)
     await page.keyboard.press('Space')
-    await page.clock.fastForward(1_000)
     await expect(page.getByRole('status', { name: 'TOTAL BET' })).toHaveText('$1.00')
     await checkHud(page, 'x123', '9/10', '$3.50')
     expect(await sounds()).toEqual(['mus_freespins_loop'])
     expect(spins).toBe(0)
+    const final = page.waitForResponse('**/api/freespin')
+    await page.clock.fastForward(450)
+    await (await final).finished()
+    await expect(page.locator('#spin-message')).toHaveText('LAST FREE SPIN')
+    await expect(page.locator('#free-spins-count')).toHaveText('10/10')
+    await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+    await page.keyboard.press('Space')
+    await page.clock.fastForward(400)
+    await expect(page.locator('#spin-message')).toHaveText('YOU WON $3.50')
+    await page.clock.fastForward(5_000)
+    await expect(page.getByRole('button', { name: 'Spin', exact: true })).toBeDisabled()
+    expect(spins).toBe(1)
   })
 })
 
@@ -145,7 +165,7 @@ for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_4', count: 4, win: '$10.00', award: 15, portrait: true },
   { id: 'base_trigger_5', count: 5, win: '$50.00', award: 25, portrait: false },
 ]) {
-  // Created by AA-077. Modified by AA-078, AA-079, AA-080.
+  // Created by AA-077. Modified by AA-078, AA-079, AA-080, AA-081.
   test(`${id} plays one trigger and dives after awarding ${award} spins with paid controls locked`, async ({ page }, info) => {
     const sounds = await watchTrigger(page)
     const trigger = ['mus_base_loop', 'fs_trigger']
@@ -162,12 +182,14 @@ for (const { id, count, win, award, portrait } of [
     const levels = await watchIntroMusic(page)
     if (portrait) await page.setViewportSize({ width: 540, height: 960 })
     let requests = 0
-    // Callback created by AA-077.
+    let freeRequests = 0
+    // Callback created by AA-077. Modified by AA-081.
     page.on('request', request => {
       if (request.url().endsWith('/api/spin')) requests++
+      if (request.url().endsWith('/api/freespin')) freeRequests++
     })
-    // Callback created by AA-077. Modified by AA-078, AA-079, AA-080.
-    await withFreshGame([id], async url => {
+    // Callback created by AA-077. Modified by AA-078, AA-079, AA-080, AA-081.
+    await withFreshGame([id, 'free_no_win_no_wild', 'free_tease'], async url => {
       await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
       await page.goto(url)
       const spin = page.getByRole('button', { name: 'Spin', exact: true })
@@ -262,7 +284,34 @@ for (const { id, count, win, award, portrait } of [
         if (count === 4) await expect(page).toHaveScreenshot('hud-trigger-portrait.png')
       }
       await page.keyboard.press('Space')
-      await page.clock.fastForward(5_000)
+      expect(freeRequests).toBe(0)
+      const first = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      const blank = await (await first).json()
+      expect(blank.spin.type).toBe('free')
+      expect(blank.spin.win).toBe(0)
+      expect(blank.round.id).toBe((await (await result).json()).round.id)
+      await expect(message).toHaveText(`FREE SPIN 1 OF ${award}`)
+      await expect(page.locator('#free-spins-count')).toHaveText('1/' + award)
+      await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+      await page.clock.fastForward(2_400)
+      await checkHud(page, 'x1', '1/' + award, win)
+      expect(freeRequests).toBe(1)
+      if (count === 4) {
+        const second = page.waitForResponse('**/api/freespin')
+        await page.clock.fastForward(450)
+        const tease = await (await second).json()
+        expect(tease.spin.scatterPositions).toHaveLength(2)
+        await expect(message).toHaveText('FREE SPIN 2 OF 15')
+        await page.clock.fastForward(2_400)
+        await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+        await page.screenshot({ path: info.outputPath('free-tease.jpg'), quality: 90 })
+        await page.clock.fastForward(3_000)
+        await expect(spin).toBeDisabled()
+        await page.clock.fastForward(1_200)
+        await checkHud(page, 'x1', '2/15', '$12.75')
+        expect(freeRequests).toBe(2)
+      }
       expect(await levels()).toEqual([0.4, 1])
       await expect(spin).toBeDisabled()
       await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')

@@ -6,6 +6,7 @@ export type HudView = {
   show: (values: ReturnType<typeof hudValues>) => void
   hide: () => void
   betweenSpins: (available: boolean) => void
+  infoOpen?: () => boolean
 }
 
 /** Created by AA-080. */

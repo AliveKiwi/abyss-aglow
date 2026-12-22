@@ -4,6 +4,7 @@ import { createTestGameServer } from '../../src/server/http/forced-stops'
 import { listenForTest } from '../../src/server/http/test-listener'
 import { createSessionStore } from '../../src/server/session/open'
 import { baseStops } from '../fixtures/base-stops'
+import { freeStops } from '../fixtures/free-spin'
 
 /** Created by AA-068. Modified by AA-075. */
 export async function rotate(page: Page, width: number, height: number) {
@@ -19,9 +20,10 @@ export async function rotate(page: Page, width: number, height: number) {
   await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
 }
 
-/** Created by AA-056. */
+/** Created by AA-056. Modified by AA-081. */
 export async function withFreshGame(scenarios: string[], play: (url: string) => Promise<void>) {
-  const stops = scenarios.flatMap(baseStops)
+  // Callback created by AA-081.
+  const stops = scenarios.flatMap(id => id.startsWith('free_') ? freeStops(id) : baseStops(id))
   let next = 0
   const sessions = createSessionStore()
   const freshSessions = {

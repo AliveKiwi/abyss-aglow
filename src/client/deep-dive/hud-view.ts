@@ -11,7 +11,7 @@ const meterArt = '/assets/art/props/lure_meter.png'
 const counterArt = '/assets/art/ui/panels/plate_counter.png'
 const font = '/assets/art/fonts/abyss_aqua.fnt'
 
-/** Created by AA-080. */
+/** Created by AA-080. Modified by AA-081. */
 export async function createHudLayer(clock: ReturnType<typeof createMotionClock>, controls: HudView) {
   const { Assets, BitmapText, Container, Sprite, Text } = await import('pixi.js')
   const layer = new Container({ label: 'featureHud', visible: false })
@@ -82,6 +82,7 @@ export async function createHudLayer(clock: ReturnType<typeof createMotionClock>
 
   const view: HudView = {
     betweenSpins: controls.betweenSpins,
+    infoOpen: controls.infoOpen,
     /** Created by AA-080. */
     show(values) {
       write(multiplier, values.multiplier, 148)

@@ -2,7 +2,9 @@ import type { InitReply } from '../../protocol/init'
 import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
+import { hudValues, type Feature } from '../deep-dive/hud'
 import { showIntro, type IntroView } from '../deep-dive/intro'
+import { waitForFreeSpin, type FreeTurn } from '../deep-dive/loop'
 import { changeScene, playDive, type TransitionView } from '../deep-dive/transition'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
@@ -29,13 +31,16 @@ export type ResultView = {
   cycle?: CycleView
 }
 
-export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
+export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080. */
-export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081. */
+export function createPresentation(
+  view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
+) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
   let confirmedWin = session.round?.totalWin ?? 0
+  let beforeFreeSpin: Feature | null = null
   const latest = session.round?.spins.at(-1)
   let confirmedCells = latest ? winningCells(latest) : new Set<number>()
   let preview = confirmedBalance
@@ -90,20 +95,38 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     return true
   }
 
-  /** Created by AA-054. Modified by AA-055. */
+  /** Created by AA-054. Modified by AA-055, AA-081. */
   function fail(message = strings.errors.spinUnconfirmed, next: 'idle' | 'blocked' = 'blocked') {
     // The server may have charged the stake even if its answer never arrived.
     view.amount.textContent = format(confirmedBalance)
     view.win.textContent = format(confirmedWin)
     view.highlight(confirmedCells)
+    if (beforeFreeSpin) view.transition?.hud?.show(hudValues(beforeFreeSpin))
     view.message.textContent = message
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080. */
+  /** Created by AA-081. */
+  function readyForNextSpin(round: Round, message: string) {
+    view.message.textContent = message
+    // A finished feature still owns the controls until the result is acknowledged.
+    if (round.complete) return enter('featureComplete')
+    enter('featurePending')
+    if (!view.transition || !requestFree) return
+    // Callback created by AA-081.
+    waitForFreeSpin(view.transition, round, view.message, turn => {
+      beforeFreeSpin = round.freeSpins
+      enter('requesting')
+      view.highlight(new Set())
+      requestFree(turn)
+    })
+  }
+
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
+      if (beforeFreeSpin && result.error.code !== 'SESSION_EXPIRED') return fail()
       switch (result.error.code) {
         case 'INSUFFICIENT_FUNDS': return fail(strings.errors.insufficientFunds, 'idle')
         case 'INVALID_BET': return fail(strings.errors.generic, 'idle')
@@ -115,8 +138,15 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter('presenting')
     const { spin, balance, round } = result
     const { quiet, cells, ordinary, big } = planWin(spin, round, session.settings)
-    const message = quiet ? '' : resultMessage(round, spin.win)
+    const message = quiet ? '' : resultMessage(round, spin.type === 'free' ? round.totalWin : spin.win)
     view.paint(spin.window)
+    if (spin.type === 'free' && round.freeSpins) {
+      // The counter already ticked at launch. Refresh only a changed meter or award.
+      const { multiplier, awarded } = round.freeSpins
+      if (multiplier !== beforeFreeSpin?.multiplier || awarded !== beforeFreeSpin?.awarded) {
+        view.transition?.hud?.show(hudValues(round.freeSpins))
+      }
+    }
     if (!quiet) view.highlight(cells)
     if (cells.size && view.showLines) {
       view.message.textContent = ''
@@ -125,6 +155,12 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     }
     confirmedCells = cells
     confirmedBalance = balance
+    if (spin.type === 'free') {
+      beforeFreeSpin = null
+      confirmedWin = round.totalWin
+      showWin(confirmedWin)
+      return readyForNextSpin(round, message)
+    }
     confirmedWin = spin.win
     if (balance !== preview) view.amount.textContent = format(balance)
     if (big && view.bigWin) {
@@ -137,7 +173,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
       await view.counter.count(spin.win, ordinary, showWin)
     } else {
       showWin(spin.win)
-      const startsDive = spin.type === 'base' && !round.complete && spin.freeSpinsAwarded > 0
+      const startsDive = !round.complete && spin.freeSpinsAwarded > 0
       if (startsDive && spin.scatter && view.trigger) {
         const ready = view.transition?.prepare()
         view.message.textContent = strings.messages.scatterWin
@@ -147,11 +183,16 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
           view.message.textContent = ''
           await showIntro(view.trigger.clock, view.intro, spin.freeSpinsAwarded)
         }
-        if (view.transition && round.freeSpins && await ready) await playDive(view.transition, round.freeSpins)
+        if (view.transition && round.freeSpins && await ready) {
+          await playDive(view.transition, round.freeSpins)
+          return readyForNextSpin(round, message)
+        }
       }
       view.message.textContent = message
     }
-    enter(round.complete ? 'idle' : 'featurePending')
+    // If the dive could not load, keep the award pending on its original screen.
+    if (!round.complete) return enter('featurePending')
+    enter('idle')
     if (view.cycle && ordinary) {
       cancelCycle = startLineCycle(view.cycle, spin, view.message, format)
     }
@@ -162,11 +203,12 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     view.paint(latest.window)
     view.highlight(confirmedCells)
   }
-  if (session.round) view.message.textContent = resultMessage(session.round, confirmedWin)
-  if (view.transition && session.round?.freeSpins && !session.round.complete) {
-    changeScene(view.transition, session.round.freeSpins)
-  }
-  enter(session.round ? 'featurePending' : 'idle')
+  if (session.round) {
+    if (view.transition && session.round.freeSpins && !session.round.complete) {
+      changeScene(view.transition, session.round.freeSpins)
+    }
+    readyForNextSpin(session.round, resultMessage(session.round, confirmedWin))
+  } else enter('idle')
   return {
     /** Created by AA-054. */
     get phase() { return phase },
