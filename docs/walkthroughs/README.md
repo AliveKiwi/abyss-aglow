@@ -13,7 +13,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
-| How does Deep Dive show Wilds, wins and extra spins? | [077–088 · Deep Dive](AA-077.md) |
+| How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -247,6 +247,7 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | AA-086 | [Celebrate the full round once](AA-086.md) | A $2 trigger takes $18 in free spins to the $20 Big Win threshold. One celebration leads to the round summary. |
 | AA-087 | [Show a truthful maximum win](AA-087.md) | Five Scatters worth $750 add only $504.25 at the cap. EPIC holds $5,000 for three seconds and the feature ends on spin 7. |
 | AA-088 | [Return to the surface after acknowledgement](AA-088.md) | A tap and a five-second timeout share one acknowledgement. The $1,252.50 balance appears once the paid reels are ready. |
+| AA-089 | [Play a complete feature in the browser](AA-089.md) | A losing Wild raises the next 50¢ line to $2. The 20-spin round pays $15 and the browser matches the server at $1,264. |
 
 ## Find a card in Git
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { completeDive } from '../fixtures/deep-dive'
 import { playFeatureTurn, startFeature, withCapPending, withOneFreeSpinLeft } from '../fixtures/saved-feature'
 import { rotate, withFreshGame } from './game'
 
@@ -735,3 +736,148 @@ for (const format of ['ogg', 'm4a']) {
     })
   })
 }
+
+type DiveReading = { meter: string, count: string, win: string, message: string, balance: string }
+
+/** Created by AA-089. */
+async function readDive(page: Page): Promise<DiveReading> {
+  // Read all five values on the same paused frame.
+  // Callback created by AA-089.
+  return page.evaluate(() => ({
+    meter: document.getElementById('lure-multiplier')!.textContent!,
+    count: document.getElementById('free-spins-count')!.textContent!,
+    win: document.getElementById('win-amount')!.textContent!,
+    message: document.getElementById('spin-message')!.textContent!,
+    balance: document.getElementById('balance-amount')!.textContent!,
+  }))
+}
+
+// Created by AA-089.
+test('a complete Deep Dive carries the meter through the retrigger and pays once', async ({ page }, info) => {
+  test.setTimeout(90_000)
+  const sounds = await watchTrigger(page)
+  const calls: string[] = []
+  // Callback created by AA-089.
+  page.on('request', request => {
+    const turn = request.url().match(/\/api\/(spin|freespin|ack)$/)
+    if (turn) calls.push(turn[1])
+  })
+  const history: (DiveReading & { step: string })[] = []
+
+  /** Created by AA-089. */
+  async function observe(step: string, meter: string, count: string, win: string, message: string) {
+    const actual = await readDive(page)
+    history.push({ step, ...actual })
+    expect(actual, step).toEqual({ meter, count, win, message, balance: '$1,249.00' })
+  }
+
+  /** Created by AA-089. */
+  async function play(url: string) {
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.goto(url)
+    const spin = page.getByRole('button', { name: 'Spin', exact: true })
+    const balance = page.locator('#balance-amount')
+    const message = page.locator('#spin-message')
+    const panel = page.locator('#feature-outro')
+    await expect(spin).toBeEnabled()
+    await expect(balance).toHaveText('$1,250.00')
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    const trigger = page.waitForResponse('**/api/spin')
+    await spin.click()
+    const paid = await (await trigger).json()
+    expect(paid.spin).toMatchObject({ type: 'base', win: 200, freeSpinsAwarded: 10 })
+    await page.clock.fastForward(7_000)
+    await page.clock.fastForward(1_200)
+    await expect(message).toHaveText('3 SCATTERS PAY $2.00')
+    await page.clock.fastForward(2_200)
+    const intro = page.locator('#feature-intro')
+    await expect(intro).toHaveAccessibleName(/10 FREE SPINS AWARDED/)
+    await page.clock.fastForward(1_200)
+    await intro.press('Enter')
+    await expect.poll(sounds).toContain('fs_intro_dive')
+    await page.clock.fastForward(1_800)
+    await observe('initial award', 'x1', '0/10', '$2.00', 'DEEP DIVE · 10 FREE SPINS PENDING')
+
+    /** Created by AA-089. */
+    async function freeSpin(index: number) {
+      const turn = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      const reply = await (await turn).json()
+      expect(reply, 'free spin ' + index).toMatchObject({ spin: { index, type: 'free' }, round: { id: paid.round.id } })
+      await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+      await page.clock.fastForward(7_000)
+      await expect(spin, 'settled spin ' + index).toBeDisabled()
+      return reply
+    }
+
+    await freeSpin(1)
+    await page.clock.fastForward(896)
+    await observe('spin 1, losing Wild', 'x2', '1/10', '$2.00', 'DEEP DIVE · 9 FREE SPINS PENDING')
+
+    await freeSpin(2)
+    // The first meter change is at 880 ms. Take a frame after it, then follow the 160 ms stagger.
+    await page.clock.fastForward(896)
+    await observe('spin 2, first Wild', 'x3', '2/10', '$2.00', 'FREE SPIN 2 OF 10')
+    await expect(page).toHaveScreenshot('dive-first-wild.png')
+    await page.clock.fastForward(160)
+    await observe('spin 2, second Wild', 'x4', '2/10', '$2.00', '$0.50 x4 = $2.00')
+    await expect(page).toHaveScreenshot('dive-meter-ready.png')
+    await page.clock.fastForward(1_200)
+    await page.clock.fastForward(900)
+    await observe('spin 2, paid line', 'x4', '2/10', '$4.00', 'DEEP DIVE · 8 FREE SPINS PENDING')
+    await expect(page).toHaveScreenshot('dive-win-counted.png')
+
+    await freeSpin(3)
+    await observe('spin 3, Scatters', 'x4', '3/10', '$4.00', '$2.00 x4 = $8.00')
+    await page.clock.fastForward(1_200)
+    await page.clock.fastForward(1_600)
+    await observe('spin 3, retrigger', 'x4', '3/20', '$12.00', '+10 FREE SPINS')
+    await page.clock.fastForward(1_800)
+    for (let index = 4; index < 20; index++) {
+      await freeSpin(index)
+      const left = index === 19 ? '1 FREE SPIN' : (20 - index) + ' FREE SPINS'
+      await observe('blank spin ' + index, 'x4', index + '/20', '$12.00', 'DEEP DIVE · ' + left + ' PENDING')
+    }
+
+    const last = await freeSpin(20)
+    expect(last).toMatchObject({ round: { totalWin: 1_500, complete: true }, spin: { win: 300 } })
+    await page.clock.fastForward(896)
+    await observe('spin 20, first Wild', 'x5', '20/20', '$12.00', 'LAST FREE SPIN')
+    await page.clock.fastForward(160)
+    await observe('spin 20, second Wild', 'x6', '20/20', '$12.00', '$0.50 x6 = $3.00')
+    await page.clock.fastForward(1_200)
+    await page.clock.fastForward(900)
+    await observe('spin 20, paid line', 'x6', '20/20', '$15.00', 'YOU WON $15.00')
+    await expect(panel).toBeVisible()
+    await expect(page.locator('#outro-amount')).toHaveText('$15.00')
+    await expect(page.locator('#outro-caption')).toHaveText('IN 20 FREE SPINS')
+    await expect(balance).toHaveText('$1,249.00')
+    await expect(spin).toBeDisabled()
+    const ack = page.waitForResponse('**/api/ack')
+    await page.clock.fastForward(1_520)
+    await panel.tap()
+    const confirmation = await (await ack).json()
+    expect(confirmation.balance).toBe(126_400)
+    expect(confirmation.balance).toBe(last.balance)
+    await expect.poll(sounds).toContain('fs_outro_surface')
+    await page.clock.fastForward(1_800)
+    const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+    await expect(balance).toHaveText(dollars.format(confirmation.balance / 100))
+    await expect(page.locator('#feature-readouts')).toBeHidden()
+    await expect(spin).toBeEnabled()
+    const next = page.waitForResponse('**/api/spin')
+    await spin.click()
+    expect(await (await next).json()).toMatchObject({ spin: { type: 'base', win: 0 }, balance: 126_300 })
+    await page.clock.fastForward(7_000)
+    await expect(balance).toHaveText('$1,263.00')
+    await expect(page.locator('#win-amount')).toHaveText('$0.00')
+    await expect(spin).toBeEnabled()
+    expect(calls).toEqual(['spin', ...Array<string>(20).fill('freespin'), 'ack', 'spin'])
+  }
+
+  try {
+    await withFreshGame(completeDive, play)
+  } finally {
+    await info.attach('Deep Dive screens', { body: JSON.stringify(history, null, 2), contentType: 'application/json' })
+  }
+})

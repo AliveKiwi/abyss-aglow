@@ -126,6 +126,17 @@ the phone during each banner and check that spin 11 keeps the multiplier.
 The browser tests use their own in-memory sessions
 and leave your normal practice balance and random spins alone.
 
+The [complete Deep Dive walkthrough](docs/walkthroughs/AA-089.md)
+shows three screenshots from spin 2. The meter reaches ×4 before WIN
+moves from $2.00 to $4.00. The [script](tests/fixtures/deep-dive.ts) plays all 20
+free spins, checks the $1,264.00 balance against the server and buys
+another paid spin.
+Run just this sequence with the following command.
+
+```sh
+npm run e2e -- tests/browser/deep-dive.spec.ts --grep 'a complete Deep Dive'
+```
+
 ## Run locally
 
 Start the API in one terminal.
