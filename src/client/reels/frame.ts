@@ -26,25 +26,24 @@ export function reelLayout(orientation: Orientation) {
   }
 }
 
-/** Created by AA-050. Modified by AA-051, AA-055, AA-059, AA-068. */
+/** Created by AA-050. Modified by AA-051, AA-055, AA-059, AA-068, AA-079. */
 export async function createReelFrame(background: Container, game: Container, reels: ReelWindow) {
   const { Assets, Sprite } = await import('pixi.js')
-  const sea = new Sprite({ label: 'sea' })
   const logo = new Sprite({ label: 'logo', anchor: 0.5 })
   const panel = new Sprite({ label: 'panel', texture: Assets.get('panel') })
   const frame = new Sprite({ label: 'frame', texture: Assets.get('frame') })
-  background.addChild(sea)
+  background.addChild(reels.sea)
   // Lift the winning pictures above the paths, reel border and cell glows.
   game.addChild(logo, panel, reels.layer, reels.moving, reels.lines.layer, frame,
     reels.highlights.frames, reels.highlights.winners)
 
-  /** Created by AA-050. */
+  /** Created by AA-050. Modified by AA-079. */
   return function arrange(orientation: Orientation) {
     const landscape = orientation === 'landscape'
     const { center, width } = designs[orientation].logo
     const { window: opening, frame: border } = reelLayout(orientation)
 
-    sea.texture = Assets.get(landscape ? 'landscapeBackground' : 'portraitBackground')
+    reels.arrangeSea(orientation)
     logo.texture = Assets.get(landscape ? 'wideLogo' : 'stackedLogo')
     logo.position.set(center[0], center[1])
     logo.scale.set(width / logo.texture.width)

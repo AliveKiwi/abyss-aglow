@@ -109,6 +109,8 @@ The [Deep Dive tests](tests/browser/deep-dive.spec.ts) watch the trigger
 sound start once for three, four and five Scatters. They compare the
 10, 15 and 25 free-spin panels with screenshots and check that tapping,
 using the keyboard or waiting for the panel to close buys no extra spin.
+They delay the background and the music separately, check that the dive
+waits for each and compare both layouts after the scene changes.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -214,8 +216,13 @@ One sound plays 700 ms into the pulse. After 1,800 ms of motion and a
 400 ms hold, the [intro panel](docs/walkthroughs/AA-078.md) shows the
 server's award of 10, 15 or 25 free spins. After 1,200 ms, tap anywhere
 or focus **CONTINUE** with Tab and press Enter. Earlier taps are ignored.
-The panel closes automatically after four seconds. The message below
-the reels then shows how many free spins are pending.
+The panel closes automatically after four seconds.
+
+The [dive](docs/walkthroughs/AA-079.md) waits for its pictures and audio.
+At 800 ms, water covers the reels while the browser switches the background,
+reel strips and music. At 1,800 ms, the original symbols are visible in
+Deep Dive and the message below them shows the pending free spins.
+If a required download fails, the original scene stays visible with the award pending.
 The award stays in the round until it ends. Reloading
 shows the saved round total and keeps the paid controls locked.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)

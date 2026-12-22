@@ -1,8 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { rotate, withFreshGame } from './game'
 
 declare global {
-  interface Window { triggerStarts: number, introLevels: number[] }
+  interface Window { sceneAudio: string[], introLevels: number[] }
 }
 
 test.use({ hasTouch: true })
@@ -28,39 +28,49 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. */
+/** Created by AA-077. Modified by AA-079. */
 async function watchTrigger(page: Page) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077.
+  // Callback created by AA-077. Modified by AA-079.
   await page.addInitScript(() => {
-    window.triggerStarts = 0
-    const files = new WeakSet<ArrayBuffer>()
-    const clips = new WeakSet<AudioBuffer>()
+    window.sceneAudio = []
+    const files = new WeakMap<ArrayBuffer, string>()
+    const clips = new WeakMap<AudioBuffer, string>()
     const read = Response.prototype.arrayBuffer
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
-    /** Created by AA-077. */
+    const stop = AudioBufferSourceNode.prototype.stop
+    /** Created by AA-077. Modified by AA-079. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
-      if (this.url.includes('/audio/sfx/fs_trigger.')) files.add(bytes)
+      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop)\./)?.[1]
+      if (id) files.set(bytes, id)
       return bytes
     }
-    /** Created by AA-077. */
+    /** Created by AA-077. Modified by AA-079. */
     AudioContext.prototype.decodeAudioData = async function (bytes, ...callbacks) {
       const audio = await decode.call(this, bytes, ...callbacks)
-      if (files.has(bytes)) clips.add(audio)
+      const id = files.get(bytes)
+      if (id) clips.set(audio, id)
       return audio
     }
-    /** Created by AA-077. */
+    /** Created by AA-077. Modified by AA-079. */
     AudioBufferSourceNode.prototype.start = function (...args) {
       start.call(this, ...args)
-      if (this.buffer && clips.has(this.buffer)) window.triggerStarts++
+      const id = this.buffer && clips.get(this.buffer)
+      if (id) window.sceneAudio.push(id)
+    }
+    /** Created by AA-079. */
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      stop.call(this, ...args)
+      const id = this.buffer && clips.get(this.buffer)
+      if (id) window.sceneAudio.push('stop ' + id)
     }
   })
-  /** Created by AA-077. */
-  return function starts() {
-    // Callback created by AA-077.
-    return page.evaluate(() => window.triggerStarts)
+  /** Created by AA-077. Modified by AA-079. */
+  return function sounds() {
+    // Callback created by AA-077. Modified by AA-079.
+    return page.evaluate(() => window.sceneAudio)
   }
 }
 
@@ -70,9 +80,20 @@ for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_4', count: 4, win: '$10.00', award: 15, portrait: true },
   { id: 'base_trigger_5', count: 5, win: '$50.00', award: 25, portrait: false },
 ]) {
-  // Created by AA-077. Modified by AA-078.
-  test(`${id} plays one trigger and awards ${award} spins with paid controls locked`, async ({ page }, info) => {
-    const starts = await watchTrigger(page)
+  // Created by AA-077. Modified by AA-078, AA-079.
+  test(`${id} plays one trigger and dives after awarding ${award} spins with paid controls locked`, async ({ page }, info) => {
+    const sounds = await watchTrigger(page)
+    const trigger = ['mus_base_loop', 'fs_trigger']
+    const dive = [...trigger, 'fs_intro_dive']
+    const deep = [...dive, 'stop mus_base_loop', 'mus_freespins_loop']
+    const lastReel = id === 'base_trigger_3'
+    // Hold just one file at a time. Either file on its own must keep the dive waiting.
+    const slow = lastReel ? 'bg_freespins_landscape.webp' : id === 'base_trigger_3_early' ? 'mus_freespins_loop.ogg' : null
+    let held: Route | undefined
+    if (slow) {
+      // Callback created by AA-079.
+      await page.route('**/' + slow, route => { held = route })
+    }
     const levels = await watchIntroMusic(page)
     if (portrait) await page.setViewportSize({ width: 540, height: 960 })
     let requests = 0
@@ -80,7 +101,7 @@ for (const { id, count, win, award, portrait } of [
     page.on('request', request => {
       if (request.url().endsWith('/api/spin')) requests++
     })
-    // Callback created by AA-077. Modified by AA-078.
+    // Callback created by AA-077. Modified by AA-078, AA-079.
     await withFreshGame([id], async url => {
       await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
       await page.goto(url)
@@ -94,6 +115,7 @@ for (const { id, count, win, award, portrait } of [
       await spin.click()
       await (await result).finished()
       expect((await audio).ok()).toBe(true)
+      await expect.poll(sounds).toEqual(['mus_base_loop'])
       // Even three early Scatters must wait for the last two reels.
       await page.clock.fastForward(2_400)
       await expect(message).toHaveText('GOOD LUCK!')
@@ -107,9 +129,9 @@ for (const { id, count, win, award, portrait } of [
       }
       await page.keyboard.press('Space')
       await page.clock.fastForward(650)
-      expect(await starts()).toBe(0)
+      expect(await sounds()).toEqual(['mus_base_loop'])
       await page.clock.fastForward(50)
-      await expect.poll(starts).toBe(1)
+      await expect.poll(sounds).toEqual(trigger)
       await page.screenshot({ path: info.outputPath('pulse.jpg'), quality: 90 })
       await page.clock.fastForward(1_450)
       await expect(message).toHaveText(pay)
@@ -144,14 +166,38 @@ for (const { id, count, win, award, portrait } of [
       }
       await expect(intro).toBeHidden()
       await expect.poll(levels).toEqual([0.4, 1])
+      if (slow) {
+        // Callback created by AA-079.
+        await expect.poll(() => Boolean(held)).toBe(true)
+        await page.clock.fastForward(2_000)
+        expect(await sounds()).toEqual(trigger)
+        await expect(message).toBeEmpty()
+        if (lastReel) await expect(page).toHaveScreenshot('dive-waiting.png')
+        await held!.continue()
+      }
+      await expect.poll(sounds).toEqual(dive)
+      await page.clock.fastForward(400)
+      await page.screenshot({ path: info.outputPath('diving.jpg'), quality: 90 })
+      await page.clock.fastForward(350)
+      expect(await sounds()).toEqual(dive)
+      await page.clock.fastForward(50)
+      await expect.poll(sounds).toEqual(deep)
+      if (lastReel) await expect(page).toHaveScreenshot('dive-covered.png')
+      await expect(message).toBeEmpty()
+      await page.clock.fastForward(1_000)
       await expect(message).toHaveText(`DEEP DIVE · ${award} FREE SPINS PENDING`)
       await page.clock.fastForward(32)
       await page.screenshot({ path: info.outputPath('pending.jpg'), quality: 90 })
+      if (lastReel) {
+        await expect(page).toHaveScreenshot('dive-landscape.png')
+        await rotate(page, 540, 960)
+        await expect(page).toHaveScreenshot('dive-portrait.png')
+      }
       await page.clock.fastForward(5_000)
       expect(await levels()).toEqual([0.4, 1])
       await expect(spin).toBeDisabled()
       await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
-      expect(await starts()).toBe(1)
+      expect(await sounds()).toEqual(deep)
       expect(requests).toBe(1)
     })
   })

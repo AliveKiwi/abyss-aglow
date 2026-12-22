@@ -3,10 +3,10 @@ import layout from '../data/layout.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import type { Orientation } from './frame'
 
-/** Created by AA-058. Modified by AA-060. */
+/** Created by AA-058. Modified by AA-060, AA-079. */
 export async function createStrip(reel: number, set: keyof typeof math.reelSets) {
   const { Assets, Container, Graphics, Sprite } = await import('pixi.js')
-  const symbols = math.reelSets[set][reel]
+  let symbols = math.reelSets[set][reel]
   const layer = new Container({ label: 'strip' })
   const mask = layer.addChild(new Graphics())
   // Callback created by AA-058.
@@ -73,6 +73,12 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
     sprites.at(-1)!.visible = false
   }
 
+  /** Created by AA-079. */
+  function select(next: keyof typeof math.reelSets) {
+    symbols = math.reelSets[next][reel]
+    draw()
+  }
+
   stop()
-  return { layer, sprites, roll, reseat, arrange, stop }
+  return { layer, sprites, roll, reseat, arrange, stop, select }
 }

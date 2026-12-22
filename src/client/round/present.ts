@@ -3,6 +3,7 @@ import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import { showIntro, type IntroView } from '../deep-dive/intro'
+import { playDive, type TransitionView } from '../deep-dive/transition'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
@@ -24,12 +25,13 @@ export type ResultView = {
   bigWin?: ReturnType<typeof createBigWin>
   trigger?: TriggerView
   intro?: IntroView
+  transition?: TransitionView
   cycle?: CycleView
 }
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -97,7 +99,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -136,6 +138,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
       showWin(spin.win)
       const startsDive = spin.type === 'base' && !round.complete && spin.freeSpinsAwarded > 0
       if (startsDive && spin.scatter && view.trigger) {
+        const ready = view.transition?.prepare()
         view.message.textContent = strings.messages.scatterWin
           .replace('{count}', String(spin.scatter.count)).replace('{amount}', format(spin.scatter.amount))
         await playTrigger(view.trigger, spin.scatter)
@@ -143,6 +146,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
           view.message.textContent = ''
           await showIntro(view.trigger.clock, view.intro, spin.freeSpinsAwarded)
         }
+        if (view.transition && await ready) await playDive(view.transition)
       }
       view.message.textContent = message
     }

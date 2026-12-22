@@ -2,13 +2,13 @@ import { expect, test, vi } from 'vitest'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { connectMixer, filesFor } from './mixer'
 
-// Created by AA-062. Modified by AA-078.
+// Created by AA-062. Modified by AA-078, AA-079.
 test.each(['pointerup', 'keydown', 'click'])('first %s opens one mixer with two loops', event => {
   const input = new EventTarget()
   const play = vi.fn()
   const musicLevel = vi.fn()
-  // Callback created by AA-062. Modified by AA-078.
-  const open = vi.fn(() => ({ play, musicLevel }))
+  // Callback created by AA-062. Modified by AA-078, AA-079.
+  const open = vi.fn(() => ({ play, musicLevel, prepare: vi.fn() }))
   const mixer = connectMixer(input, open)
   expect(open).not.toHaveBeenCalled()
   expect(play).not.toHaveBeenCalled()
@@ -20,6 +20,30 @@ test.each(['pointerup', 'keydown', 'click'])('first %s opens one mixer with two 
   input.dispatchEvent(new Event('keydown'))
   expect(open).toHaveBeenCalledOnce()
   expect(play.mock.calls).toEqual([['mus_base_loop', 600], ['amb_underwater_loop', 0]])
+})
+
+// Created by AA-079.
+test('preparing music keeps the old loop audible until the scene changes and leaves ambience alone', async () => {
+  const input = new EventTarget()
+  const base = vi.fn()
+  const deep = vi.fn()
+  const ambience = vi.fn()
+  const play = vi.fn().mockReturnValueOnce(base).mockReturnValueOnce(ambience).mockReturnValueOnce(deep)
+  const prepare = vi.fn()
+  // Callback created by AA-079.
+  const mixer = connectMixer(input, () => ({ play, prepare, musicLevel: vi.fn() }))
+  input.dispatchEvent(new Event('click'))
+  await mixer.prepare('mus_freespins_loop')
+  expect(prepare).toHaveBeenCalledExactlyOnceWith('mus_freespins_loop')
+  expect(play).toHaveBeenCalledTimes(2)
+  expect(base).not.toHaveBeenCalled()
+  mixer.music('mus_freespins_loop')
+  expect(base).toHaveBeenCalledOnce()
+  expect(play).toHaveBeenLastCalledWith('mus_freespins_loop', 0)
+  mixer.music('mus_base_loop')
+  expect(deep).toHaveBeenCalledOnce()
+  expect(play).toHaveBeenLastCalledWith('mus_base_loop', 0)
+  expect(ambience).not.toHaveBeenCalled()
 })
 
 // Created by AA-062.

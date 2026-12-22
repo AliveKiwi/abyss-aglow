@@ -201,5 +201,19 @@
     "volume": 1,
     "ogg": "/assets/audio/sfx/fs_trigger.ogg",
     "m4a": "/assets/audio/sfx/fs_trigger.m4a"
+  },
+  "fs_intro_dive": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/fs_intro_dive.ogg",
+    "m4a": "/assets/audio/sfx/fs_intro_dive.m4a"
+  },
+  "mus_freespins_loop": {
+    "bus": "music",
+    "loop": true,
+    "volume": 0.6,
+    "ogg": "/assets/audio/music/mus_freespins_loop.ogg",
+    "m4a": "/assets/audio/music/mus_freespins_loop.m4a"
   }
 }

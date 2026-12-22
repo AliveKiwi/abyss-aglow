@@ -2,7 +2,7 @@ import clips from '../data/audio.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import { filesFor, type AudioOutput, type Sound } from './mixer'
 
-/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078. */
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079. */
 export function openAudio(): AudioOutput {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -46,25 +46,36 @@ export function openAudio(): AudioOutput {
     throw new Error(`Cannot load audio for ${id}`)
   }
 
-  // Decode impacts ahead of time so a landing does not trigger a network round trip.
-  for (const id of Object.keys(clips) as Sound[]) {
-    if (clips[id].bus !== 'sfx') continue
+  /** Created by AA-079. */
+  function bufferFor(id: Sound) {
+    const cached = buffers.get(id)
+    if (cached) return cached
     const pending = load(id)
     buffers.set(id, pending)
     // Callback created by AA-063.
     void pending.catch(() => buffers.delete(id))
+    return pending
   }
 
-  /** Created by AA-062. Modified by AA-065, AA-073, AA-078. */
+  /** Created by AA-079. */
+  async function prepare(id: Sound) {
+    await bufferFor(id)
+  }
+
+  // Decode impacts ahead of time. The dive prepares its own sound with the feature art.
+  for (const id of Object.keys(clips) as Sound[]) {
+    if (clips[id].bus === 'sfx' && id !== 'fs_intro_dive') bufferFor(id)
+  }
+
+  /** Created by AA-062. Modified by AA-065, AA-073, AA-078, AA-079. */
   function play(id: Sound, fadeMs = 0) {
     const clip = clips[id]
-    if (!buffers.has(id)) buffers.set(id, load(id))
     let source: AudioBufferSourceNode | undefined
     let level: GainNode | undefined
     let stopped = false
 
-    // Callback created by AA-062. Modified by AA-065, AA-073.
-    void buffers.get(id)!.then(buffer => {
+    // Callback created by AA-062. Modified by AA-065, AA-073, AA-079.
+    void bufferFor(id).then(buffer => {
       if (stopped) return
       source = context.createBufferSource()
       source.buffer = buffer
@@ -74,11 +85,11 @@ export function openAudio(): AudioOutput {
       level.gain.setValueAtTime(fadeMs ? 0 : clip.volume, now)
       if (fadeMs) level.gain.linearRampToValueAtTime(clip.volume, now + fadeMs / 1000)
       if (id === 'mus_bigwin_loop') fade(sceneMusic.gain, presentation.audio.duckMusicDuringBigWin, fadeMs)
-      source.connect(level).connect(id === 'mus_base_loop' ? sceneMusic : buses[clip.bus])
+      const scene = id === 'mus_base_loop' || id === 'mus_freespins_loop'
+      source.connect(level).connect(scene ? sceneMusic : buses[clip.bus])
       source.start()
-    // Callback created by AA-062.
+    // Callback created by AA-062. Modified by AA-079.
     }).catch(error => {
-      buffers.delete(id)
       console.warn(error)
     })
 
@@ -99,5 +110,5 @@ export function openAudio(): AudioOutput {
     fade(sceneMusic.gain, level, presentation.audio.musicFade)
   }
 
-  return { play, musicLevel }
+  return { play, musicLevel, prepare }
 }

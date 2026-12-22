@@ -3,7 +3,7 @@ import { onTestFinished } from 'vitest'
 import { createReelWindow } from '../../src/client/reels/window'
 import math from '../../src/game-data/abyss-aglow.math.json' with { type: 'json' }
 
-/** Created by AA-051. Modified by AA-055, AA-059, AA-060, AA-065, AA-068. */
+/** Created by AA-051. Modified by AA-055, AA-059, AA-060, AA-065, AA-068, AA-079. */
 export async function setupWindow(set: keyof typeof math.reelSets = 'base') {
   for (const { id } of math.symbols) {
     const source = new TextureSource({ width: 512, height: 512 })
@@ -13,8 +13,9 @@ export async function setupWindow(set: keyof typeof math.reelSets = 'base') {
   Cache.set('winFrame', new Texture({ source: new TextureSource({ width: 580, height: 580 }) }))
   Cache.set('anticipationGlow', new Texture({ source: new TextureSource({ width: 310, height: 770 }) }))
   const view = await createReelWindow(set)
-  // Callback created by AA-051. Modified by AA-055, AA-059, AA-060, AA-065, AA-068.
+  // Callback created by AA-051. Modified by AA-055, AA-059, AA-060, AA-065, AA-068, AA-079.
   onTestFinished(() => {
+    view.sea.destroy()
     view.lines.layer.destroy()
     view.highlights.winners.destroy()
     view.highlights.frames.destroy({ children: true })
@@ -31,5 +32,6 @@ export async function setupWindow(set: keyof typeof math.reelSets = 'base') {
       Cache.remove(id + '_blur')
     }
   })
-  return { ...view, sprites: view.layer.children as Sprite[] }
+  // Preserve the live reel-set getter while exposing the settled sprites to tests.
+  return Object.assign(view, { sprites: view.layer.children as Sprite[] })
 }

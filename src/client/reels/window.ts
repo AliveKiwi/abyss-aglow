@@ -9,9 +9,11 @@ import { createStrip } from './strip'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068. */
+/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068, AA-079. */
 export async function createReelWindow(set: keyof typeof math.reelSets = 'base') {
   const { Assets, Container, Sprite } = await import('pixi.js')
+  const sea = new Sprite({ label: 'sea' })
+  let orientation: Orientation = 'landscape'
   const layer = new Container({ label: 'symbols', visible: false })
   const textures = new Map<string, Texture>()
   for (const { id } of math.symbols) textures.set(id, Assets.get<Texture>(id))
@@ -36,6 +38,23 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
     texture: Assets.get('anticipationGlow'), anchor: 0.5, visible: false, blendMode: 'add',
   }))
   let glowingReel = 0
+
+  /** Created by AA-079. */
+  function arrangeSea(next: Orientation) {
+    orientation = next
+    const wide = orientation === 'landscape'
+    sea.texture = set === 'freeSpins'
+      ? Assets.get(wide ? 'freeLandscape' : 'freePortrait')
+      : Assets.get(wide ? 'landscapeBackground' : 'portraitBackground')
+  }
+
+  /** Created by AA-079. */
+  function selectScene(next: keyof typeof math.reelSets) {
+    set = next
+    arrangeSea(orientation)
+    // Change the hidden moving strips. The 15 settled sprites still show the server result.
+    for (const strip of strips) strip.select(set)
+  }
 
   /** Created by AA-065. */
   function glowAt(reel: number) {
@@ -74,5 +93,9 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
     layer.visible = true
   }
 
-  return { layer, arrange, paint, highlights, lines, moving, strips, cells, set, glow, glowAt }
+  return {
+    layer, arrange, paint, highlights, lines, moving, strips, cells, glow, glowAt, sea, arrangeSea, selectScene,
+    /** Created by AA-079. */
+    get set() { return set },
+  }
 }

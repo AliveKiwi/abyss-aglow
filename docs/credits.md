@@ -187,3 +187,16 @@ AA-078 adds the [Deep Dive title](../public/assets/art/lettering/title_free_spin
 `art/lettering/`, `art/ui/panels/` and `art/ui/buttons/` in the same studio
 handoff. All three PNGs are unchanged. The live award reuses the Big Win
 gold font credited above.
+
+AA-079 uses the studio handoff's [landscape](../public/assets/art/backgrounds/bg_freespins_landscape.webp)
+and [portrait](../public/assets/art/backgrounds/bg_freespins_portrait.webp)
+Deep Dive backgrounds from `art/backgrounds/`. The water animation uses the
+[bubble](../public/assets/art/fx/fx_bubble.png), [glow](../public/assets/art/fx/fx_glow.png)
+and [ray](../public/assets/art/fx/fx_ray.png) textures from `art/fx/`.
+The dive sound ([Ogg](../public/assets/audio/sfx/fs_intro_dive.ogg),
+[M4A](../public/assets/audio/sfx/fs_intro_dive.m4a)) and free-spin music
+([Ogg](../public/assets/audio/music/mus_freespins_loop.ogg),
+[M4A](../public/assets/audio/music/mus_freespins_loop.m4a)) come from
+`audio/sfx/` and `audio/music/`. All nine files are unchanged.
+The studio audio manifest gives the one-shot effect a level of 0.9
+and the looping music a level of 0.6.
