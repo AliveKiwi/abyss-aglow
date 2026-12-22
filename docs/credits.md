@@ -22,6 +22,7 @@ come from `gdd/strings.en.json` in the Abyss Aglow studio handoff.
 Card 049 added the startup message and the artwork reload instructions.
 Card 052 added the accessible names for the two bet buttons.
 Card 053 added the accessible Spin label and the message for an unconfirmed spin.
+Card 054 added the Deep Dive messages for one or more pending free spins.
 
 ## Browser renderer
 

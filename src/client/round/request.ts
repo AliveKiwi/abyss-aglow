@@ -2,20 +2,16 @@ import type { InitReply } from '../../protocol/init'
 import type { SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
 import strings from '../data/strings.en.json' with { type: 'json' }
-import type { ReelWindow } from '../reels/window'
-import { createMoneyFormatter } from '../session/money'
+import { createPresentation, type ResultView } from './present'
 
-type SpinView = {
+type SpinView = ResultView & {
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel'>
   keys: EventTarget
-  amount: Pick<HTMLElement, 'textContent'>
-  message: Pick<HTMLElement, 'textContent'>
-  paint: ReelWindow['paint']
 }
 
 const doubleTapMs = 350
 
-/** Created by AA-053. */
+/** Created by AA-053. Modified by AA-054. */
 async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinReply> {
   const response = await request('/api/spin', {
     method: 'POST',
@@ -26,6 +22,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   const reply: SpinReply = await response.json()
   if ('error' in reply) return reply
   if (reply.requestId !== body.requestId || reply.spin?.type !== 'base'
+    || !Number.isSafeInteger(reply.spin.win) || reply.spin.win < 0
     || typeof reply.round?.complete !== 'boolean'
     || !Number.isSafeInteger(reply.balance) || reply.balance < 0) {
     throw new Error('Invalid spin reply')
@@ -33,16 +30,13 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. */
+/** Created by AA-053. Modified by AA-054. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
   bet: ReturnType<typeof createBetControl>,
   request: typeof fetch = fetch,
 ) {
-  const format = createMoneyFormatter(session.currency)
-  let confirmedBalance = session.balance
-  let pending: SpinRequest | undefined
   let lastTap = -Infinity
   view.button.ariaLabel = strings.ui.spin
 
@@ -52,53 +46,23 @@ export function connectSpin(
     bet.setLocked(locked)
   }
 
-  /** Created by AA-053. */
+  const presentation = createPresentation(view, session, lock)
+
+  /** Created by AA-053. Modified by AA-054. */
   async function spin(tap?: Event) {
-    if (pending || view.button.disabled) return
     // Touch input can report two single clicks even when the server answers between taps.
     if (tap && ((tap as MouseEvent).detail > 1 || tap.timeStamp - lastTap < doubleTapMs)) return
     const { lineBet, totalBet } = bet
-    if (confirmedBalance < totalBet) {
-      view.message.textContent = strings.errors.insufficientFunds
-      return
-    }
+    if (!presentation.begin(totalBet)) return
     if (tap) lastTap = tap.timeStamp
-    pending = { sessionId: session.sessionId, requestId: crypto.randomUUID(), lineBet }
-    lock(true)
-    const preview = confirmedBalance - totalBet
-    view.amount.textContent = format(preview)
-    view.message.textContent = strings.messages.spinning
     try {
-      const result = await postSpin(pending, request)
-      if ('error' in result) {
-        const { code } = result.error
-        view.amount.textContent = format(confirmedBalance)
-        if (code === 'INSUFFICIENT_FUNDS' || code === 'INVALID_BET') {
-          view.message.textContent = code === 'INSUFFICIENT_FUNDS'
-            ? strings.errors.insufficientFunds : strings.errors.generic
-          lock(false)
-        } else {
-          view.message.textContent = code === 'SESSION_EXPIRED'
-            ? strings.errors.sessionExpired : strings.errors.spinUnconfirmed
-        }
-        return
-      }
-
-      view.paint(result.spin.window)
-      confirmedBalance = result.balance
-      if (confirmedBalance !== preview) view.amount.textContent = format(confirmedBalance)
-      view.message.textContent = ''
-      lock(!result.round.complete)
+      const body = { sessionId: session.sessionId, requestId: crypto.randomUUID(), lineBet }
+      presentation.present(await postSpin(body, request))
     } catch {
-      // A lost answer can still mean the server charged the bet. Keep Spin locked.
-      view.amount.textContent = format(confirmedBalance)
-      view.message.textContent = strings.errors.spinUnconfirmed
-    } finally {
-      pending = undefined
+      presentation.fail()
     }
   }
 
-  lock(session.round !== null)
   view.button.addEventListener('click', spin)
   // Callback created by AA-053.
   view.keys.addEventListener('keydown', event => {
@@ -114,4 +78,5 @@ export function connectSpin(
     event.preventDefault()
     if (!key.repeat) void spin()
   })
+  return presentation
 }

@@ -44,8 +44,9 @@ behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048
 on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md),
 [draws the reel frame](docs/walkthroughs/AA-050.md) and
 [places all 15 returned symbols](docs/walkthroughs/AA-051.md).
-You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md)
-and [send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md).
+You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md),
+[send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md)
+and [see the win alongside the balance](docs/walkthroughs/AA-054.md).
 
 ## Set up
 
@@ -98,9 +99,17 @@ Tap the round **Spin** button or press **Space** on the game page.
 When a bet button has keyboard focus, Space activates that button.
 While the spin request is pending, the balance shows one stake less,
 all three buttons lock and the previous symbols stay in place. A double
-tap or held Space sends just one request. The server returns the symbols
-and balance. The browser displays them immediately. A win field, moving
-reels and playing free spins in the browser come later.
+tap or held Space sends just one request. **WIN** resets to $0.00 at the
+start of the spin. When the server replies, the browser displays the
+symbols, the amount won and the balance available to spend.
+
+A $1.00 spin that pays $0.50 leaves a fresh practice balance at $1,249.50.
+When three scatters trigger Deep Dive, the browser shows how many free
+spins are pending. The award stays in the round until it ends. Reloading
+shows the saved round total and keeps the paid controls locked.
+[Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
+on a temporary server. Moving reels and playing free spins in the browser
+come later.
 
 If the reply cannot be confirmed, the game keeps the controls locked.
 Reload to check the saved balance and round before trying another spin.

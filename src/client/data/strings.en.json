@@ -29,6 +29,8 @@
     "scatterWin": "{count} SCATTERS PAY {amount}",
     "totalWin": "YOU WON {amount}",
     "featureTriggered": "{count} SCATTERS! DEEP DIVE FREE SPINS",
+    "featurePending": "DEEP DIVE · {count} FREE SPINS PENDING",
+    "lastSpinPending": "DEEP DIVE · 1 FREE SPIN PENDING",
     "freeSpinNumber": "FREE SPIN {current} OF {total}",
     "freeSpinWin": "{base} x{multiplier} = {amount}",
     "multiplierUp": "LURE MULTIPLIER x{value}",

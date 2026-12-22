@@ -1,0 +1,98 @@
+import type { InitReply } from '../../protocol/init'
+import type { Round } from '../../protocol/round'
+import type { SpinReply } from '../../protocol/spin'
+import strings from '../data/strings.en.json' with { type: 'json' }
+import type { ReelWindow } from '../reels/window'
+import { createMoneyFormatter } from '../session/money'
+
+export type ResultView = {
+  amount: Pick<HTMLElement, 'textContent'>
+  win: Pick<HTMLElement, 'textContent'>
+  message: Pick<HTMLElement, 'textContent'>
+  paint: ReelWindow['paint']
+}
+
+type Phase = 'idle' | 'requesting' | 'presenting' | 'featurePending' | 'blocked'
+
+/** Created by AA-054. */
+export function createPresentation(view: ResultView, session: InitReply, lock: (locked: boolean) => void) {
+  const format = createMoneyFormatter(session.currency)
+  let confirmedBalance = session.balance
+  let confirmedWin = session.round?.totalWin ?? 0
+  let preview = confirmedBalance
+  let phase: Phase
+
+  /** Created by AA-054. */
+  function resultMessage(round: Round, win: number) {
+    if (round.complete) return win ? strings.messages.totalWin.replace('{amount}', format(win)) : ''
+    const remaining = round.freeSpins?.remaining
+    if (remaining === undefined || !Number.isSafeInteger(remaining) || remaining < 1) {
+      throw new Error('Invalid free spin count')
+    }
+    return remaining === 1 ? strings.messages.lastSpinPending
+      : strings.messages.featurePending.replace('{count}', String(remaining))
+  }
+
+  /** Created by AA-054. */
+  function enter(next: Phase) {
+    phase = next
+    lock(phase !== 'idle')
+  }
+
+  /** Created by AA-054. */
+  function begin(totalBet: number) {
+    if (phase !== 'idle') return false
+    if (confirmedBalance < totalBet) {
+      view.message.textContent = strings.errors.insufficientFunds
+      return false
+    }
+    enter('requesting')
+    preview = confirmedBalance - totalBet
+    view.amount.textContent = format(preview)
+    view.win.textContent = format(0)
+    view.message.textContent = strings.messages.spinning
+    return true
+  }
+
+  /** Created by AA-054. */
+  function fail(message = strings.errors.spinUnconfirmed, next: 'idle' | 'blocked' = 'blocked') {
+    // The server may have charged the stake even if its answer never arrived.
+    view.amount.textContent = format(confirmedBalance)
+    view.win.textContent = format(confirmedWin)
+    view.message.textContent = message
+    enter(next)
+  }
+
+  /** Created by AA-054. */
+  function present(result: SpinReply) {
+    if (phase !== 'requesting') return
+    if ('error' in result) {
+      switch (result.error.code) {
+        case 'INSUFFICIENT_FUNDS': return fail(strings.errors.insufficientFunds, 'idle')
+        case 'INVALID_BET': return fail(strings.errors.generic, 'idle')
+        case 'SESSION_EXPIRED': return fail(strings.errors.sessionExpired)
+        default: return fail()
+      }
+    }
+
+    enter('presenting')
+    const { spin, balance, round } = result
+    const message = resultMessage(round, spin.win)
+    view.paint(spin.window)
+    confirmedBalance = balance
+    confirmedWin = spin.win
+    if (balance !== preview) view.amount.textContent = format(balance)
+    view.win.textContent = format(spin.win)
+    view.message.textContent = message
+    enter(round.complete ? 'idle' : 'featurePending')
+  }
+
+  view.win.textContent = format(confirmedWin)
+  if (session.round) view.message.textContent = resultMessage(session.round, confirmedWin)
+  enter(session.round ? 'featurePending' : 'idle')
+  return {
+    /** Created by AA-054. */
+    get phase() { return phase },
+    begin, present, fail,
+  }
+}

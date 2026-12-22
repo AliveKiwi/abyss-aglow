@@ -2,57 +2,7 @@ import { expect, test, vi } from 'vitest'
 import { initReply } from '../../../tests/fixtures/init'
 import { anglerWin } from '../../../tests/fixtures/paid-spin'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
-import type { SpinRequest } from '../../protocol/spin'
-import { connectSpin } from './request'
-
-/** Created by AA-053. */
-function setup(session = initReply) {
-  const button = Object.assign(new EventTarget(), { disabled: true, ariaLabel: '' })
-  const keys = new EventTarget()
-  const bet = { lineBet: 5, totalBet: 100, setLocked: vi.fn() }
-  const message = { textContent: '' }
-  const changes: string[] = []
-  const amount = {
-    /** Created by AA-053. */
-    set textContent(value: string) { changes.push(value) },
-  }
-  const paint = vi.fn()
-  const request = vi.fn<typeof fetch>()
-  let finish!: (reply: Response) => void
-  // Callback created by AA-053.
-  request.mockImplementation(() => {
-    // Callback created by AA-053.
-    return new Promise(resolve => { finish = resolve })
-  })
-  connectSpin({ button, keys, amount, message, paint }, session, bet, request)
-
-  /** Created by AA-053. */
-  function tap(time: number, detail = 1) {
-    const click = Object.assign(new Event('click'), { detail })
-    Object.defineProperty(click, 'timeStamp', { value: time })
-    button.dispatchEvent(click)
-  }
-
-  /** Created by AA-053. */
-  function space({ repeat = false, ctrlKey = false, target = keys } = {}) {
-    const key = new Event('keydown', { cancelable: true })
-    Object.defineProperty(key, 'target', { value: target })
-    keys.dispatchEvent(Object.assign(key, { code: 'Space', key: ' ', repeat, ctrlKey }))
-    return key.defaultPrevented
-  }
-
-  /** Created by AA-053. */
-  function sent(): SpinRequest {
-    return JSON.parse(String(request.mock.lastCall![1]!.body))
-  }
-
-  /** Created by AA-053. */
-  function answer(reply: unknown) {
-    finish(Response.json(reply))
-  }
-
-  return { button, bet, changes, message, paint, request, tap, space, sent, answer }
-}
+import { setupSpinControls as setup } from '../../../tests/fixtures/spin-controls'
 
 // Created by AA-053.
 test('two taps and Space while waiting send one selected line bet and show one stake deduction', async () => {

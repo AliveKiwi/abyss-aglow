@@ -17,7 +17,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -45,10 +45,12 @@ void showBalance(view, async report => {
       minus: document.querySelector<HTMLButtonElement>('#bet-minus')!,
       plus: document.querySelector<HTMLButtonElement>('#bet-plus')!,
     }, result.session)
+    document.getElementById('win-label')!.textContent = strings.ui.win
     connectSpin({
       button: document.querySelector<HTMLButtonElement>('#spin')!,
       keys: document.body,
       amount: view.amount,
+      win: document.getElementById('win-amount')!,
       message: document.getElementById('spin-message')!,
       paint: reels.paint,
     }, result.session, bet)
