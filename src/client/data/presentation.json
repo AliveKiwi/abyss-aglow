@@ -1,0 +1,224 @@
+{
+  "note": "Timing and threshold values for the presentation layer, in milliseconds unless stated. These are tuning values: keep them in one config object so the designer can change them without a code change.",
+  "reels": {
+    "startStagger": 70,
+    "windUp": {
+      "distance": 16,
+      "duration": 110
+    },
+    "accelerate": 180,
+    "speed": 2900,
+    "speedNote": "design pixels per second at full speed (about 12.6 symbols per second); use the blurred symbol textures above ~1400 px/s",
+    "normal": {
+      "firstStopAt": 900,
+      "stopInterval": 300
+    },
+    "quick": {
+      "firstStopAt": 320,
+      "stopInterval": 110,
+      "note": "Quick spin (turbo) keeps one stop per reel with reel_stop_1..5 and still runs anticipation. Only a slam stop uses reel_stop_all."
+    },
+    "minimumSpinTime": {
+      "normal": 900,
+      "quick": 320,
+      "note": "Measured from the spin press. If the server answers later, stop as soon as the answer arrives; if it answers earlier, wait."
+    },
+    "stop": {
+      "overshoot": 26,
+      "settle": 190,
+      "ease": "backOut"
+    },
+    "slamStop": {
+      "enabled": true,
+      "stopAllWithin": 120,
+      "measuredFrom": "the later of the press and the arrival of the server result",
+      "includesSettle": false,
+      "respects": [
+        "settings.slamStopAllowed",
+        "settings.minSpinTimeMs (a slam before the market minimum is held until the minimum has passed)"
+      ],
+      "bypasses": "normal and quick stop pacing, and anticipation",
+      "sound": "reel_stop_all",
+      "note": "A press on spin/stop while reels are spinning stops every remaining reel at once. If the result has not arrived, remember the press and apply it when it does. Landing sounds of wilds and scatters still play, layered on reel_stop_all."
+    },
+    "anticipation": {
+      "extraTime": 1500,
+      "speedFactor": 1.25,
+      "glowPulse": 420,
+      "sound": "reel_anticipation",
+      "rule": "A reel is in anticipation when 2 or more scatters have landed on earlier reels and this reel has not stopped. Applies in base game and free spins. Each anticipating reel adds extraTime before it stops."
+    },
+    "reseat": {
+      "allowed": "only while the reel is drawing blurred textures",
+      "note": "Stops are independent, so the target stop is usually far from where the strip happens to be. While a reel is blurred it may jump its strip position so that the target stop arrives exactly at the planned stop time. Never re-seat a reel that is drawing sharp symbols. Every symbol that scrolls in during deceleration is the real strip content above the stop."
+    }
+  },
+  "landing": {
+    "scatterAnimation": "land",
+    "wildAnimation": "land",
+    "note": "Play the symbol's land animation as its reel settles. Other symbols do not animate on landing."
+  },
+  "win": {
+    "tiers": [
+      {
+        "id": "small",
+        "minBet": 0,
+        "maxBet": 1,
+        "sound": "win_small",
+        "countUp": 400
+      },
+      {
+        "id": "medium",
+        "minBet": 1,
+        "maxBet": 5,
+        "sound": "win_medium",
+        "countUp": 900
+      },
+      {
+        "id": "large",
+        "minBet": 5,
+        "maxBet": 20,
+        "sound": "win_large",
+        "countUp": 1600
+      }
+    ],
+    "tierNote": "minBet inclusive, maxBet exclusive, in multiples of the total bet. Wins of 20x or more use bigWin instead.",
+    "showAllLines": 1200,
+    "lineCycle": {
+      "perLine": 1300,
+      "startAfter": 300,
+      "loop": true,
+      "note": "After the all-lines display, cycle one winning line at a time while idle. The cycle stops the moment the next spin starts. During autoplay and free spins show all lines once, then continue without cycling."
+    },
+    "dimNonWinning": {
+      "tint": "#5a6480",
+      "duration": 200
+    },
+    "symbolAnimation": "win",
+    "inFreeSpins": {
+      "winsOf20xOrMore": "use the large tier (win_large, 1600 ms count-up). The big-win sequence is reserved for the round total, shown once in the outro.",
+      "lineCycle": false
+    }
+  },
+  "bigWin": {
+    "tiers": [
+      {
+        "id": "big",
+        "minBet": 20,
+        "title": "big",
+        "countUp": 4000
+      },
+      {
+        "id": "mega",
+        "minBet": 50,
+        "title": "mega",
+        "countUp": 4000
+      },
+      {
+        "id": "epic",
+        "minBet": 100,
+        "title": "epic",
+        "countUp": 5000
+      }
+    ],
+    "note": "The counter always starts in BIG and climbs. When it passes the next tier's threshold the title upgrades (sprite cues mega_in / epic_in). Each tier's countUp is the time spent inside that tier. Example: a 120x win shows BIG for 4 s (0 -> 50x), MEGA for 4 s (50x -> 100x), EPIC for 5 s (100x -> 120x).",
+    "holdAtEnd": 1800,
+    "skip": {
+      "firstTap": "jump to the final amount and final tier",
+      "secondTap": "dismiss"
+    },
+    "coinShower": {
+      "sprite": "animation/sequences/coin_spin",
+      "ratePerSecond": {
+        "big": 18,
+        "mega": 30,
+        "epic": 45
+      }
+    }
+  },
+  "freeSpins": {
+    "trigger": {
+      "scatterAnimation": "trigger",
+      "soundOnEvent": "trigger_hit",
+      "handleEventOncePerSpin": true,
+      "sound": {
+        "baseGameTrigger": "fs_trigger",
+        "retrigger": "fs_retrigger"
+      },
+      "advanceWhen": "every trigger animation has finished (1.8 s)",
+      "thenHold": 400
+    },
+    "intro": {
+      "panelMinTime": 1200,
+      "autoContinueAfter": 4000,
+      "transition": "dive",
+      "swapOnEvent": "covered",
+      "reducedMotion": "replace the dive with a 300 ms cross-fade; perform the scene swap at its midpoint"
+    },
+    "spinStartDelay": 450,
+    "wildCollect": {
+      "animation": "collect",
+      "releaseEvent": "orb_release",
+      "orbFlight": 480,
+      "orbEase": "sineInOut",
+      "staggerBetweenWilds": 160,
+      "meterAnimation": "bump",
+      "valueChangeEvent": "value_change",
+      "startWhen": "all reels have settled and land animations have finished",
+      "order": "left to right, then top to bottom",
+      "winsShownAfter": "the value_change event of the last orb"
+    },
+    "retrigger": {
+      "bannerTime": 1800,
+      "sound": "fs_retrigger"
+    },
+    "outro": {
+      "panelMinTime": 1500,
+      "autoContinueAfter": 5000,
+      "transition": "surface",
+      "swapOnEvent": "covered",
+      "reducedMotion": "replace the surface transition with a 300 ms cross-fade; perform the scene swap at its midpoint"
+    },
+    "maxWin": {
+      "sound": "max_win",
+      "hold": 3000,
+      "message": "messages.maxWin (not the win equation)",
+      "creditOnlyUpToCap": true,
+      "noRetriggerOnCappedSpin": true
+    },
+    "display": {
+      "winField": "round.totalWin so far (the triggering spin plus every free spin), counting up by each spin's credited win",
+      "outroTotal": "round.totalWin",
+      "bigWinJudgedOn": "round.totalWin"
+    }
+  },
+  "autoplay": {
+    "options": [
+      10,
+      25,
+      50,
+      100
+    ],
+    "delayBetweenSpins": 350,
+    "countConsumedBy": "paid spins only; free spins never reduce the count",
+    "stopOn": {
+      "featureStarts": "optional setting; checked when a paid spin awards free spins. The feature always plays out; autoplay does not resume afterwards.",
+      "singleWinAbove": "optional amount; compared with round.totalWin of the round that has just completed",
+      "balanceBelow": "optional amount; compared with the settled balance before the next paid spin",
+      "error": "always"
+    }
+  },
+  "idle": {
+    "symbolIdleAnimations": "wild and scatter only",
+    "ambientBubbles": {
+      "ratePerSecond": 0.6,
+      "note": "fx_bubble sprites rising slowly behind the reel panel"
+    }
+  },
+  "audio": {
+    "musicFade": 600,
+    "duckMusicDuringBigWin": 0.35,
+    "duckMusicDuringFeatureIntro": 0.4,
+    "note": "See audio/audio-manifest.json for per-sound mix volumes."
+  }
+}

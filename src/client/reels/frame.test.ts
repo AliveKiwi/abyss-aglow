@@ -50,7 +50,7 @@ function cacheArtwork() {
   })
 }
 
-// Created by AA-050. Modified by AA-051, AA-055.
+// Created by AA-050. Modified by AA-051, AA-055, AA-059.
 test('rotating switches the sea and logo and keeps the panel behind the same frame', async () => {
   cacheArtwork()
   const background = new Container()
@@ -88,7 +88,8 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
 
   arrange('landscape')
   expect(background.children).toHaveLength(1)
-  expect(game.children).toHaveLength(6)
+  expect(game.children).toHaveLength(7)
+  expect(game.getChildIndex(reels.moving)).toBeLessThan(game.getChildIndex(frame))
   expect(logo).toMatchObject({ width: 600, height: 95.5 })
   expect(frame.scale).toMatchObject({ x: 1, y: 1 })
   background.destroy({ children: true })

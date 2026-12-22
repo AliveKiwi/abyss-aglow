@@ -4,6 +4,8 @@ import { createPixiApp, mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
 import { createBetControl } from './controls/bet'
 import strings from './data/strings.en.json' with { type: 'json' }
+import { createMotionClock } from './motion/clock'
+import { createReelMotion } from './reels/start'
 import { createReelWindow } from './reels/window'
 import { connectSpin } from './round/request'
 import { showBalance } from './session/balance'
@@ -17,7 +19,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -35,8 +37,9 @@ void showBalance(view, async report => {
   const result = await session
   if (result.status === 'ready') {
     const reels = await createReelWindow()
-    // Callback created by AA-051.
-    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels))
+    const clock = createMotionClock()
+    // Callback created by AA-051. Modified by AA-059.
+    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock))
     const bet = createBetControl({
       label: document.getElementById('bet-label')!,
       amount: document.getElementById('bet-amount')!,
@@ -45,6 +48,7 @@ void showBalance(view, async report => {
     }, result.session)
     document.getElementById('win-label')!.textContent = strings.ui.win
     connectSpin({
+      motion: createReelMotion(clock, reels),
       button: document.querySelector<HTMLButtonElement>('#spin')!,
       keys: document.body,
       amount: view.amount,

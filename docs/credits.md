@@ -84,3 +84,9 @@ The [sprite durations, loops and named cues](../src/client/data/motion.json)
 are an unchanged copy of `animation/motion.json` from the Abyss Aglow
 studio handoff. The [browser clock](../src/client/motion/clock.ts) reads
 these times in milliseconds.
+
+## Presentation timings
+
+[Presentation settings](../src/client/data/presentation.json) come from
+`gdd/presentation.json` in the Abyss Aglow studio handoff. The normal reel
+start uses design pixels, milliseconds and pixels per second.

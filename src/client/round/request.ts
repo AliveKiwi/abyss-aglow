@@ -2,11 +2,13 @@ import type { InitReply } from '../../protocol/init'
 import type { SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
 import strings from '../data/strings.en.json' with { type: 'json' }
+import type { createReelMotion } from '../reels/start'
 import { createPresentation, type ResultView } from './present'
 
 type SpinView = ResultView & {
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel'>
   keys: EventTarget
+  motion?: ReturnType<typeof createReelMotion>
 }
 
 const doubleTapMs = 350
@@ -30,7 +32,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054. */
+/** Created by AA-053. Modified by AA-054, AA-059. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -48,7 +50,7 @@ export function connectSpin(
 
   const presentation = createPresentation(view, session, lock)
 
-  /** Created by AA-053. Modified by AA-054. */
+  /** Created by AA-053. Modified by AA-054, AA-059. */
   async function spin(tap?: Event) {
     // Touch input can report two single clicks even when the server answers between taps.
     if (tap && ((tap as MouseEvent).detail > 1 || tap.timeStamp - lastTap < doubleTapMs)) return
@@ -57,8 +59,13 @@ export function connectSpin(
     if (tap) lastTap = tap.timeStamp
     try {
       const body = { sessionId: session.sessionId, requestId: crypto.randomUUID(), lineBet }
-      presentation.present(await postSpin(body, request))
+      view.motion?.start()
+      const reply = await postSpin(body, request)
+      if ('error' in reply) view.motion?.cancel()
+      else view.motion?.finish(reply.spin)
+      presentation.present(reply)
     } catch {
+      view.motion?.cancel()
       presentation.fail()
     }
   }

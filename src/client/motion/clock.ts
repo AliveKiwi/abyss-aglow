@@ -6,7 +6,7 @@ type Timing = {
   cues?: Record<string, number>
 }
 
-/** Created by AA-057. */
+/** Created by AA-057. Modified by AA-059. */
 export function createMotionClock() {
   const active = new Set<(deltaMs: number) => void>()
 
@@ -62,5 +62,12 @@ export function createMotionClock() {
     }
   }
 
-  return { play, advance }
+  /** Created by AA-059. */
+  function onFrame(step: (deltaMs: number) => void) {
+    active.add(step)
+    // Callback created by AA-059.
+    return () => { active.delete(step) }
+  }
+
+  return { play, advance, onFrame }
 }

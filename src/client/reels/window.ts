@@ -4,10 +4,11 @@ import type { PaidSpin } from '../../protocol/round'
 import layout from '../data/layout.json' with { type: 'json' }
 import { createHighlights } from '../wins/highlight'
 import { type Orientation, reelLayout } from './frame'
+import { createStrip } from './strip'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. Modified by AA-055. */
+/** Created by AA-051. Modified by AA-055, AA-059. */
 export async function createReelWindow() {
   const { Assets, Container, Sprite } = await import('pixi.js')
   const layer = new Container({ label: 'symbols', visible: false })
@@ -25,9 +26,14 @@ export async function createReelWindow() {
   }
 
   const highlights = await createHighlights(cells)
+  const moving = new Container({ label: 'moving' })
+  // Callback created by AA-059.
+  const strips = await Promise.all(math.reelSets.base.map((_, i) => createStrip(i, 'base')))
+  for (const strip of strips) moving.addChild(strip.layer).visible = false
 
-  /** Created by AA-051. Modified by AA-055. */
+  /** Created by AA-051. Modified by AA-055, AA-059. */
   function arrange(orientation: Orientation) {
+    for (const strip of strips) strip.arrange(orientation)
     const { cellCenter } = reelLayout(orientation)
     const { displayScaleOfCell, textureSize } = layout.symbols
     const scale = layout[orientation].reels.cell * displayScaleOfCell / textureSize
@@ -52,5 +58,5 @@ export async function createReelWindow() {
     layer.visible = true
   }
 
-  return { layer, arrange, paint, highlights }
+  return { layer, arrange, paint, highlights, moving, strips, cells }
 }
