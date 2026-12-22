@@ -7,6 +7,8 @@ import { openAudio } from './audio/output'
 import { createBetControl } from './controls/bet'
 import { createTurbo } from './controls/turbo'
 import strings from './data/strings.en.json' with { type: 'json' }
+import { createHudControls } from './deep-dive/hud-controls'
+import { createHudLayer } from './deep-dive/hud-view'
 import { createIntroLayer } from './deep-dive/intro-view'
 import { createTransitionLayer } from './deep-dive/transition-view'
 import { createMotionClock } from './motion/clock'
@@ -20,7 +22,7 @@ import { createBigWinLayer } from './wins/big-win-view'
 import { createWinCounter } from './wins/counter'
 
 document.title = getGameTitle()
-const { play, musicLevel, music, prepare } = connectMixer(document, openAudio)
+const { play, musicLevel, music, prepare, setMuted } = connectMixer(document, openAudio)
 
 const view = {
   label: document.getElementById('balance-label')!,
@@ -28,7 +30,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -51,8 +53,18 @@ void showBalance(view, async report => {
     const controls = document.getElementById('game')!
     const intro = await createIntroLayer(controls)
     const water = await createTransitionLayer(controls)
-    // Callback created by AA-051. Modified by AA-059, AA-073, AA-078, AA-079.
-    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, overlay, intro, water))
+    const hud = await createHudLayer(clock, createHudControls(controls, setMuted))
+    const saved = result.session.round
+    if (saved?.freeSpins && !saved.complete) {
+      try {
+        await Promise.all([water.load(), hud.load()])
+      } catch (error) {
+        console.error(error)
+        return { status: 'error', message: strings.errors.artwork }
+      }
+    }
+    // Callback created by AA-051. Modified by AA-059, AA-073, AA-078, AA-079, AA-080.
+    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, hud, overlay, intro, water))
     // Keep the base game playable if a celebration image cannot load.
     const bigWinReady = overlay.load(controls)
       // Callback created by AA-073.
@@ -86,11 +98,11 @@ void showBalance(view, async report => {
       trigger: { clock, play, highlights: reels.highlights },
       intro: { ...intro.view, musicLevel },
       transition: {
-        reels, clock, music, play, draw: water.draw,
-        /** Created by AA-079. */
+        reels, clock, music, play, draw: water.draw, hud: hud.view,
+        /** Created by AA-079. Modified by AA-080. */
         async prepare() {
           try {
-            await Promise.all([water.load(), prepare('fs_intro_dive'), prepare('mus_freespins_loop')])
+            await Promise.all([water.load(), hud.load(), prepare('fs_intro_dive'), prepare('mus_freespins_loop')])
             return true
           } catch (error) {
             // A failed download cannot undo a confirmed spin. Leave the award pending on its original screen.

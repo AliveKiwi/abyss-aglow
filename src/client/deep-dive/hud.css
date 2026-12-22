@@ -1,0 +1,56 @@
+/* The same two live values are painted in the canvas and announced as outputs. */
+#feature-readouts {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#feature-info {
+  box-sizing: border-box;
+  width: min(35rem, 92vw);
+  max-height: 88dvh;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border-radius: 1.5rem;
+  border: 3px solid #f6cc73;
+  box-shadow: inset 0 0 0 3px #0a1f39, inset 0 0 0 4px #3c879b;
+  background: linear-gradient(#102c4a, #040d23);
+  color: #edfaff;
+  font: 500 clamp(0.94rem, 2.1vh, 1.1rem)/1.45 system-ui, sans-serif;
+}
+
+#feature-info::backdrop {
+  background: #01091cca;
+}
+
+#feature-info h2 {
+  color: #ffe6a8;
+  font-size: 1.18em;
+  margin: 0.3em 0 1em;
+}
+
+#feature-info ul {
+  padding-left: 1.3em;
+  text-align: left;
+}
+
+#feature-info li {
+  margin-block: 0.55em;
+}
+
+#feature-info li::marker {
+  color: #6af8ff;
+}
+
+#feature-info button {
+  min-height: 44px;
+  padding-inline: 2.5rem;
+  background: linear-gradient(#0e8295, #065364);
+  color: white;
+  border: 2px solid #f6cc73;
+  border-radius: 2rem;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}

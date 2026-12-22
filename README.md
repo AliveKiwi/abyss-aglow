@@ -111,6 +111,9 @@ sound start once for three, four and five Scatters. They compare the
 using the keyboard or waiting for the panel to close buys no extra spin.
 They delay the background and the music separately, check that the dive
 waits for each and compare both layouts after the scene changes.
+The tests also compare a four-Scatter trigger with a saved round, fitting
+×1 and ×123 inside the same meter in landscape and portrait. They check
+that Sound and Info work while the bet and Spin stay locked.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -223,8 +226,13 @@ At 800 ms, water covers the reels while the browser switches the background,
 reel strips and music. At 1,800 ms, the original symbols are visible in
 Deep Dive and the message below them shows the pending free spins.
 If a required download fails, the original scene stays visible with the award pending.
-The award stays in the round until it ends. Reloading
-shows the saved round total and keeps the paid controls locked.
+
+The [Lure Multiplier and free-spin counter](docs/walkthroughs/AA-080.md)
+show ×1 and 0/15 after four Scatters, even if a Wild landed on the paid spin.
+The counter reads **played / awarded**. Reloading an open feature restores
+the saved multiplier, count and whole round WIN. Between spins, **Sound**
+mutes or restores audio for this page and **Info** opens the Deep Dive rules.
+Close them with **CLOSE** or Escape. The paid controls stay locked.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
 on a temporary server. Playing free spins in the browser comes later.
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { withOneFreeSpinLeft } from '../fixtures/saved-feature'
 import { rotate, withFreshGame } from './game'
 
 declare global {
@@ -74,13 +75,77 @@ async function watchTrigger(page: Page) {
   }
 }
 
+/** Created by AA-080. */
+async function checkHud(page: Page, multiplier: string, counter: string, win: string) {
+  await expect(page.getByRole('status', { name: 'LURE MULTIPLIER' })).toHaveText(multiplier)
+  await expect(page.getByRole('status', { name: 'FREE SPINS', exact: true })).toHaveText(counter)
+  await expect(page.getByRole('status', { name: 'WIN' })).toHaveText(win)
+  for (const name of ['Spin', 'Decrease bet', 'Increase bet', 'Turbo']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
+  }
+  await expect(page.getByRole('button', { name: /autoplay|menu/i })).toHaveCount(0)
+  for (const name of ['Sound', 'Info']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeEnabled()
+  }
+}
+
+// Created by AA-080.
+test('a saved x123 fits both layouts with live Sound and Info and no paid input', async ({ page }) => {
+  const session = withOneFreeSpinLeft()
+  session.round!.freeSpins!.multiplier = 123
+  let spins = 0
+  // Callback created by AA-080.
+  page.on('request', request => {
+    if (/\/api\/(free)?spin$/.test(request.url())) spins++
+  })
+  const sounds = await watchTrigger(page)
+  // Callback created by AA-080.
+  await page.route('**/api/init', route => route.fulfill({ json: session }))
+  // Callback created by AA-080.
+  await withFreshGame([], async url => {
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.goto(url)
+    await checkHud(page, 'x123', '9/10', '$3.50')
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    await page.clock.fastForward(1_000)
+    await expect(page).toHaveScreenshot('hud-saved-landscape.png')
+    await rotate(page, 540, 960)
+    await checkHud(page, 'x123', '9/10', '$3.50')
+    await expect(page).toHaveScreenshot('hud-saved-portrait.png')
+    const sound = page.getByRole('button', { name: 'Sound' })
+    await sound.tap()
+    await expect(sound).toHaveAttribute('aria-pressed', 'false')
+    await expect.poll(sounds).toEqual(['mus_freespins_loop'])
+    await sound.press('Space')
+    await expect(sound).toHaveAttribute('aria-pressed', 'true')
+    const info = page.getByRole('button', { name: 'Info' })
+    await info.tap()
+    const rules = page.getByRole('dialog')
+    await expect(rules).toContainText('The Lure Multiplier starts at x1')
+    await rules.getByRole('button', { name: 'CLOSE' }).click()
+    await expect(rules).toBeHidden()
+    await info.press('Enter')
+    await expect(rules).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(rules).toBeHidden()
+    await page.touchscreen.tap(492, 734)
+    await page.touchscreen.tap(270, 855)
+    await page.keyboard.press('Space')
+    await page.clock.fastForward(1_000)
+    await expect(page.getByRole('status', { name: 'TOTAL BET' })).toHaveText('$1.00')
+    await checkHud(page, 'x123', '9/10', '$3.50')
+    expect(await sounds()).toEqual(['mus_freespins_loop'])
+    expect(spins).toBe(0)
+  })
+})
+
 for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_3', count: 3, win: '$2.00', award: 10, portrait: false },
   { id: 'base_trigger_3_early', count: 3, win: '$2.00', award: 10, portrait: true },
   { id: 'base_trigger_4', count: 4, win: '$10.00', award: 15, portrait: true },
   { id: 'base_trigger_5', count: 5, win: '$50.00', award: 25, portrait: false },
 ]) {
-  // Created by AA-077. Modified by AA-078, AA-079.
+  // Created by AA-077. Modified by AA-078, AA-079, AA-080.
   test(`${id} plays one trigger and dives after awarding ${award} spins with paid controls locked`, async ({ page }, info) => {
     const sounds = await watchTrigger(page)
     const trigger = ['mus_base_loop', 'fs_trigger']
@@ -101,7 +166,7 @@ for (const { id, count, win, award, portrait } of [
     page.on('request', request => {
       if (request.url().endsWith('/api/spin')) requests++
     })
-    // Callback created by AA-077. Modified by AA-078, AA-079.
+    // Callback created by AA-077. Modified by AA-078, AA-079, AA-080.
     await withFreshGame([id], async url => {
       await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
       await page.goto(url)
@@ -180,6 +245,7 @@ for (const { id, count, win, award, portrait } of [
       await page.screenshot({ path: info.outputPath('diving.jpg'), quality: 90 })
       await page.clock.fastForward(350)
       expect(await sounds()).toEqual(dive)
+      await expect(page.getByRole('status', { name: 'LURE MULTIPLIER' })).toBeHidden()
       await page.clock.fastForward(50)
       await expect.poll(sounds).toEqual(deep)
       if (lastReel) await expect(page).toHaveScreenshot('dive-covered.png')
@@ -188,11 +254,14 @@ for (const { id, count, win, award, portrait } of [
       await expect(message).toHaveText(`DEEP DIVE · ${award} FREE SPINS PENDING`)
       await page.clock.fastForward(32)
       await page.screenshot({ path: info.outputPath('pending.jpg'), quality: 90 })
-      if (lastReel) {
-        await expect(page).toHaveScreenshot('dive-landscape.png')
+      await checkHud(page, 'x1', '0/' + award, win)
+      if (lastReel || count === 4) {
+        if (count === 4) await expect(page).toHaveScreenshot('hud-trigger-landscape.png')
         await rotate(page, 540, 960)
-        await expect(page).toHaveScreenshot('dive-portrait.png')
+        await checkHud(page, 'x1', '0/' + award, win)
+        if (count === 4) await expect(page).toHaveScreenshot('hud-trigger-portrait.png')
       }
+      await page.keyboard.press('Space')
       await page.clock.fastForward(5_000)
       expect(await levels()).toEqual([0.4, 1])
       await expect(spin).toBeDisabled()

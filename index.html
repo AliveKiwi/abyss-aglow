@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="/src/client/session/balance.css">
     <link rel="stylesheet" href="/src/client/controls/buttons.css">
     <link rel="stylesheet" href="/src/client/controls/bet.css">
+    <link rel="stylesheet" href="/src/client/deep-dive/hud.css">
     <title></title>
   </head>
   <body>
@@ -31,6 +32,17 @@
       <div id="spin-message" role="status"></div>
       <button type="button" id="big-win-skip" hidden></button>
       <button type="button" id="feature-intro" hidden disabled></button>
+      <div id="feature-readouts" hidden>
+        <output id="lure-multiplier"></output>
+        <output id="free-spins-count"></output>
+      </div>
+      <button type="button" id="sound" hidden disabled></button>
+      <button type="button" id="info" aria-haspopup="dialog" hidden disabled></button>
+      <dialog id="feature-info" aria-labelledby="feature-heading">
+        <h2 id="feature-heading"></h2>
+        <ul></ul>
+        <form method="dialog"><button autofocus></button></form>
+      </dialog>
     </main>
     <script type="module" src="/src/client/main.ts"></script>
   </body>

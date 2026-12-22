@@ -2,7 +2,7 @@ import clips from '../data/audio.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import { filesFor, type AudioOutput, type Sound } from './mixer'
 
-/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079. */
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080. */
 export function openAudio(): AudioOutput {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -10,7 +10,9 @@ export function openAudio(): AudioOutput {
   const buses: Record<string, GainNode> = {
     music: context.createGain(), ambience: context.createGain(), sfx: context.createGain(),
   }
-  for (const bus of Object.values(buses)) bus.connect(context.destination)
+  const master = context.createGain()
+  master.connect(context.destination)
+  for (const bus of Object.values(buses)) bus.connect(master)
   // Keep the scene loop running in place while the celebration plays over it.
   const sceneMusic = context.createGain()
   sceneMusic.connect(buses.music)
@@ -110,5 +112,10 @@ export function openAudio(): AudioOutput {
     fade(sceneMusic.gain, level, presentation.audio.musicFade)
   }
 
-  return { play, musicLevel, prepare }
+  /** Created by AA-080. */
+  function setMuted(muted: boolean) {
+    master.gain.setValueAtTime(muted ? 0 : 1, context.currentTime)
+  }
+
+  return { play, musicLevel, prepare, setMuted }
 }

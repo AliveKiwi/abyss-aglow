@@ -200,3 +200,14 @@ The dive sound ([Ogg](../public/assets/audio/sfx/fs_intro_dive.ogg),
 `audio/sfx/` and `audio/music/`. All nine files are unchanged.
 The studio audio manifest gives the one-shot effect a level of 0.9
 and the looping music a level of 0.6.
+
+AA-080 adds the [Lure meter](../public/assets/art/props/lure_meter.png),
+[counter plate](../public/assets/art/ui/panels/plate_counter.png),
+[Sound on](../public/assets/art/ui/icons/icon_sound_on.png),
+[Sound off](../public/assets/art/ui/icons/icon_sound_off.png) and
+[Info](../public/assets/art/ui/icons/icon_info.png) from the studio handoff's
+`art/props/`, `art/ui/panels/` and `art/ui/icons/`. The [aqua font description](../public/assets/art/fonts/abyss_aqua.fnt)
+and [character image](../public/assets/art/fonts/abyss_aqua.png) come from
+`art/fonts/`. The studio rendered the font from Lato by Łukasz Dziedzic
+under the [SIL Open Font License](../public/assets/art/fonts/OFL.txt).
+All seven files are unchanged.
