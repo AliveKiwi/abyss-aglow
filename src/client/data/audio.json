@@ -209,6 +209,13 @@
     "ogg": "/assets/audio/sfx/fs_intro_dive.ogg",
     "m4a": "/assets/audio/sfx/fs_intro_dive.m4a"
   },
+  "multiplier_wisp": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.6,
+    "ogg": "/assets/audio/sfx/multiplier_wisp.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_wisp.m4a"
+  },
   "mus_freespins_loop": {
     "bus": "music",
     "loop": true,

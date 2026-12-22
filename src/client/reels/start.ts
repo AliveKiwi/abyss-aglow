@@ -27,7 +27,7 @@ export function startAt(reel: number, elapsedMs: number, quick = false) {
   return { distance: accelerating + cruising - (quick ? 0 : windUp.distance), speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
@@ -145,5 +145,5 @@ export function createReelMotion(
     })
   }
 
-  return { start, cancel, finish, slam }
+  return { start, cancel, finish, slam, whenLanded: specials.whenLanded }
 }

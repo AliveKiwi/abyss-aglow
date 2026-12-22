@@ -7,6 +7,7 @@ import { openAudio } from './audio/output'
 import { createBetControl } from './controls/bet'
 import { createTurbo } from './controls/turbo'
 import strings from './data/strings.en.json' with { type: 'json' }
+import { createLureFlight } from './deep-dive/collect-view'
 import { createHudControls } from './deep-dive/hud-controls'
 import { createHudLayer } from './deep-dive/hud-view'
 import { createIntroLayer } from './deep-dive/intro-view'
@@ -30,7 +31,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -54,10 +55,12 @@ void showBalance(view, async report => {
     const intro = await createIntroLayer(controls)
     const water = await createTransitionLayer(controls)
     const hud = await createHudLayer(clock, createHudControls(controls, setMuted))
+    const flight = await createLureFlight(hud.layer)
+    const motion = createReelMotion(clock, reels, { play })
     const saved = result.session.round
     if (saved?.freeSpins && !saved.complete) {
       try {
-        await Promise.all([water.load(), hud.load()])
+        await Promise.all([water.load(), hud.load(), flight.load()])
       } catch (error) {
         console.error(error)
         return { status: 'error', message: strings.errors.artwork }
@@ -79,7 +82,8 @@ void showBalance(view, async report => {
     document.getElementById('win-label')!.textContent = strings.ui.win
     connectSpin({
       turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
-      motion: createReelMotion(clock, reels, { play }),
+      motion,
+      collect: { clock, play, cells: reels.cells, meter: hud.meter, draw: flight.draw, whenLanded: motion.whenLanded },
       button: document.querySelector<HTMLButtonElement>('#spin')!,
       keys: document.body,
       amount: view.amount,
@@ -99,10 +103,12 @@ void showBalance(view, async report => {
       intro: { ...intro.view, musicLevel },
       transition: {
         reels, clock, music, play, draw: water.draw, hud: hud.view,
-        /** Created by AA-079. Modified by AA-080. */
+        /** Created by AA-079. Modified by AA-080, AA-082. */
         async prepare() {
           try {
-            await Promise.all([water.load(), hud.load(), prepare('fs_intro_dive'), prepare('mus_freespins_loop')])
+            await Promise.all([
+              water.load(), hud.load(), flight.load(), prepare('fs_intro_dive'), prepare('mus_freespins_loop'),
+            ])
             return true
           } catch (error) {
             // A failed download cannot undo a confirmed spin. Leave the award pending on its original screen.

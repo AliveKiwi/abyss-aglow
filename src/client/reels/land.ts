@@ -8,7 +8,7 @@ const pitches = [
   'scatter_land_1', 'scatter_land_2', 'scatter_land_3', 'scatter_land_4', 'scatter_land_5',
 ] as const
 
-/** Created by AA-064. Modified by AA-068. */
+/** Created by AA-064. Modified by AA-068, AA-082. */
 export function createLandings(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
   let count = 0
   const resets = new Set<() => void>()
@@ -72,5 +72,20 @@ export function createLandings(clock: ReturnType<typeof createMotionClock>, view
     for (const restore of resets) restore()
   }
 
-  return { hit, reset }
+  /** Created by AA-082. */
+  function whenLanded() {
+    if (!resets.size) return
+    // The last Wild or Scatter can still be pulsing on the settled pictures.
+    // Callback created by AA-082.
+    return new Promise<void>(resolve => {
+      // Callback created by AA-082.
+      const detach = clock.onFrame(() => {
+        if (resets.size) return
+        detach()
+        resolve()
+      })
+    })
+  }
+
+  return { hit, reset, whenLanded }
 }

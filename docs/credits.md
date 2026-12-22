@@ -211,3 +211,11 @@ and [character image](../public/assets/art/fonts/abyss_aqua.png) come from
 `art/fonts/`. The studio rendered the font from Lato by Łukasz Dziedzic
 under the [SIL Open Font License](../public/assets/art/fonts/OFL.txt).
 All seven files are unchanged.
+
+AA-082 uses the [lure orb](../public/assets/art/fx/fx_lure_orb.png)
+and [wisp](../public/assets/art/fx/fx_wisp.png) from the studio handoff's
+`art/fx/` folder. The flight sound comes from `audio/sfx/` in
+[Ogg](../public/assets/audio/sfx/multiplier_wisp.ogg) and
+[M4A](../public/assets/audio/sfx/multiplier_wisp.m4a). All four files are
+unchanged. The studio audio manifest sets the volume to 0.6 with looping
+off. Section 11 of the design document specifies the gold trail and curve.

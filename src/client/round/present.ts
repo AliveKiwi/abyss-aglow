@@ -2,6 +2,7 @@ import type { InitReply } from '../../protocol/init'
 import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
+import { playCollect, type CollectView } from '../deep-dive/collect'
 import { hudValues, type Feature } from '../deep-dive/hud'
 import { showIntro, type IntroView } from '../deep-dive/intro'
 import { waitForFreeSpin, type FreeTurn } from '../deep-dive/loop'
@@ -28,12 +29,13 @@ export type ResultView = {
   trigger?: TriggerView
   intro?: IntroView
   transition?: TransitionView
+  collect?: CollectView
   cycle?: CycleView
 }
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
 ) {
@@ -122,7 +124,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -141,6 +143,9 @@ export function createPresentation(
     const message = quiet ? '' : resultMessage(round, spin.type === 'free' ? round.totalWin : spin.win)
     view.paint(spin.window)
     if (spin.type === 'free' && round.freeSpins) {
+      if (view.collect && spin.wildPositions.length === 1) {
+        await playCollect(view.collect, spin.wildPositions[0])
+      }
       // The counter already ticked at launch. Refresh only a changed meter or award.
       const { multiplier, awarded } = round.freeSpins
       if (multiplier !== beforeFreeSpin?.multiplier || awarded !== beforeFreeSpin?.awarded) {

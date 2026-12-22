@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { playFeatureTurn, withOneFreeSpinLeft } from '../fixtures/saved-feature'
+import { playFeatureTurn, startFeature, withOneFreeSpinLeft } from '../fixtures/saved-feature'
 import { rotate, withFreshGame } from './game'
 
 declare global {
@@ -29,10 +29,10 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. Modified by AA-079. */
+/** Created by AA-077. Modified by AA-079, AA-082. */
 async function watchTrigger(page: Page) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079.
+  // Callback created by AA-077. Modified by AA-079, AA-082.
   await page.addInitScript(() => {
     window.sceneAudio = []
     const files = new WeakMap<ArrayBuffer, string>()
@@ -41,10 +41,10 @@ async function watchTrigger(page: Page) {
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
     const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079. */
+    /** Created by AA-077. Modified by AA-079, AA-082. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
-      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop)\./)?.[1]
+      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp)\./)?.[1]
       if (id) files.set(bytes, id)
       return bytes
     }
@@ -89,28 +89,35 @@ async function checkHud(page: Page, multiplier: string, counter: string, win: st
   }
 }
 
-// Created by AA-080. Modified by AA-081.
-test('a saved x123 fits both layouts with live Sound and Info and no paid input', async ({ page }) => {
-  const session = withOneFreeSpinLeft()
-  session.round!.freeSpins!.multiplier = 123
+/** Created by AA-082. */
+async function serveFeature(page: Page, session: ReturnType<typeof startFeature>, scenario: string) {
   let spins = 0
   // Callback created by AA-080.
   page.on('request', request => {
     if (/\/api\/(free)?spin$/.test(request.url())) spins++
   })
-  const sounds = await watchTrigger(page)
   // Callback created by AA-080.
   await page.route('**/api/init', route => route.fulfill({ json: session }))
-  // Callback created by AA-081.
+  // Callback created by AA-081. Modified by AA-082.
   await page.route('**/api/freespin', route => {
     const { requestId, roundId } = route.request().postDataJSON()
-    const result = playFeatureTurn(session, roundId, 'free_no_win_no_wild')
+    const result = playFeatureTurn(session, roundId, scenario)
     return route.fulfill({ json: { ...result, requestId } })
   })
-  // Callback created by AA-080. Modified by AA-081.
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+  // Callback created by AA-082.
+  return () => spins
+}
+
+// Created by AA-080. Modified by AA-081, AA-082.
+test('a saved x123 fits both layouts with live Sound and Info and no paid input', async ({ page }) => {
+  const session = withOneFreeSpinLeft()
+  session.round!.freeSpins!.multiplier = 123
+  const sounds = await watchTrigger(page)
+  const spins = await serveFeature(page, session, 'free_no_win_no_wild')
+  // Callback created by AA-080. Modified by AA-081, AA-082.
   await withFreshGame([], async url => {
-    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
-    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
     await page.goto(url)
     await checkHud(page, 'x123', '9/10', '$3.50')
     const info = page.getByRole('button', { name: 'Info' })
@@ -119,7 +126,7 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
     await expect(rules).toContainText('The Lure Multiplier starts at x1')
     await page.clock.fastForward(1_000)
     await expect(rules).toBeVisible()
-    expect(spins).toBe(0)
+    expect(spins()).toBe(0)
     await rules.getByRole('button', { name: 'CLOSE' }).click()
     await expect(rules).toBeHidden()
     await page.clock.runFor(32)
@@ -143,7 +150,7 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
     await expect(page.getByRole('status', { name: 'TOTAL BET' })).toHaveText('$1.00')
     await checkHud(page, 'x123', '9/10', '$3.50')
     expect(await sounds()).toEqual(['mus_freespins_loop'])
-    expect(spins).toBe(0)
+    expect(spins()).toBe(0)
     const final = page.waitForResponse('**/api/freespin')
     await page.clock.fastForward(450)
     await (await final).finished()
@@ -155,9 +162,48 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
     await expect(page.locator('#spin-message')).toHaveText('YOU WON $3.50')
     await page.clock.fastForward(5_000)
     await expect(page.getByRole('button', { name: 'Spin', exact: true })).toBeDisabled()
-    expect(spins).toBe(1)
+    expect(spins()).toBe(1)
   })
 })
+
+for (const orientation of ['landscape', 'portrait']) {
+  // Created by AA-082.
+  test(`a losing Wild sends its lure to the ${orientation} meter before the next spin`, async ({ page }, info) => {
+    const session = startFeature('base_trigger_4')
+    const sounds = await watchTrigger(page)
+    const spins = await serveFeature(page, session, 'free_wild_no_win')
+    // Callback created by AA-082.
+    await withFreshGame([], async url => {
+      if (orientation === 'portrait') await page.setViewportSize({ width: 540, height: 960 })
+      await page.goto(url)
+      await checkHud(page, 'x1', '0/15', '$10.00')
+      await page.keyboard.press('Tab')
+      await page.clock.runFor(32)
+      const first = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      await (await first).finished()
+      await expect.poll(sounds).toEqual(['mus_freespins_loop'])
+      await page.clock.fastForward(2_400)
+      await expect(page.getByRole('button', { name: 'Spin', exact: true })).toBeDisabled()
+      await page.clock.fastForward(288)
+      expect(await sounds()).toEqual(['mus_freespins_loop'])
+      await page.clock.fastForward(32)
+      await expect.poll(sounds).toEqual(['mus_freespins_loop', 'multiplier_wisp'])
+      await page.screenshot({ path: info.outputPath('release.jpg'), quality: 92 })
+      await page.clock.fastForward(220)
+      await expect(page.locator('#lure-multiplier')).toHaveText('x1')
+      await expect(page.locator('#win-amount')).toHaveText('$10.00')
+      await expect(page).toHaveScreenshot(`lure-${orientation}.png`)
+      await page.clock.fastForward(240)
+      await page.screenshot({ path: info.outputPath('arrival.jpg'), quality: 92 })
+      await page.clock.fastForward(144)
+      await checkHud(page, 'x2', '1/15', '$10.00')
+      await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
+      expect(await sounds()).toEqual(['mus_freespins_loop', 'multiplier_wisp'])
+      expect(spins()).toBe(1)
+    })
+  })
+}
 
 for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_3', count: 3, win: '$2.00', award: 10, portrait: false },
