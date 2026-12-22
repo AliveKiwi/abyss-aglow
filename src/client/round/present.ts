@@ -1,3 +1,4 @@
+import type { ReplayStep } from '../../protocol/history'
 import type { InitReply } from '../../protocol/init'
 import type { createAutoplay } from '../controls/autoplay'
 import type { PaidSpin, Round } from '../../protocol/round'
@@ -43,20 +44,11 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098. */
-export function createPresentation(
-  view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
-  request: typeof fetch = fetch,
-) {
-  const format = createMoneyFormatter(session.currency)
-  let confirmedBalance = session.balance
-  let confirmedWin = session.round?.totalWin ?? 0
-  let beforeFreeSpin: Feature | null = null
-  const latest = session.round?.spins.at(-1)
-  let confirmedCells = latest ? winningCells(latest) : new Set<number>()
-  let preview = confirmedBalance
-  let phase: Phase
-  let cancelCycle: (() => void) | undefined
+export type ResultDisplay = Pick<ResultView, 'paint' | 'highlight' | 'win' | 'message'>
+
+/** Created by AA-100. */
+export function createResultDisplay(view: ResultDisplay, { currency, settings }: Pick<InitReply, 'currency' | 'settings'>) {
+  const format = createMoneyFormatter(currency)
 
   /** Created by AA-054. Modified by AA-084. */
   function resultMessage(round: Round, win: number) {
@@ -70,13 +62,6 @@ export function createPresentation(
       : strings.messages.featurePending.replace('{count}', String(remaining))
   }
 
-  /** Created by AA-054. Modified by AA-071, AA-080. */
-  function enter(next: Phase) {
-    phase = next
-    lock(phase)
-    view.transition?.hud?.betweenSpins(phase === 'featurePending')
-  }
-
   /** Created by AA-071. Modified by AA-073, AA-074. */
   function showWin(value: number, title?: BigWinTitle) {
     if (title) {
@@ -86,6 +71,39 @@ export function createPresentation(
     const text = format(value)
     view.win.textContent = text
     return text
+  }
+
+  /** Created by AA-100. */
+  function open({ spin, round }: ReplayStep) {
+    const plan = planWin(spin, round, settings)
+    const message = plan.quiet ? '' : resultMessage(round, spin.type === 'free' ? round.totalWin : spin.win)
+    view.paint(spin.window)
+    return { ...plan, message }
+  }
+
+  return { open, resultMessage, showWin, format }
+}
+
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100. */
+export function createPresentation(
+  view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
+  request: typeof fetch = fetch,
+) {
+  const { open, resultMessage, showWin, format } = createResultDisplay(view, session)
+  let confirmedBalance = session.balance
+  let confirmedWin = session.round?.totalWin ?? 0
+  let beforeFreeSpin: Feature | null = null
+  const latest = session.round?.spins.at(-1)
+  let confirmedCells = latest ? winningCells(latest) : new Set<number>()
+  let preview = confirmedBalance
+  let phase: Phase
+  let cancelCycle: (() => void) | undefined
+
+  /** Created by AA-054. Modified by AA-071, AA-080. */
+  function enter(next: Phase) {
+    phase = next
+    lock(phase)
+    view.transition?.hud?.betweenSpins(phase === 'featurePending')
   }
 
   /** Created by AA-054. Modified by AA-055, AA-069. */
@@ -161,7 +179,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097, AA-098. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -176,9 +194,7 @@ export function createPresentation(
 
     enter('presenting')
     const { spin, balance, round } = result
-    const { quiet, cells, ordinary, big } = planWin(spin, round, session.settings)
-    const message = quiet ? '' : resultMessage(round, spin.type === 'free' ? round.totalWin : spin.win)
-    view.paint(spin.window)
+    const { quiet, cells, ordinary, big, message } = open(result)
     if (spin.type === 'free' && round.freeSpins) {
       const feature = round.freeSpins
       const hud = view.transition?.hud

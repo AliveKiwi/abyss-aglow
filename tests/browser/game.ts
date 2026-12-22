@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { preview } from 'vite'
 import { createTestGameServer } from '../../src/server/http/forced-stops'
 import { listenForTest } from '../../src/server/http/test-listener'
-import { createSessionStore } from '../../src/server/session/open'
+import { createSessionStore, type SessionStore } from '../../src/server/session/open'
 import { baseStops } from '../fixtures/base-stops'
 import { freeStops } from '../fixtures/free-spin'
 
@@ -20,8 +20,10 @@ export async function rotate(page: Page, width: number, height: number) {
   await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
 }
 
-/** Created by AA-056. Modified by AA-081. */
-export async function withFreshGame(scenarios: string[], play: (url: string) => Promise<void>) {
+/** Created by AA-056. Modified by AA-081, AA-100. */
+export async function withFreshGame(
+  scenarios: string[], play: (url: string) => Promise<void>, recorded?: SessionStore,
+) {
   // Callback created by AA-081.
   const stops = scenarios.flatMap(id => id.startsWith('free_') ? freeStops(id) : baseStops(id))
   let next = 0
@@ -42,7 +44,7 @@ export async function withFreshGame(scenarios: string[], play: (url: string) => 
     return stops[next++]
   }
 
-  await using api = createTestGameServer(freshSessions, draw)
+  await using api = createTestGameServer(recorded ?? freshSessions, draw)
   const target = await listenForTest(api)
   // Keep the normal /api rewrite and point it at this test's in-memory server.
   const site = await preview({

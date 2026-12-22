@@ -1,7 +1,8 @@
 import { ack } from '../../src/server/http/ack'
 import { freeSpin } from '../../src/server/http/free-spin'
+import { history } from '../../src/server/http/history'
 import { spin } from '../../src/server/http/spin'
-import type { SessionStore } from '../../src/server/session/open'
+import { createSessionStore, type SessionStore } from '../../src/server/session/open'
 import { completeDive } from './deep-dive'
 import { freeDraw } from './free-spin'
 import { scriptedDraw } from './paid-spin'
@@ -18,4 +19,13 @@ export async function recordDive(store: SessionStore, sessionId: string) {
   const seen = await ack({ sessionId, requestId: 'seen', roundId }, store)
   if (!seen || 'error' in seen) throw new Error('Expected completed round')
   return { sessionId, roundId }
+}
+
+/** Created by AA-100. */
+export async function recordedHistory() {
+  const store = createSessionStore()
+  const session = store.open('diver')
+  const selection = await recordDive(store, session.sessionId)
+  // Callback created by AA-100.
+  return { session, selection, read: (body: unknown) => history(body, store) }
 }

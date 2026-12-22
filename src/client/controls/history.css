@@ -1,0 +1,57 @@
+#menu-content[hidden] { display: none; }
+
+#options:has(#history:not([hidden])) {
+  width: min(42rem, 96vw);
+  padding: clamp(0.7rem, 2.2vmin, 1.4rem);
+  max-height: 96dvh;
+  border: 2px solid #f5ce77;
+  border-radius: 1.4rem;
+  background: linear-gradient(#0b3856, #041329 78%);
+  box-shadow: inset 0 0 0 4px #04152e, inset 0 0 0 5px #24738b;
+}
+
+#history-list {
+  max-height: 56dvh;
+  overflow: auto;
+  padding: 0.25em;
+}
+
+#history-list button {
+  width: 100%;
+  margin-bottom: 0.55em;
+  font-variant-numeric: tabular-nums;
+}
+
+#replay-stage {
+  color: #8fffff;
+  font-weight: 700;
+}
+
+#replay-reels {
+  width: min(100%, 60dvh, 26rem);
+  margin: 0.5rem auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: #030f28;
+  border: 2px solid #347293;
+  border-radius: 0.6rem;
+}
+
+#replay-reels img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0.45rem;
+}
+
+#replay-reels .winner { box-shadow: inset 0 0 0 2px #ffd36e, inset 0 0 1rem #ffc44a80; }
+#replay-message { min-height: 1.5em; color: #ffdf85; }
+#replay-totals, #replay nav {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+}
+
+#replay-totals { margin-block: 0.4em; }
+#replay-totals > div { flex: 1; }
+#replay-totals output { display: block; font-size: 1.2em; font-weight: 800; }
+#options:has(#history:not([hidden])) form { margin-top: 0.5em; }

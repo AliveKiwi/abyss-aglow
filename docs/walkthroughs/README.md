@@ -262,6 +262,7 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | AA-097 | [Stop autoplay on request or on error](AA-097.md) | Stop at 349 ms removes the next paid action. An in-flight round still finishes. |
 | AA-098 | [Apply optional autoplay limits](AA-098.md) | A $2 win limit allows $2 and stops at $2.01. The feature option waits for the final panel. |
 | AA-099 | [List only this session’s past rounds](AA-099.md) | A foreign ID and an unfinished feature both give zero steps. A dismissed $15 win retains all 21 spins. |
+| AA-100 | [Replay a selected round without a new bet](AA-100.md) | The recorded $1 round ends at $15 after 21 windows. Two history reads leave the live $2 bet and $1,264 balance intact. |
 
 ## Find a card in Git
 

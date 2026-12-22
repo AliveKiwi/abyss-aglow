@@ -6,6 +6,7 @@ import { connectMixer } from './audio/mixer'
 import { openAudio } from './audio/output'
 import { createAutoplay } from './controls/autoplay'
 import { createBetControl } from './controls/bet'
+import { connectHistory } from './controls/history-view'
 import { connectInfo } from './controls/info'
 import { createMenu } from './controls/menu'
 import { connectPreferences, createPreferences } from './controls/preferences'
@@ -39,7 +40,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -98,6 +99,7 @@ void showBalance(view, async report => {
     document.getElementById('menu-title')!.textContent = strings.ui.menu
     document.getElementById('menu-close')!.textContent = strings.ui.close
     connectPreferences(controls, preferences)
+    connectHistory(panel, clock, result.session, play)
     const info = connectInfo(controls, bet, createMoneyFormatter(result.session.currency))
     connectSpin({
       autoplay: createAutoplay(clock, result.session.settings.autoplayAllowed, { root: controls, currency: result.session.currency }),

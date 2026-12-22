@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="/src/client/session/balance.css">
     <link rel="stylesheet" href="/src/client/controls/buttons.css">
     <link rel="stylesheet" href="/src/client/controls/bet.css">
+    <link rel="stylesheet" href="/src/client/controls/history.css">
     <link rel="stylesheet" href="/src/client/deep-dive/hud.css">
     <title></title>
   </head>
@@ -46,6 +47,23 @@
           <button id="menu-music"></button>
           <button id="menu-reduced"></button>
           <button id="read-rules"></button>
+          <button id="read-history"></button>
+        </section>
+        <section id="history" hidden>
+          <div id="history-list"></div>
+          <div id="replay" hidden>
+            <div id="replay-stage"></div>
+            <div id="replay-reels"></div>
+            <div id="replay-message" role="status"></div>
+            <div id="replay-totals">
+              <div><label id="replay-bet-label" for="replay-bet"></label><output id="replay-bet"></output></div>
+              <div><label id="replay-win-label" for="replay-win"></label><output id="replay-win"></output></div>
+            </div>
+            <nav>
+              <button id="replay-pause"></button>
+              <button id="replay-back"></button>
+            </nav>
+          </div>
         </section>
         <form method="dialog"><button id="menu-close"></button></form>
       </dialog>

@@ -1,0 +1,96 @@
+import { expect, test } from '@playwright/test'
+import { createSessionStore } from '../../src/server/session/open'
+import { recordDive } from '../fixtures/recorded-dive'
+import { withFreshGame } from './game'
+
+// Created by AA-100.
+test('replay shows the saved retrigger without betting and restores live play at the selected stake', async ({ page }, info) => {
+  const sessions = createSessionStore()
+  const player = sessions.open('practice-a')
+  await recordDive(sessions, player.sessionId)
+  const requests: string[] = []
+  // Callback created by AA-100.
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname
+    if (path.startsWith('/api/')) requests.push(path)
+  })
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  // Callback created by AA-100.
+  await withFreshGame(['base_no_win'], async url => {
+    await page.goto(url)
+    await expect(page.locator('#spin')).toBeEnabled()
+    await page.locator('#bet-plus').click()
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    const bet = page.locator('#bet-amount')
+    const balance = page.locator('#balance-amount')
+    const win = page.locator('#replay-win')
+    await expect(bet).toHaveText('$2.00')
+    await expect(balance).toHaveText('$1,264.00')
+    await page.locator('#menu').click()
+    await page.locator('#read-history').click()
+    const round = page.locator('#history-list button')
+    await expect(round).toHaveText('Round 1 · TOTAL BET $1.00 · WIN $15.00')
+    await round.click()
+    await expect(page.locator('#replay-bet')).toHaveText('$1.00')
+    await expect(win).toHaveText('$2.00')
+    await page.locator('#replay-pause').click()
+    await page.clock.fastForward(5000)
+    await expect(page.locator('#replay-stage')).toContainText('0/10')
+    await page.locator('#replay-pause').click()
+    for (let i = 0; i < 7; i++) await page.clock.fastForward(1100)
+    await expect(page.locator('#replay-message')).toHaveText('+10 FREE SPINS')
+    await expect(page.locator('#replay-stage')).toContainText('3/20 · x4')
+    await expect(win).toHaveText('$12.00')
+    await page.screenshot({ path: info.outputPath('retrigger.png') })
+    await page.setViewportSize({ width: 540, height: 960 })
+    for (let i = 0; i < 22; i++) await page.clock.fastForward(1100)
+    await expect(page.locator('#menu-title')).toHaveText('Replay complete')
+    await expect(page.locator('#replay-stage')).toContainText('20/20 · x6')
+    await expect(win).toHaveText('$15.00')
+    await page.screenshot({ path: info.outputPath('complete.png') })
+    await page.locator('#menu-close').click()
+    await expect(page.locator('#options')).toBeHidden()
+    await expect(bet).toHaveText('$2.00')
+    await expect(balance).toHaveText('$1,264.00')
+    await expect(page.locator('#win-amount')).toHaveText('$0.00')
+    expect(requests).toEqual(['/api/init', '/api/history', '/api/history'])
+    const result = page.waitForResponse('**/api/spin')
+    await page.locator('#spin').click()
+    await (await result).finished()
+    await page.clock.fastForward(2400)
+    await expect(balance).toHaveText('$1,262.00')
+    expect(player.balance).toBe(126200)
+    await page.locator('#menu').click()
+    await page.locator('#read-history').click()
+    await expect(round).toHaveText(['Round 2 · TOTAL BET $2.00 · WIN $0.00', 'Round 1 · TOTAL BET $1.00 · WIN $15.00'])
+    await round.first().click()
+    await expect(page.locator('#menu-title')).toHaveText('Replay complete')
+    await expect(page.locator('#replay-stage')).toHaveText('Paid spin')
+    await expect(win).toHaveText('$0.00')
+    await page.locator('#replay-back').click()
+    await expect(round).toHaveCount(2)
+    expect(player.balance).toBe(126200)
+  }, sessions)
+})
+
+// Created by AA-100.
+test('closing a replay mid-round keeps later frames out of Menu', async ({ page }) => {
+  const sessions = createSessionStore()
+  const player = sessions.open('practice-a')
+  await recordDive(sessions, player.sessionId)
+  // Callback created by AA-100.
+  await withFreshGame([], async url => {
+    await page.clock.install()
+    await page.goto(url)
+    await page.locator('#menu').click()
+    await page.locator('#read-history').click()
+    await page.locator('#history-list button').click()
+    await expect(page.locator('#replay')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await page.clock.fastForward(6000)
+    await page.locator('#menu').click()
+    await expect(page.locator('#menu-title')).toHaveText('Menu')
+    await expect(page.locator('#history')).toBeHidden()
+    expect(player.balance).toBe(126400)
+  }, sessions)
+})
