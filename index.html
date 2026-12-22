@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="stylesheet" href="/src/client/session/balance.css">
+    <link rel="stylesheet" href="/src/client/controls/buttons.css">
     <link rel="stylesheet" href="/src/client/controls/bet.css">
     <title></title>
   </head>
@@ -21,6 +22,8 @@
         <output id="bet-amount" class="money-amount" aria-labelledby="bet-label"></output>
         <button type="button" id="bet-plus"></button>
       </div>
+      <button type="button" id="spin" disabled></button>
+      <div id="spin-message" role="status"></div>
     </main>
     <script type="module" src="/src/client/main.ts"></script>
   </body>

@@ -21,6 +21,7 @@ The [English labels, messages and rules](../src/client/data/strings.en.json)
 come from `gdd/strings.en.json` in the Abyss Aglow studio handoff.
 Card 049 added the startup message and the artwork reload instructions.
 Card 052 added the accessible names for the two bet buttons.
+Card 053 added the accessible Spin label and the message for an unconfirmed spin.
 
 ## Browser renderer
 
@@ -55,3 +56,13 @@ and the [plus and minus icons](../public/assets/art/ui/icons/) are five
 unchanged PNG files from `art/ui/buttons/` and `art/ui/icons/` in the
 Abyss Aglow studio handoff. The [button styles](../src/client/controls/bet.css)
 use them on the HTML controls.
+
+## Spin button
+
+The [Spin icon](../public/assets/art/ui/icons/icon_spin.png) and the
+[normal](../public/assets/art/ui/buttons/btn_spin.png),
+[pressed](../public/assets/art/ui/buttons/btn_spin_pressed.png) and
+[disabled](../public/assets/art/ui/buttons/btn_spin_disabled.png) faces
+are unchanged PNG files from `art/ui/icons/` and `art/ui/buttons/` in the
+Abyss Aglow studio handoff. The [shared button styles](../src/client/controls/buttons.css)
+keep the touch targets in place while the artwork changes.

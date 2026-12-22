@@ -5,6 +5,7 @@
     "totalBet": "TOTAL BET",
     "decreaseBet": "Decrease bet",
     "increaseBet": "Increase bet",
+    "spin": "Spin",
     "win": "WIN",
     "lureMultiplier": "LURE MULTIPLIER",
     "freeSpins": "FREE SPINS",
@@ -51,6 +52,7 @@
   },
   "errors": {
     "insufficientFunds": "Not enough balance for this bet.",
+    "spinUnconfirmed": "Spin unconfirmed. Reload to check your balance.",
     "connectionLost": "Connection lost. Reconnecting…",
     "sessionExpired": "Your session has ended. Please reload the game.",
     "artwork": "Game artwork could not load. Reload the page to try again.",

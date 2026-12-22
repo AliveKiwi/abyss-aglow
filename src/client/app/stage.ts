@@ -9,9 +9,9 @@ type StageApp = Pick<Application, 'canvas' | 'start' | 'destroy'>
 
 const mounts = new WeakMap<StageHost, () => void>()
 
-/** Created by AA-050. Modified by AA-052. */
+/** Created by AA-050. Modified by AA-052, AA-053. */
 function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) {
-  const { fields, buttons } = designs[orientation]
+  const { fields, buttons, message } = designs[orientation]
   document.getElementById('game')!.style.setProperty('--stage-scale', String(stage.scale))
 
   /** Created by AA-052. */
@@ -30,9 +30,13 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
     place(`${name}-label`, labelCenter)
     place(`${name}-amount`, center, size)
   }
-  for (const [id, button] of [['bet-minus', buttons.betMinus], ['bet-plus', buttons.betPlus]] as const) {
+  for (const [id, button] of [
+    ['bet-minus', buttons.betMinus], ['bet-plus', buttons.betPlus], ['spin', buttons.spin],
+  ] as const) {
     place(id, button.center, [button.diameter, button.diameter])
   }
+  place('spin-message', message.center)
+  document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
 /** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052. */

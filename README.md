@@ -1,7 +1,7 @@
 # Abyss Aglow
 
 This practice game loads a session from a local Node server. The browser
-shows the simulated balance and lets you choose the cost of a spin.
+shows the simulated balance and lets you choose a stake and play a spin.
 When a round needs attention, it shows the latest symbols and the original
 stake. The browser and the example below use the same `practice-a` token.
 
@@ -44,8 +44,8 @@ behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048
 on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md),
 [draws the reel frame](docs/walkthroughs/AA-050.md) and
 [places all 15 returned symbols](docs/walkthroughs/AA-051.md).
-You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md).
-Turning the screen preserves the selection. The Spin button comes later.
+You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md)
+and [send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md).
 
 ## Set up
 
@@ -92,9 +92,20 @@ or restart the API and reload.
 Press **+** once for $2.00, then **−** to return to $1.00. The 15 choices
 run from $0.20 to $100.00. Choosing a bet leaves the balance alone.
 A fresh page uses the default again unless the server returns a round.
-In that case, both buttons stay disabled at the stake that started it.
+In that case, the controls stay disabled at the stake that started it.
 
-The reels start empty when there is no saved round. To see a result,
+Tap the round **Spin** button or press **Space** on the game page.
+When a bet button has keyboard focus, Space activates that button.
+While the spin request is pending, the balance shows one stake less,
+all three buttons lock and the previous symbols stay in place. A double
+tap or held Space sends just one request. The server returns the symbols
+and balance. The browser displays them immediately. A win field, moving
+reels and playing free spins in the browser come later.
+
+If the reply cannot be confirmed, the game keeps the controls locked.
+Reload to check the saved balance and round before trying another spin.
+
+The reels start empty when there is no saved round. To see a known result,
 [replay the three-scatter example](docs/walkthroughs/AA-051.md#5-replay-the-three-scatter-screen)
 with a temporary server. Resize the window from
 [landscape](docs/walkthroughs/images/AA-051-landscape.jpg) to

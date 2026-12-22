@@ -1,0 +1,52 @@
+#spin {
+  /* 20px of shadow around the 200px face. */
+  --art-inset: -10%;
+  --icon-size: 58.333%;
+  --icon: url('/assets/art/ui/icons/icon_spin.png');
+  --face: url('/assets/art/ui/buttons/btn_spin.png');
+  --pressed: url('/assets/art/ui/buttons/btn_spin_pressed.png');
+  --disabled: url('/assets/art/ui/buttons/btn_spin_disabled.png');
+}
+
+#spin-message {
+  width: 1000px;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+:is(#bet button, #spin) {
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+:is(#bet button, #spin)::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: var(--art-inset);
+  background: var(--icon) center / var(--icon-size) no-repeat,
+    var(--face) center / contain no-repeat;
+}
+
+:is(#bet button, #spin):enabled:active::before {
+  background-image: var(--icon), var(--pressed);
+  transform: scale(0.96);
+}
+
+:is(#bet button, #spin):disabled {
+  cursor: default;
+}
+
+:is(#bet button, #spin):disabled::before {
+  background-image: var(--icon), var(--disabled);
+  opacity: 0.65;
+}
+
+:is(#bet button, #spin):focus-visible {
+  outline: 5px solid #b4fcff;
+  outline-offset: 4px;
+}
