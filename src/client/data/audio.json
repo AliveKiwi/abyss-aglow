@@ -202,6 +202,13 @@
     "ogg": "/assets/audio/sfx/fs_trigger.ogg",
     "m4a": "/assets/audio/sfx/fs_trigger.m4a"
   },
+  "fs_retrigger": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 1,
+    "ogg": "/assets/audio/sfx/fs_retrigger.ogg",
+    "m4a": "/assets/audio/sfx/fs_retrigger.m4a"
+  },
   "fs_intro_dive": {
     "bus": "sfx",
     "loop": false,

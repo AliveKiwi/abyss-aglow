@@ -7,6 +7,7 @@ import { hudValues, type Feature } from '../deep-dive/hud'
 import { showIntro, type IntroView } from '../deep-dive/intro'
 import { waitForFreeSpin, type FreeTurn } from '../deep-dive/loop'
 import { freeSpinPayout } from '../deep-dive/payout'
+import { playRetrigger } from '../deep-dive/retrigger'
 import { changeScene, playDive, type TransitionView } from '../deep-dive/transition'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
@@ -36,7 +37,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
 ) {
@@ -126,7 +127,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -148,18 +149,15 @@ export function createPresentation(
       const feature = round.freeSpins
       const hud = view.transition?.hud
       const collect = spin.wildPositions.length ? view.collect : undefined
+      // The player sees the new total only after WIN finishes counting.
+      const awarded = beforeFreeSpin?.awarded ?? feature.awarded
       if (collect) {
-        // Keep any new award separate from the steps of the current spin.
-        const awarded = beforeFreeSpin?.awarded ?? feature.awarded
         // Callback created by AA-083.
         await playCollect(collect, spin, multiplier => {
           hud?.show(hudValues({ ...feature, multiplier, awarded }))
         })
-      }
-      // Collection already displayed the last step. Avoid a second update at the end.
-      if (feature.awarded !== beforeFreeSpin?.awarded
-        || (!collect && feature.multiplier !== beforeFreeSpin?.multiplier)) {
-        hud?.show(hudValues(feature))
+      } else if (feature.multiplier !== beforeFreeSpin?.multiplier) {
+        hud?.show(hudValues({ ...feature, awarded }))
       }
     }
     const payout = spin.type === 'free' && !quiet && spin.win > 0 ? freeSpinPayout(spin, round, format) : undefined
@@ -179,6 +177,13 @@ export function createPresentation(
         enter('counting')
         await view.counter.count(payout.target, ordinary, showWin, payout.start)
       } else showWin(confirmedWin)
+      if (spin.freeSpinsAwarded > 0 && round.freeSpins) {
+        view.transition?.hud?.show(hudValues(round.freeSpins))
+        if (view.trigger && spin.scatter) {
+          enter('presenting')
+          await playRetrigger(view.trigger, view.message, spin.scatter, spin.freeSpinsAwarded)
+        }
+      }
       return readyForNextSpin(round, message)
     }
     confirmedWin = spin.win

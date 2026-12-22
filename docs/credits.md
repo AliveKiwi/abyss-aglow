@@ -225,3 +225,9 @@ handoff's `audio/sfx/` folder. The [sound effects](../public/assets/audio/sfx/)
 include all eight notes in Ogg and M4A. All 16 files are unchanged.
 The [audio list](../src/client/data/audio.json) follows the studio manifest
 with the effects bus, volume 0.9 and looping off for every note.
+
+AA-085 adds the original [Ogg](../public/assets/audio/sfx/fs_retrigger.ogg)
+and [M4A](../public/assets/audio/sfx/fs_retrigger.m4a) files for
+`fs_retrigger` from the studio handoff's `audio/sfx/` folder. Both are
+unchanged. The studio audio manifest puts this one-shot sound on the
+effects bus at volume 1.

@@ -29,10 +29,10 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084. */
+/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085. */
 async function watchTrigger(page: Page, includePayout = false) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084.
+  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085.
   await page.addInitScript((payout: boolean) => {
     window.sceneAudio = []
     const files = new WeakMap<ArrayBuffer, string>()
@@ -41,10 +41,10 @@ async function watchTrigger(page: Page, includePayout = false) {
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
     const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084. */
+    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
-      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
+      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_retrigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
         ?? (payout ? this.url.match(/\/(win_medium|win_large|countup_loop|countup_end|bigwin_start)\./)?.[1] : undefined)
       if (id) files.set(bytes, id)
       return bytes
@@ -311,6 +311,78 @@ for (const { scenario, wilds, equation, tier, duration, halfway, total } of [
       expect(await sounds()).not.toContain('bigwin_start')
       await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
       expect(spins()).toBe(1)
+    })
+  })
+}
+
+for (const { scenario, extra, total, win } of [
+  { scenario: 'free_retrigger', extra: 10, total: 20, win: '$9.50' },
+  { scenario: 'free_retrigger_4', extra: 15, total: 25, win: '$33.50' },
+  { scenario: 'free_retrigger_5', extra: 25, total: 35, win: '$153.50' },
+]) {
+  // Created by AA-085.
+  test(`+${extra} retrigger on spin ten pays first and keeps ×3 through a turn`, async ({ page }) => {
+    const sounds = await watchTrigger(page, true)
+    const spins = await serveFeature(page, withOneFreeSpinLeft(), scenario)
+    // Callback created by AA-085.
+    await withFreshGame([], async url => {
+      await page.goto(url)
+      await checkHud(page, 'x3', '9/10', '$3.50')
+      const message = page.locator('#spin-message')
+      const meter = page.locator('#lure-multiplier')
+      const count = page.locator('#free-spins-count')
+      await page.keyboard.press('Tab')
+      await page.clock.runFor(32)
+      const last = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      await (await last).finished()
+      await expect(message).toHaveText('LAST FREE SPIN')
+      await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+      await page.clock.fastForward(7_000)
+      await expect(message).toContainText(' x3 = ')
+      await page.clock.fastForward(1_200)
+      await page.clock.fastForward(800)
+      await expect(count).toHaveText('10/10')
+      await expect(meter).toHaveText('x3')
+      await expect(message).toContainText(' x3 = ')
+      if (extra === 15) await page.getByRole('button', { name: 'Skip count' }).tap()
+      else await page.clock.fastForward(800)
+      await expect(page.locator('#win-amount')).toHaveText(win)
+      await expect(message).toHaveText(`+${extra} FREE SPINS`)
+      await expect(count).toHaveText(`10/${total}`)
+      await expect(page.getByRole('button', { name: 'Spin', exact: true })).toBeDisabled()
+      await expect.poll(sounds).toContain('countup_end')
+
+      await page.clock.fastForward(680)
+      expect(await sounds()).not.toContain('fs_retrigger')
+      await page.clock.fastForward(40)
+      await expect.poll(sounds).toContain('fs_retrigger')
+      if (extra === 10) await expect(page).toHaveScreenshot('retrigger-ten-landscape.png')
+      await rotate(page, 540, 960)
+      if (extra === 25) await expect(page).toHaveScreenshot('retrigger-twenty-five-portrait.png')
+      await page.keyboard.press('Space')
+      await page.clock.fastForward(900)
+      await expect(message).toHaveText(`+${extra} FREE SPINS`)
+      await expect(meter).toHaveText('x3')
+      await page.clock.fastForward(40)
+      await checkHud(page, 'x3', `10/${total}`, win)
+      await expect(message).toHaveText(`DEEP DIVE · ${extra} FREE SPINS PENDING`)
+      const played = await sounds()
+      // Callback created by AA-085.
+      expect(played.filter(id => id === 'fs_retrigger')).toHaveLength(1)
+      expect(played.indexOf('fs_retrigger')).toBeGreaterThan(played.indexOf('countup_end'))
+      expect(played).not.toContain('fs_trigger')
+      expect(played).not.toContain('bigwin_start')
+      await page.clock.fastForward(420)
+      expect(spins()).toBe(1)
+      const next = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(50)
+      await (await next).finished()
+      expect(spins()).toBe(2)
+      await expect(message).toHaveText(`FREE SPIN 11 OF ${total}`)
+      await expect(count).toHaveText(`11/${total}`)
+      await expect(meter).toHaveText('x3')
+      await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
     })
   })
 }

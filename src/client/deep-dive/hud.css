@@ -7,6 +7,35 @@
   clip-path: inset(50%);
 }
 
+/* Keep the award in the live message strip so all the pulsing Scatters stay visible. */
+#spin-message.retrigger {
+  width: 15em;
+  line-height: 1.32;
+  font-weight: 900;
+  letter-spacing: 0.055em;
+  color: #fff1ac;
+  border: 3px solid #ffda7b;
+  border-radius: 1em;
+  background: linear-gradient(#067991, #073a5d 48%, #041936 52%, #083454);
+  box-shadow: inset 0 0 0 3px #041732, inset 0 0 0 5px #4dccd3, 0 0 18px #20e2ff88;
+}
+
+#spin-message.retrigger::before,
+#spin-message.retrigger::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.35em;
+  height: 0.35em;
+  transform: translateY(-50%) rotate(45deg);
+  border: 3px solid #ffd15b;
+  background: #7affff;
+  box-shadow: 0 0 9px #00ffff;
+}
+
+#spin-message.retrigger::before { left: 0.72em; }
+#spin-message.retrigger::after { right: 0.72em; }
+
 #feature-info {
   box-sizing: border-box;
   width: min(35rem, 92vw);

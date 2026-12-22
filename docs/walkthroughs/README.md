@@ -13,7 +13,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
-| How does the browser collect Wilds and show free-spin wins in Deep Dive? | [077–084 · Deep Dive](AA-077.md) |
+| How does Deep Dive show Wilds, wins and extra spins? | [077–085 · Deep Dive](AA-077.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -231,7 +231,7 @@ Follow the server’s awards onto the settled reels, starting with a spin where 
 
 ## Milestone 10 — Deep Dive
 
-Follow a paid spin from its Scatter award into Deep Dive, then watch the multiplier grow one Wild at a time before WIN counts up.
+Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time, then see how WIN and the free-spin counter change when Scatters land again.
 
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
@@ -243,6 +243,7 @@ Follow a paid spin from its Scatter award into Deep Dive, then watch the multipl
 | AA-082 | [Launch a lure even on a losing spin](AA-082.md) | One Wild pays $0.00. Its lure leaves 300 ms after landing motions finish and reaches the meter 480 ms later. The meter rises from ×1 to ×2 while WIN stays at $10.00. |
 | AA-083 | [Collect multiple wilds in order](AA-083.md) | Five Wilds take the meter from ×1 to ×6 in five visible steps, 160 ms apart. The first number changes at 880 ms and the last at 1,520 ms. |
 | AA-084 | [Pay only after the final meter change](AA-084.md) | Two Wilds take the meter to ×3 before line 8 appears. A 50-cent line pays $1.50 and WIN counts from $2.00 to $3.50. |
+| AA-085 | [Announce a retrigger with the right count](AA-085.md) | Spin 10 stays at 10/10 until WIN reaches $9.50. The +10 banner changes the counter to 10/20. Spin 11 keeps ×3. |
 
 ## Find a card in Git
 

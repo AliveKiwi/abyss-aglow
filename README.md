@@ -121,7 +121,9 @@ while WIN stays at $10.00. With five Anglers they turn the screen during
 the flights, check each note and compare all five meter readings with
 screenshots. On winning spins they check that the last meter note comes
 before the win sound, then read WIN halfway through the count and at
-the end. The browser tests use their own in-memory sessions
+the end. They give spin 10 three different extra-spin awards, rotate
+the phone during each banner and check that spin 11 keeps the multiplier.
+The browser tests use their own in-memory sessions
 and leave your normal practice balance and random spins alone.
 
 ## Run locally
@@ -264,6 +266,12 @@ shows the winning lines and the calculation for that spin. For example,
 at the same total. Even the largest free spin uses at most the large
 win sound and 1,600 ms count. If the round reaches its limit, the message
 reads **MAXIMUM WIN REACHED** and WIN stops at the server's capped total.
+
+When Scatters award [more free spins](docs/walkthroughs/AA-085.md),
+WIN finishes counting before the banner appears. The Scatters pulse
+together with one sound. The banner shows **+10**, **+15** or **+25 FREE
+SPINS** for 1,800 ms. On spin 10 of 10, a +15 award takes the counter to
+10/25. The next spin starts at 11/25 with the same Lure Multiplier.
 
 For now the browser holds the finished result with paid play locked.
 The server has credited the full win. Reloading restores the saved balance.
