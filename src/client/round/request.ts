@@ -8,6 +8,7 @@ import timings from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { FreeTurn } from '../deep-dive/loop'
 import type { createReelMotion } from '../reels/start'
+import { postRound } from '../session/retry'
 import { createPresentation, type Phase, type ResultView } from './present'
 
 export type SpinView = ResultView & {
@@ -22,21 +23,16 @@ const doubleTapMs = 350
 
 type Turn = { lineBet: number } | FreeTurn
 
-/** Created by AA-053. Modified by AA-054, AA-081. */
+/** Created by AA-053. Modified by AA-054, AA-081, AA-101. */
 async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): Promise<SpinReply> {
   const requestId = crypto.randomUUID()
   const free = 'roundId' in turn
   const body: FreeSpinRequest | SpinRequest = free
     ? { sessionId, requestId, roundId: turn.roundId }
     : { sessionId, requestId, lineBet: turn.lineBet }
-  const response = await request(free ? '/api/freespin' : '/api/spin', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) throw new Error('Spin request failed')
-  const reply: SpinReply = await response.json()
+  const reply = await postRound(request, free ? '/api/freespin' : '/api/spin', body)
   if ('error' in reply) return reply
+  if (!('spin' in reply)) throw new Error('Invalid spin reply')
   const matchesTurn = free
     ? reply.spin?.type === 'free' && reply.round?.id === turn.roundId
       && reply.spin.index === turn.index && reply.round.freeSpins?.played === turn.index

@@ -133,10 +133,10 @@ test('failure with a paid start scheduled leaves no running count or late reques
   expect(request).toHaveBeenCalledTimes(1)
 })
 
-// Created by AA-097.
-test('a lost reply blocks the spin and stops autoplay', async () => {
+// Created by AA-097. Modified by AA-101.
+test('an unexpected request error blocks the spin and stops autoplay without retrying', async () => {
   const { autoplay, request, clock, presentation } = setup()
-  request.mockRejectedValueOnce(new Error('offline'))
+  request.mockRejectedValueOnce(new Error('Unexpected request error'))
   autoplay.start(10)
   await flushReply()
   clock.advance(5000)

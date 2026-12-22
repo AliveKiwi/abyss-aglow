@@ -4,7 +4,7 @@ import { anglerWin } from '../../../tests/fixtures/paid-spin'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { setupSpinControls as setup } from '../../../tests/fixtures/spin-controls'
 
-// Created by AA-053.
+// Created by AA-053. Modified by AA-101.
 test('two taps and Space while waiting send one selected line bet and show one stake deduction', async () => {
   const { button, bet, changes, paint, request, tap, space, sent, answer } = setup()
   expect(button.ariaLabel).toBe('Spin')
@@ -19,6 +19,7 @@ test('two taps and Space while waiting send one selected line bet and show one s
   expect.soft(request).toHaveBeenCalledTimes(1)
   expect(request.mock.calls[0]).toEqual(['/api/spin', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: expect.any(String),
+    signal: expect.any(AbortSignal),
   }])
   expect(sent()).toEqual({ sessionId: 's-1', requestId: expect.stringMatching(/\S/), lineBet: 10 })
   expect(changes).toEqual(['$1,248.00'])
@@ -135,10 +136,10 @@ test('a refused second bet restores the last confirmed amount and keeps its symb
   expect(button.disabled).toBe(false)
 })
 
-// Created by AA-053.
-test.each(['lost', 'wrong ID', 'missing balance'])('a %s reply cannot replace the screen or start a new bet', async problem => {
+// Created by AA-053. Modified by AA-101.
+test.each(['malformed', 'wrong ID', 'missing balance'])('a %s reply cannot replace the screen or start a new bet', async problem => {
   const { button, tap, space, paint, answer, request, sent, changes, message } = setup()
-  if (problem === 'lost') request.mockRejectedValueOnce(new Error('offline'))
+  if (problem === 'malformed') request.mockResolvedValueOnce(new Response('{'))
   tap(1000)
   if (problem === 'wrong ID') answer({ ...anglerWin, requestId: 'other' })
   if (problem === 'missing balance') answer({ ...anglerWin, requestId: sent().requestId, balance: undefined })

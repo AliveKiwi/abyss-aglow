@@ -15,6 +15,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
+| What if the server charged for a spin but the reply never arrived? | [101 · Recovery](AA-101.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -269,6 +270,12 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-098 | [Apply optional autoplay limits](AA-098.md) | A $2 win limit allows $2 and stops at $2.01. The feature option waits for the final panel. |
 | AA-099 | [List only this session’s past rounds](AA-099.md) | A foreign ID and an unfinished feature both give zero steps. A dismissed $15 win retains all 21 spins. |
 | AA-100 | [Replay a selected round without a new bet](AA-100.md) | The recorded $1 round ends at $15 after 21 windows. Two history reads leave the live $2 bet and $1,264 balance intact. |
+
+## Milestone 12 — Recovery
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-101 | [Retry the same request after a lost reply](AA-101.md) | Two identical sends drew five reel stops and cost $1 once. Losing all four replies stopped autoplay. Reloading confirmed $1,249.00. |
 
 ## Find a card in Git
 

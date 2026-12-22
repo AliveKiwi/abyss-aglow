@@ -70,7 +70,7 @@ async function setup(session = startFeature('base_trigger_4')) {
     presentation, request, sent, answer }
 }
 
-// Created by AA-081.
+// Created by AA-081. Modified by AA-101.
 test('450 ms starts one free request, a held reply cannot overlap, and a blank spin costs nothing', async () => {
   const game = await setup()
   const { advance, request, sent, hud, button, amount, win, message } = game
@@ -81,6 +81,7 @@ test('450 ms starts one free request, a held reply cannot overlap, and a blank s
   expect(request).toHaveBeenCalledTimes(1)
   expect(request.mock.calls[0]).toEqual(['/api/freespin', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: expect.any(String),
+    signal: expect.any(AbortSignal),
   }])
   const first = sent()
   expect(first).toEqual({

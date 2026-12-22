@@ -1,16 +1,11 @@
-import type { AckReply, AckRequest } from '../../protocol/spin'
+import type { AckRequest } from '../../protocol/spin'
+import { postRound } from '../session/retry'
 
-/** Created by AA-088. */
+/** Created by AA-088. Modified by AA-101. */
 export async function acknowledgeRound(request: typeof fetch, sessionId: string, roundId: string) {
   const body: AckRequest = { sessionId, requestId: crypto.randomUUID(), roundId }
-  const response = await request('/api/ack', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok) throw new Error('Acknowledgement failed')
-  const reply: AckReply = await response.json()
-  if ('error' in reply || reply.requestId !== body.requestId
+  const reply = await postRound(request, '/api/ack', body)
+  if ('error' in reply || 'spin' in reply || reply.requestId !== body.requestId
     || !Number.isSafeInteger(reply.balance) || reply.balance < 0) {
     throw new Error('Invalid acknowledgement')
   }
