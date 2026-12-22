@@ -117,7 +117,9 @@ that Sound and Info work while the bet and Spin stay locked. They follow
 a blank free spin and a two-Scatter tease, and check that a saved last
 spin finishes once. On a losing Wild they check flight sound playback,
 compare the gold trail in both layouts and confirm the meter changes
-while WIN stays at $10.00. The browser tests use their own in-memory sessions
+while WIN stays at $10.00. With five Anglers they turn the screen during
+the flights, check each note and compare all five meter readings with
+screenshots. The browser tests use their own in-memory sessions
 and leave your normal practice balance and random spins alone.
 
 ## Run locally
@@ -247,8 +249,11 @@ continues with the new total.
 When a free spin lands [one Angler Wild](docs/walkthroughs/AA-082.md),
 its lure flies to the meter even if the spin pays zero. After the last
 landing motion, the Angler tips for 300 ms and the orb flies for 480 ms.
-The meter shows the new multiplier when collection finishes. Several
-Wilds still update the meter in one step without individual flights.
+With [several Wilds](docs/walkthroughs/AA-083.md), the lures leave from
+left to right, then top to bottom within a reel, 160 ms apart. Each
+arrival makes the meter pulse. Its number advances 100 ms later with
+a rising note. The eighth note repeats for higher steps while the
+multiplier keeps climbing.
 
 For now the browser holds the finished result with paid play locked.
 The server has credited the full win. Reloading restores the saved balance.

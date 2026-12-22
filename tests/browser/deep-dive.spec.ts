@@ -29,10 +29,10 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. Modified by AA-079, AA-082. */
+/** Created by AA-077. Modified by AA-079, AA-082, AA-083. */
 async function watchTrigger(page: Page) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079, AA-082.
+  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083.
   await page.addInitScript(() => {
     window.sceneAudio = []
     const files = new WeakMap<ArrayBuffer, string>()
@@ -41,10 +41,10 @@ async function watchTrigger(page: Page) {
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
     const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079, AA-082. */
+    /** Created by AA-077. Modified by AA-079, AA-082, AA-083. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
-      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp)\./)?.[1]
+      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
       if (id) files.set(bytes, id)
       return bytes
     }
@@ -167,12 +167,12 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
 })
 
 for (const orientation of ['landscape', 'portrait']) {
-  // Created by AA-082.
+  // Created by AA-082. Modified by AA-083.
   test(`a losing Wild sends its lure to the ${orientation} meter before the next spin`, async ({ page }, info) => {
     const session = startFeature('base_trigger_4')
     const sounds = await watchTrigger(page)
     const spins = await serveFeature(page, session, 'free_wild_no_win')
-    // Callback created by AA-082.
+    // Callback created by AA-082. Modified by AA-083.
     await withFreshGame([], async url => {
       if (orientation === 'portrait') await page.setViewportSize({ width: 540, height: 960 })
       await page.goto(url)
@@ -199,11 +199,55 @@ for (const orientation of ['landscape', 'portrait']) {
       await page.clock.fastForward(144)
       await checkHud(page, 'x2', '1/15', '$10.00')
       await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
-      expect(await sounds()).toEqual(['mus_freespins_loop', 'multiplier_wisp'])
+      await expect.poll(sounds).toEqual(['mus_freespins_loop', 'multiplier_wisp', 'multiplier_up_1'])
       expect(spins()).toBe(1)
     })
   })
 }
+
+// Created by AA-083.
+test('five Anglers keep distinct flights, meter steps and sounds through a turn', async ({ page }) => {
+  const sounds = await watchTrigger(page)
+  const spins = await serveFeature(page, startFeature('base_trigger_4'), 'free_five_wilds_line')
+  // Callback created by AA-083.
+  await withFreshGame([], async url => {
+    await page.goto(url)
+    await checkHud(page, 'x1', '0/15', '$10.00')
+    await page.keyboard.press('Tab')
+    await page.clock.runFor(32)
+    const first = page.waitForResponse('**/api/freespin')
+    await page.clock.fastForward(450)
+    await (await first).finished()
+    await expect.poll(sounds).toEqual(['mus_freespins_loop'])
+    await page.clock.fastForward(2_600)
+    await expect(page.getByRole('button', { name: 'Spin', exact: true })).toBeDisabled()
+    await page.clock.fastForward(672)
+    const wisp = 'multiplier_wisp'
+    await expect.poll(sounds).toEqual(['mus_freespins_loop', wisp, wisp, wisp])
+    await expect(page).toHaveScreenshot('lures-five-landscape.png')
+    // Turning takes another 160 ms. At 832 ms the first bump has started but the digit is still ×1.
+    await rotate(page, 540, 960)
+    const meter = page.locator('#lure-multiplier')
+    await expect(meter).toHaveText('x1')
+    for (let step = 1; step <= 5; step++) {
+      await page.clock.fastForward(step === 1 ? 64 : 160)
+      await expect(meter).toHaveText('x' + (step + 1))
+      await expect(page.locator('#win-amount')).toHaveText('$10.00')
+      // Text alone cannot catch an incoming orb obscuring a step on the canvas.
+      await expect(page).toHaveScreenshot(`lures-meter-portrait-x${step + 1}.png`, {
+        clip: { x: 42, y: 167, width: 146, height: 115 },
+      })
+    }
+    await expect.poll(sounds).toEqual([
+      'mus_freespins_loop', wisp, wisp, wisp, wisp, 'multiplier_up_1', wisp,
+      'multiplier_up_2', 'multiplier_up_3', 'multiplier_up_4', 'multiplier_up_5',
+    ])
+    await page.clock.fastForward(500)
+    await expect(meter).toHaveText('x6')
+    await expect(page.locator('#free-spins-count')).toHaveText('1/15')
+    expect(spins()).toBe(1)
+  })
+})
 
 for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_3', count: 3, win: '$2.00', award: 10, portrait: false },

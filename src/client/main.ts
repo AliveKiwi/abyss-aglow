@@ -31,7 +31,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -55,7 +55,7 @@ void showBalance(view, async report => {
     const intro = await createIntroLayer(controls)
     const water = await createTransitionLayer(controls)
     const hud = await createHudLayer(clock, createHudControls(controls, setMuted))
-    const flight = await createLureFlight(hud.layer)
+    const flight = await createLureFlight(hud.lures)
     const motion = createReelMotion(clock, reels, { play })
     const saved = result.session.round
     if (saved?.freeSpins && !saved.complete) {
@@ -83,7 +83,10 @@ void showBalance(view, async report => {
     connectSpin({
       turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
       motion,
-      collect: { clock, play, cells: reels.cells, meter: hud.meter, draw: flight.draw, whenLanded: motion.whenLanded },
+      collect: {
+        clock, play, cells: reels.cells, meter: hud.meter, draw: flight.draw,
+        bump: hud.bump, whenLanded: motion.whenLanded,
+      },
       button: document.querySelector<HTMLButtonElement>('#spin')!,
       keys: document.body,
       amount: view.amount,

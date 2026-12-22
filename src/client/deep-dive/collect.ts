@@ -7,6 +7,7 @@ import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import type { ReelWindow } from '../reels/window'
 
+type CollectSpin = Pick<FreeSpin, 'wildPositions' | 'multiplierBefore' | 'multiplier'>
 type Point = { x: number, y: number }
 export type LureFrame = Point & { scale: number, heading: number, trail: number, alpha: number }
 export type CollectView = {
@@ -14,13 +15,20 @@ export type CollectView = {
   play: Play
   cells: ReelWindow['cells']
   meter: Point
-  draw: (frame: LureFrame | null) => void
+  draw: (frame: LureFrame | null, slot: number) => void
+  bump: (ageMs: number) => void
   whenLanded: () => Promise<void> | undefined
 }
 
 const { wildCollect } = presentation.freeSpins
 const { durationMs, cues: { orb_release: release } } = motion.sym_wild.collect
-const fade = durationMs - release - wildCollect.orbFlight
+const arrival = release + wildCollect.orbFlight
+const change = arrival + motion.lure_meter.bump.cues.value_change
+const fade = durationMs - arrival
+const notes = [
+  'multiplier_up_1', 'multiplier_up_2', 'multiplier_up_3', 'multiplier_up_4',
+  'multiplier_up_5', 'multiplier_up_6', 'multiplier_up_7', 'multiplier_up_8',
+] as const
 
 /** Created by AA-082. */
 function lurePoint(sprite: Sprite): Point {
@@ -51,35 +59,74 @@ function flightFrame(from: Point, meter: Point, age: number): LureFrame {
   }
 }
 
-/** Created by AA-082. */
-export async function playCollect(view: CollectView, [reel, row]: FreeSpin['wildPositions'][number]) {
-  const { clock, cells, meter, draw, play } = view
-  // Callback created by AA-082.
-  const cell = cells.find(cell => cell.reel === reel && cell.row === row)
-  if (!cell) throw new Error('Wild outside the reel window')
-  const { sprite } = cell
+/** Created by AA-083. */
+function planCollection(cells: CollectView['cells'], spin: CollectSpin) {
+  const flights = [...spin.wildPositions]
+    // Callback created by AA-083.
+    .sort(([a, rowA], [b, rowB]) => a - b || rowA - rowB)
+    // Callback created by AA-083.
+    .map(([reel, row], index) => {
+      // Callback created by AA-082.
+      const cell = cells.find(cell => cell.reel === reel && cell.row === row)
+      if (!cell) throw new Error('Wild outside the reel window')
+      const { sprite } = cell
+      return { sprite, rotation: sprite.rotation, delay: index * wildCollect.staggerBetweenWilds }
+    })
+
+  // A long frame can cross several flights. Keep the order of sounds and bumps across all of them.
+  // Callback created by AA-083.
+  const cues = flights.flatMap(({ delay }, index) => {
+    // The feature starts at ×1. The first step to ×2 plays note 1, even across saved sessions.
+    const step = spin.multiplierBefore + index
+    const multiplier = index === flights.length - 1 ? spin.multiplier : step + 1
+    return [
+      { at: delay + release, kind: 'release' },
+      { at: delay + arrival, kind: 'bump' },
+      { at: delay + change, kind: 'change', multiplier, note: notes[Math.min(step, notes.length) - 1] },
+    ] as const
+  })
+  // Callback created by AA-083.
+  cues.sort((a, b) => a.at - b.at)
+  return { flights, cues }
+}
+
+/** Created by AA-082. Modified by AA-083. */
+export async function playCollect(view: CollectView, spin: CollectSpin, show: (multiplier: number) => void) {
+  if (!spin.wildPositions.length) return
   const landing = view.whenLanded()
   if (landing) await landing
-  // Callback created by AA-082.
-  const collect = clock.play('sym_wild', 'collect', cue => {
-    if (cue === wildCollect.releaseEvent) play('multiplier_wisp')
-  })
-  const rotation = sprite.rotation
-  // Callback created by AA-082.
+
+  const { flights, cues } = planCollection(view.cells, spin)
+  let elapsed = 0
+  let nextCue = 0
+  // Callback created by AA-082. Modified by AA-083.
   await new Promise<void>(resolve => {
-    // Callback created by AA-082.
-    const detach = clock.onFrame(() => {
-      const age = collect.positionMs
-      if (age < release) {
-        sprite.rotation = rotation - 0.09 * Math.sin(Math.PI * age / release)
-        return
+    // Callback created by AA-082. Modified by AA-083.
+    const detach = view.clock.onFrame(delta => {
+      const previous = elapsed
+      elapsed += delta
+      while (nextCue < cues.length && cues[nextCue].at <= elapsed) {
+        const cue = cues[nextCue++]
+        if (cue.kind === 'release') view.play('multiplier_wisp')
+        else if (cue.kind === 'bump') view.bump(elapsed - cue.at)
+        else {
+          show(cue.multiplier)
+          view.play(cue.note)
+        }
       }
-      sprite.rotation = rotation
-      // Read both ends again when the phone turns, preserving the same elapsed time.
-      draw(flightFrame(lurePoint(sprite), meter, age))
-      if (age < durationMs) return
+      for (const [index, { sprite, rotation, delay }] of flights.entries()) {
+        const age = elapsed - delay
+        if (age < 0 || previous >= delay + durationMs) continue
+        if (age < release) {
+          sprite.rotation = rotation - 0.09 * Math.sin(Math.PI * age / release)
+          continue
+        }
+        sprite.rotation = rotation
+        // Read both ends again when the phone turns, preserving the same elapsed time.
+        view.draw(age < durationMs ? flightFrame(lurePoint(sprite), view.meter, age) : null, index)
+      }
+      if (elapsed < flights.at(-1)!.delay + durationMs) return
       detach()
-      draw(null)
       resolve()
     })
   })

@@ -65,7 +65,7 @@ test('a saved x123 shows nine played out of ten and keeps the whole round win', 
   expect(hud.hide).toHaveBeenCalledOnce()
 })
 
-// Created by AA-080.
+// Created by AA-080. Modified by AA-083.
 test('the same live digits fit x123, rotate with their artwork and return to full size for x1', async () => {
   const { Assets, BitmapFont, BitmapText, Cache, Sprite, Texture, TextureSource, bitmapFontTextParser } = await import('pixi.js')
   const fontUrl = '/assets/art/fonts/abyss_aqua.fnt'
@@ -99,7 +99,21 @@ test('the same live digits fit x123, rotate with their artwork and return to ful
     expect(count.width).toBeLessThanOrEqual(218)
     expect(frame.width * 584 / 680).toBeCloseTo(300)
     expect(frame.height * 244 / 340).toBeCloseTo(150)
+    // The next incoming orb must pass behind the new digit during overlapping bumps.
+    expect(number.parentRenderLayer).not.toBeNull()
+    expect(display.layer.getChildIndex(number.parentRenderLayer!)).toBeGreaterThan(
+      display.layer.getChildIndex(display.lures))
+    display.bump(0)
+    clock.advance(100)
+    expect(dial.scale.x).toBeCloseTo(1.12)
+    clock.advance(60)
+    expect(dial.scale.x).toBeGreaterThan(1)
+    display.bump(0)
+    clock.advance(100)
+    expect(dial.scale.x).toBeCloseTo(1.12)
     display.arrange(fitLayout(540, 960))
+    expect(dial.scale.x).toBeCloseTo(0.78 * 1.12)
+    clock.advance(400)
     expect(dial.scale.x).toBe(0.78)
     display.view.show({ multiplier: 'x1', count: '0/15' })
     expect(number).toMatchObject({ text: 'x1' })

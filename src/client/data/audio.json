@@ -216,6 +216,62 @@
     "ogg": "/assets/audio/sfx/multiplier_wisp.ogg",
     "m4a": "/assets/audio/sfx/multiplier_wisp.m4a"
   },
+  "multiplier_up_1": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_1.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_1.m4a"
+  },
+  "multiplier_up_2": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_2.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_2.m4a"
+  },
+  "multiplier_up_3": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_3.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_3.m4a"
+  },
+  "multiplier_up_4": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_4.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_4.m4a"
+  },
+  "multiplier_up_5": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_5.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_5.m4a"
+  },
+  "multiplier_up_6": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_6.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_6.m4a"
+  },
+  "multiplier_up_7": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_7.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_7.m4a"
+  },
+  "multiplier_up_8": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/multiplier_up_8.ogg",
+    "m4a": "/assets/audio/sfx/multiplier_up_8.m4a"
+  },
   "mus_freespins_loop": {
     "bus": "music",
     "loop": true,

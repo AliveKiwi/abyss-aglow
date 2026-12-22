@@ -35,7 +35,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
 ) {
@@ -124,7 +124,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -143,13 +143,21 @@ export function createPresentation(
     const message = quiet ? '' : resultMessage(round, spin.type === 'free' ? round.totalWin : spin.win)
     view.paint(spin.window)
     if (spin.type === 'free' && round.freeSpins) {
-      if (view.collect && spin.wildPositions.length === 1) {
-        await playCollect(view.collect, spin.wildPositions[0])
+      const feature = round.freeSpins
+      const hud = view.transition?.hud
+      const collect = spin.wildPositions.length ? view.collect : undefined
+      if (collect) {
+        // Keep any new award separate from the steps of the current spin.
+        const awarded = beforeFreeSpin?.awarded ?? feature.awarded
+        // Callback created by AA-083.
+        await playCollect(collect, spin, multiplier => {
+          hud?.show(hudValues({ ...feature, multiplier, awarded }))
+        })
       }
-      // The counter already ticked at launch. Refresh only a changed meter or award.
-      const { multiplier, awarded } = round.freeSpins
-      if (multiplier !== beforeFreeSpin?.multiplier || awarded !== beforeFreeSpin?.awarded) {
-        view.transition?.hud?.show(hudValues(round.freeSpins))
+      // Collection already displayed the last step. Avoid a second update at the end.
+      if (feature.awarded !== beforeFreeSpin?.awarded
+        || (!collect && feature.multiplier !== beforeFreeSpin?.multiplier)) {
+        hud?.show(hudValues(feature))
       }
     }
     if (!quiet) view.highlight(cells)

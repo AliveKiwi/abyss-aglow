@@ -219,3 +219,9 @@ and [wisp](../public/assets/art/fx/fx_wisp.png) from the studio handoff's
 [M4A](../public/assets/audio/sfx/multiplier_wisp.m4a). All four files are
 unchanged. The studio audio manifest sets the volume to 0.6 with looping
 off. Section 11 of the design document specifies the gold trail and curve.
+
+AA-083 adds `multiplier_up_1` through `multiplier_up_8` from the studio
+handoff's `audio/sfx/` folder. The [sound effects](../public/assets/audio/sfx/)
+include all eight notes in Ogg and M4A. All 16 files are unchanged.
+The [audio list](../src/client/data/audio.json) follows the studio manifest
+with the effects bus, volume 0.9 and looping off for every note.
