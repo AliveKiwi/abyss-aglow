@@ -61,5 +61,47 @@
     "volume": 0.75,
     "ogg": "/assets/audio/sfx/reel_stop_5.ogg",
     "m4a": "/assets/audio/sfx/reel_stop_5.m4a"
+  },
+  "wild_land": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.8,
+    "ogg": "/assets/audio/sfx/wild_land.ogg",
+    "m4a": "/assets/audio/sfx/wild_land.m4a"
+  },
+  "scatter_land_1": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/scatter_land_1.ogg",
+    "m4a": "/assets/audio/sfx/scatter_land_1.m4a"
+  },
+  "scatter_land_2": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/scatter_land_2.ogg",
+    "m4a": "/assets/audio/sfx/scatter_land_2.m4a"
+  },
+  "scatter_land_3": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/scatter_land_3.ogg",
+    "m4a": "/assets/audio/sfx/scatter_land_3.m4a"
+  },
+  "scatter_land_4": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/scatter_land_4.ogg",
+    "m4a": "/assets/audio/sfx/scatter_land_4.m4a"
+  },
+  "scatter_land_5": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/scatter_land_5.ogg",
+    "m4a": "/assets/audio/sfx/scatter_land_5.m4a"
   }
 }

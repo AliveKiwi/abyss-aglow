@@ -3,6 +3,7 @@ import { createReelSounds } from '../audio/reels'
 import layout from '../data/layout.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
+import { createLandings } from './land'
 import { landingAt, planStops, type Landing, type ReelResult } from './stop'
 import type { ReelWindow } from './window'
 
@@ -23,12 +24,13 @@ export function startAt(reel: number, elapsedMs: number) {
   return { distance: accelerating + cruising - windUp.distance, speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
   options: { play?: Play } = {},
 ) {
+  const specials = createLandings(clock, view)
   const sounds = createReelSounds(options.play)
   const { strips, cells } = view
   let elapsed = 0
@@ -38,7 +40,7 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
@@ -66,7 +68,7 @@ export function createReelMotion(
       strip.roll(point.top, point.speed)
       if (!landing.hit && elapsed >= landing.impact) {
         landing.hit = true
-        sounds.impact(i)
+        sounds.impact(i, specials.hit(i, landing.column, elapsed - landing.impact))
       }
       if (elapsed >= landing.settleAt) {
         strip.stop()
@@ -80,8 +82,9 @@ export function createReelMotion(
     }
   }
 
-  /** Created by AA-059. Modified by AA-063. */
+  /** Created by AA-059. Modified by AA-063, AA-064. */
   function start() {
+    specials.reset()
     sounds.start()
     elapsed = 0
     frame(0)

@@ -111,3 +111,7 @@ AA-063 adds unchanged Ogg and M4A copies of `ui_spin`, `reel_spin_loop`
 and `reel_stop_1` through `reel_stop_5` from `audio/sfx/` to the
 [game effects](../public/assets/audio/sfx/). Their levels come from the
 same manifest.
+
+AA-064 adds `wild_land` and the five rising `scatter_land_1` through
+`scatter_land_5` variants in Ogg and M4A from the same `audio/sfx/`
+folder, with their supplied levels.

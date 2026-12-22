@@ -1,0 +1,76 @@
+import type { Sprite } from 'pixi.js'
+import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
+import motions from '../data/motion.json' with { type: 'json' }
+import type { createMotionClock } from '../motion/clock'
+import type { ReelWindow } from './window'
+
+const pitches = [
+  'scatter_land_1', 'scatter_land_2', 'scatter_land_3', 'scatter_land_4', 'scatter_land_5',
+] as const
+
+/** Created by AA-064. */
+export function createLandings(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
+  let count = 0
+  const resets = new Set<() => void>()
+
+  /** Created by AA-064. */
+  function pulse(sprites: Sprite[], duration: number, age: number) {
+    if (age >= duration) return
+    // The settled sprite takes over when the moving strip is hidden.
+    // Callback created by AA-064.
+    const targets = sprites.map(sprite => ({
+      sprite, tint: sprite.tint, alpha: sprite.alpha, base: sprite.scale.x, last: sprite.scale.x,
+    }))
+
+    /** Created by AA-064. */
+    function draw(delta: number) {
+      age += delta
+      if (age >= duration) return reset()
+      const factor = 1 + 0.12 * Math.sin(Math.PI * age / duration)
+      for (const target of targets) {
+        const { sprite } = target
+        // A resize may have installed a new unscaled cell size.
+        if (sprite.scale.x !== target.last) target.base = sprite.scale.x
+        target.last = target.base * factor
+        sprite.scale.set(target.last)
+      }
+    }
+
+    const detach = clock.onFrame(draw)
+    /** Created by AA-064. */
+    function reset() {
+      detach()
+      resets.delete(reset)
+      for (const { sprite, last, base, tint, alpha } of targets) {
+        if (sprite.scale.x === last) sprite.scale.set(base)
+        sprite.tint = tint
+        sprite.alpha = alpha
+      }
+    }
+
+    resets.add(reset)
+    draw(0)
+  }
+
+  /** Created by AA-064. */
+  function hit(reel: number, column: string[], age: number) {
+    // Callback created by AA-064.
+    const row = column.findIndex(id => id === 'SC' || id === 'WD')
+    if (row < 0) return
+    const scatter = column[row] === 'SC'
+    const duration = (scatter ? motions.sym_scatter : motions.sym_wild).land.durationMs
+    pulse([
+      view.strips[reel].sprites[row + 1],
+      view.cells[row * math.grid.reels + reel].sprite,
+    ], duration, age)
+    return scatter ? pitches[count++] : 'wild_land'
+  }
+
+  /** Created by AA-064. */
+  function reset() {
+    count = 0
+    for (const restore of resets) restore()
+  }
+
+  return { hit, reset }
+}

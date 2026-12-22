@@ -6,10 +6,10 @@ import presentation from '../data/presentation.json' with { type: 'json' }
 const { normal, accelerate, speed, stop } = presentation.reels
 export type ReelResult = Pick<PaidSpin, 'stops' | 'window'>
 
-/** Created by AA-061. Modified by AA-063. */
+/** Created by AA-061. Modified by AA-063, AA-064. */
 export function planStops(spin: ReelResult, replyAt: number) {
   const first = Math.max(normal.firstStopAt, replyAt)
-  // Callback created by AA-061. Modified by AA-063.
+  // Callback created by AA-061. Modified by AA-063, AA-064.
   return math.reelSets.base.map((symbols, i) => {
     const target = spin.stops[i]
     const column = spin.window[i]
@@ -22,7 +22,7 @@ export function planStops(spin: ReelResult, replyAt: number) {
     }
     const impact = first + i * normal.stopInterval
     return {
-      target, impact, brakeAt: Math.max(replyAt, impact - accelerate),
+      target, column, impact, brakeAt: Math.max(replyAt, impact - accelerate),
       settleAt: impact + stop.settle, seated: false, hit: false, settled: false,
     }
   })
