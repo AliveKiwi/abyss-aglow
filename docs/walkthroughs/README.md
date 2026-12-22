@@ -11,7 +11,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
-| How do the reels move and play sounds in time? | [057–061 · Reels & sound](AA-057.md) |
+| How do the reels move and play sounds in time? | [057–062 · Reels & sound](AA-057.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -204,6 +204,7 @@ Start with the clock that tells the browser when to move a picture or play a sou
 | AA-059 | [Start five reels in sequence](AA-059.md) | Reel 2 waits at 69 ms and starts at 70. A five-second wait still leaves all five rolling. |
 | AA-060 | [Switch to blur only at speed](AA-060.md) | At 1,400 pixels per second a jump is refused. At 1,401 the same sprites can move to a distant stop under blur. |
 | AA-061 | [Land on the server window](AA-061.md) | A 100 ms reply changed a sharp Ten early. Keeping the old starting position until settlement prevented the swap. |
+| AA-062 | [Unlock audio on the first gesture](AA-062.md) | Two gestures opened one mixer. The Web Audio ramp reached 0.55 in 0.6 seconds. |
 
 ## Find a card in Git
 

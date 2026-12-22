@@ -97,3 +97,12 @@ The [eleven blurred symbols](../public/assets/art/symbols/blur/) are
 unchanged PNGs from `art/symbols/blur/` in the same studio handoff as
 the static art. AA-060 made the suggested blur threshold a numeric
 `reels.blurAbove` setting in the project copy of the presentation data.
+
+## Sound
+
+The [audio list](../src/client/data/audio.json) selects the base music
+and underwater ambience from the studio's `audio/audio-manifest.json`.
+The [Ogg and M4A files](../public/assets/audio/) are unchanged copies
+from `audio/music/` and `audio/ambience/`. The studio generated music and
+effects with ElevenLabs, then edited, levelled and encoded the clips.
+Check the applicable plan terms before use outside this practice game.

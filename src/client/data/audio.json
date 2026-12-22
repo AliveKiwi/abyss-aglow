@@ -1,0 +1,16 @@
+{
+  "mus_base_loop": {
+    "bus": "music",
+    "loop": true,
+    "volume": 0.55,
+    "ogg": "/assets/audio/music/mus_base_loop.ogg",
+    "m4a": "/assets/audio/music/mus_base_loop.m4a"
+  },
+  "amb_underwater_loop": {
+    "bus": "ambience",
+    "loop": true,
+    "volume": 0.3,
+    "ogg": "/assets/audio/ambience/amb_underwater_loop.ogg",
+    "m4a": "/assets/audio/ambience/amb_underwater_loop.m4a"
+  }
+}

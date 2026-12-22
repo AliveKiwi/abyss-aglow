@@ -2,6 +2,8 @@ import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { loadBaseArtwork } from './app/assets'
 import { createPixiApp, mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
+import { connectMixer } from './audio/mixer'
+import { openAudio } from './audio/output'
 import { createBetControl } from './controls/bet'
 import strings from './data/strings.en.json' with { type: 'json' }
 import { createMotionClock } from './motion/clock'
@@ -12,6 +14,7 @@ import { showBalance } from './session/balance'
 import { loadSession } from './session/load'
 
 document.title = getGameTitle()
+connectMixer(document, openAudio)
 
 const view = {
   label: document.getElementById('balance-label')!,
