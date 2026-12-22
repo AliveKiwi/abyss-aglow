@@ -5,6 +5,7 @@ export const baseArtwork = {
   stackedLogo: '/assets/art/lettering/logo_stacked.png',
   panel: '/assets/art/reels/reel_panel.png',
   frame: '/assets/art/reels/reel_frame.png',
+  winFrame: '/assets/art/reels/symbol_win_frame.png',
   WD: '/assets/art/symbols/sym_wild.png',
   SC: '/assets/art/symbols/sym_scatter.png',
   H1: '/assets/art/symbols/sym_h1_octopus.png',

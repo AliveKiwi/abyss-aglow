@@ -4,21 +4,25 @@ import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
+import { winningCells } from '../wins/highlight'
 
 export type ResultView = {
   amount: Pick<HTMLElement, 'textContent'>
   win: Pick<HTMLElement, 'textContent'>
   message: Pick<HTMLElement, 'textContent'>
   paint: ReelWindow['paint']
+  highlight: ReelWindow['highlights']['show']
 }
 
 type Phase = 'idle' | 'requesting' | 'presenting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. */
+/** Created by AA-054. Modified by AA-055. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (locked: boolean) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
   let confirmedWin = session.round?.totalWin ?? 0
+  const latest = session.round?.spins.at(-1)
+  let confirmedCells = latest ? winningCells(latest) : new Set<number>()
   let preview = confirmedBalance
   let phase: Phase
 
@@ -39,7 +43,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     lock(phase !== 'idle')
   }
 
-  /** Created by AA-054. */
+  /** Created by AA-054. Modified by AA-055. */
   function begin(totalBet: number) {
     if (phase !== 'idle') return false
     if (confirmedBalance < totalBet) {
@@ -50,20 +54,22 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     preview = confirmedBalance - totalBet
     view.amount.textContent = format(preview)
     view.win.textContent = format(0)
+    view.highlight(new Set())
     view.message.textContent = strings.messages.spinning
     return true
   }
 
-  /** Created by AA-054. */
+  /** Created by AA-054. Modified by AA-055. */
   function fail(message = strings.errors.spinUnconfirmed, next: 'idle' | 'blocked' = 'blocked') {
     // The server may have charged the stake even if its answer never arrived.
     view.amount.textContent = format(confirmedBalance)
     view.win.textContent = format(confirmedWin)
+    view.highlight(confirmedCells)
     view.message.textContent = message
     enter(next)
   }
 
-  /** Created by AA-054. */
+  /** Created by AA-054. Modified by AA-055. */
   function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -78,7 +84,10 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter('presenting')
     const { spin, balance, round } = result
     const message = resultMessage(round, spin.win)
+    const cells = winningCells(spin)
     view.paint(spin.window)
+    view.highlight(cells)
+    confirmedCells = cells
     confirmedBalance = balance
     confirmedWin = spin.win
     if (balance !== preview) view.amount.textContent = format(balance)
@@ -88,6 +97,10 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
   }
 
   view.win.textContent = format(confirmedWin)
+  if (latest) {
+    view.paint(latest.window)
+    view.highlight(confirmedCells)
+  }
   if (session.round) view.message.textContent = resultMessage(session.round, confirmedWin)
   enter(session.round ? 'featurePending' : 'idle')
   return {

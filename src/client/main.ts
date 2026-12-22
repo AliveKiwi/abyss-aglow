@@ -17,7 +17,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -35,8 +35,6 @@ void showBalance(view, async report => {
   const result = await session
   if (result.status === 'ready') {
     const reels = await createReelWindow()
-    const latest = result.session.round?.spins.at(-1)
-    if (latest) reels.paint(latest.window)
     // Callback created by AA-051.
     await mountStage(document.getElementById('stage')!, () => createPixiApp(reels))
     const bet = createBetControl({
@@ -53,6 +51,7 @@ void showBalance(view, async report => {
       win: document.getElementById('win-amount')!,
       message: document.getElementById('spin-message')!,
       paint: reels.paint,
+      highlight: reels.highlights.show,
     }, result.session, bet)
   }
   return result

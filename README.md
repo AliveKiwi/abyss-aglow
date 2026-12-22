@@ -41,12 +41,13 @@ The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
 20 free spins, a lost final reply, a server restart and dismissal.
 The browser [opens one PixiJS canvas](docs/walkthroughs/AA-047.md)
 behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048.md)
-on resize. It [loads 17 pictures for the base game](docs/walkthroughs/AA-049.md),
+on resize. It [loads the base artwork](docs/walkthroughs/AA-049.md),
 [draws the reel frame](docs/walkthroughs/AA-050.md) and
 [places all 15 returned symbols](docs/walkthroughs/AA-051.md).
 You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md),
-[send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md)
-and [see the win alongside the balance](docs/walkthroughs/AA-054.md).
+[send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md),
+[see the win alongside the balance](docs/walkthroughs/AA-054.md)
+and [spot the winning symbols](docs/walkthroughs/AA-055.md).
 
 ## Set up
 
@@ -104,6 +105,11 @@ start of the spin. When the server replies, the browser displays the
 symbols, the amount won and the balance available to spend.
 
 A $1.00 spin that pays $0.50 leaves a fresh practice balance at $1,249.50.
+Gold frames mark the cells that paid. If several paylines share a Wild,
+it gets one frame. The frames clear as the next spin starts.
+[Replay the Angler win followed by a loss](docs/walkthroughs/AA-055.md#5-replay-the-win-and-the-loss)
+to see both screens.
+
 When three scatters trigger Deep Dive, the browser shows how many free
 spins are pending. The award stays in the round until it ends. Reloading
 shows the saved round total and keeps the paid controls locked.

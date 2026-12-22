@@ -2,11 +2,12 @@ import type { Sprite, Texture } from 'pixi.js'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { PaidSpin } from '../../protocol/round'
 import layout from '../data/layout.json' with { type: 'json' }
+import { createHighlights } from '../wins/highlight'
 import { type Orientation, reelLayout } from './frame'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. */
+/** Created by AA-051. Modified by AA-055. */
 export async function createReelWindow() {
   const { Assets, Container, Sprite } = await import('pixi.js')
   const layer = new Container({ label: 'symbols', visible: false })
@@ -23,7 +24,9 @@ export async function createReelWindow() {
     }
   }
 
-  /** Created by AA-051. */
+  const highlights = await createHighlights(cells)
+
+  /** Created by AA-051. Modified by AA-055. */
   function arrange(orientation: Orientation) {
     const { cellCenter } = reelLayout(orientation)
     const { displayScaleOfCell, textureSize } = layout.symbols
@@ -32,6 +35,7 @@ export async function createReelWindow() {
       sprite.position.copyFrom(cellCenter(reel, row))
       sprite.scale.set(scale)
     }
+    highlights.arrange(orientation)
   }
 
   /** Created by AA-051. */
@@ -48,5 +52,5 @@ export async function createReelWindow() {
     layer.visible = true
   }
 
-  return { layer, arrange, paint }
+  return { layer, arrange, paint, highlights }
 }

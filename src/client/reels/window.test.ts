@@ -1,32 +1,13 @@
-import { Cache, type Sprite, Texture, TextureSource } from 'pixi.js'
+import { Cache, Texture } from 'pixi.js'
 import { expect, onTestFinished, test } from 'vitest'
 import { anglerWin } from '../../../tests/fixtures/paid-spin'
-import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
-import { createReelWindow } from './window'
+import { setupWindow } from '../../../tests/fixtures/reel-window'
 
 // The base_trigger_3 reply sends one array per reel.
 const trigger = [
   ['SC', 'H3', 'H2'], ['H2', 'A', 'K'], ['SC', 'H3', 'H4'],
   ['A', 'H3', 'A'], ['SC', 'H4', 'A'],
 ]
-
-/** Created by AA-051. */
-async function setupWindow() {
-  for (const { id } of math.symbols) {
-    const source = new TextureSource({ width: 512, height: 512 })
-    Cache.set(id, new Texture({ source, label: id }))
-  }
-  const view = await createReelWindow()
-  // Callback created by AA-051.
-  onTestFinished(() => {
-    view.layer.destroy({ children: true })
-    for (const { id } of math.symbols) {
-      Cache.get<Texture>(id).destroy(true)
-      Cache.remove(id)
-    }
-  })
-  return { ...view, sprites: view.layer.children as Sprite[] }
-}
 
 // Created by AA-051.
 test('a new session keeps all 15 cells hidden until a result arrives', async () => {

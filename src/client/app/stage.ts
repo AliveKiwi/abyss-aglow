@@ -39,7 +39,7 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052. */
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055. */
 export async function createPixiApp(view?: ReelWindow) {
   const { Application, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
@@ -48,7 +48,7 @@ export async function createPixiApp(view?: ReelWindow) {
   const background = new Container({ label: 'background' })
   const game = new Container({ label: 'game' })
   app.stage.addChild(background, game)
-  const arrangeFrame = await createReelFrame(background, game, reels.layer)
+  const arrangeFrame = await createReelFrame(background, game, reels)
 
   /** Created by AA-048. Modified by AA-050, AA-051, AA-052. */
   function resize() {

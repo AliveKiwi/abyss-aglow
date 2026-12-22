@@ -27,7 +27,7 @@ export function withOneFreeSpinLeft() {
   return session
 }
 
-/** Created by AA-053. Modified by AA-054. */
+/** Created by AA-053. Modified by AA-054, AA-055. */
 export function setupSpinControls(session = initReply) {
   const button = Object.assign(new EventTarget(), { disabled: true, ariaLabel: '' })
   const keys = new EventTarget()
@@ -40,6 +40,7 @@ export function setupSpinControls(session = initReply) {
     set textContent(value: string) { changes.push(value) },
   }
   const paint = vi.fn()
+  const highlight = vi.fn()
   const request = vi.fn<typeof fetch>()
   let finish!: (reply: Response) => void
   // Callback created by AA-053.
@@ -47,7 +48,7 @@ export function setupSpinControls(session = initReply) {
     // Callback created by AA-053.
     return new Promise(resolve => { finish = resolve })
   })
-  const view = { button, keys, amount, win, message, paint }
+  const view = { button, keys, amount, win, message, paint, highlight }
   const presentation = connectSpin(view, session, bet, request)
 
   /** Created by AA-053. */
@@ -75,5 +76,5 @@ export function setupSpinControls(session = initReply) {
     finish(Response.json(reply))
   }
 
-  return { button, bet, changes, win, presentation, message, paint, request, tap, space, sent, answer }
+  return { button, bet, changes, win, presentation, message, paint, highlight, request, tap, space, sent, answer }
 }

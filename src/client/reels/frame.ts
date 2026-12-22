@@ -1,5 +1,6 @@
 import type { Container } from 'pixi.js'
 import designs from '../data/layout.json' with { type: 'json' }
+import type { ReelWindow } from './window'
 
 export type Orientation = 'landscape' | 'portrait'
 
@@ -25,15 +26,16 @@ export function reelLayout(orientation: Orientation) {
   }
 }
 
-/** Created by AA-050. Modified by AA-051. */
-export async function createReelFrame(background: Container, game: Container, symbols: Container) {
+/** Created by AA-050. Modified by AA-051, AA-055. */
+export async function createReelFrame(background: Container, game: Container, reels: ReelWindow) {
   const { Assets, Sprite } = await import('pixi.js')
   const sea = new Sprite({ label: 'sea' })
   const logo = new Sprite({ label: 'logo', anchor: 0.5 })
   const panel = new Sprite({ label: 'panel', texture: Assets.get('panel') })
   const frame = new Sprite({ label: 'frame', texture: Assets.get('frame') })
   background.addChild(sea)
-  game.addChild(logo, panel, symbols, frame)
+  // The winning pictures sit in front of both the reel border and the cell glows.
+  game.addChild(logo, panel, reels.layer, frame, reels.highlights.frames, reels.highlights.winners)
 
   /** Created by AA-050. */
   return function arrange(orientation: Orientation) {

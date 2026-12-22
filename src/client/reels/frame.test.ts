@@ -1,5 +1,6 @@
 import { Cache, Container, type Sprite, Texture, TextureSource } from 'pixi.js'
 import { expect, onTestFinished, test } from 'vitest'
+import { setupWindow } from '../../../tests/fixtures/reel-window'
 import { createReelFrame, reelLayout } from './frame'
 
 // Created by AA-050.
@@ -49,13 +50,14 @@ function cacheArtwork() {
   })
 }
 
-// Created by AA-050. Modified by AA-051.
+// Created by AA-050. Modified by AA-051, AA-055.
 test('rotating switches the sea and logo and keeps the panel behind the same frame', async () => {
   cacheArtwork()
   const background = new Container()
   const game = new Container()
-  const symbols = new Container()
-  const arrange = await createReelFrame(background, game, symbols)
+  const reels = await setupWindow()
+  const { layer: symbols, highlights } = reels
+  const arrange = await createReelFrame(background, game, reels)
   arrange('landscape')
   const sea = background.getChildByLabel('sea') as Sprite
   const logo = game.getChildByLabel('logo') as Sprite
@@ -71,6 +73,8 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
   expect(frame).toMatchObject({ x: 345, y: 125, width: 1230, height: 770 })
   expect(game.getChildIndex(panel)).toBeLessThan(game.getChildIndex(symbols))
   expect(game.getChildIndex(symbols)).toBeLessThan(game.getChildIndex(frame))
+  expect(game.getChildIndex(frame)).toBeLessThan(game.getChildIndex(highlights.frames))
+  expect(game.getChildIndex(highlights.frames)).toBeLessThan(game.getChildIndex(highlights.winners))
 
   arrange('portrait')
   expect(sea.texture).toBe(Cache.get('portraitBackground'))
@@ -84,7 +88,7 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
 
   arrange('landscape')
   expect(background.children).toHaveLength(1)
-  expect(game.children).toHaveLength(4)
+  expect(game.children).toHaveLength(6)
   expect(logo).toMatchObject({ width: 600, height: 95.5 })
   expect(frame.scale).toMatchObject({ x: 1, y: 1 })
   background.destroy({ children: true })

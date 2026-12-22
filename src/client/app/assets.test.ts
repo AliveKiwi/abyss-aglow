@@ -11,7 +11,7 @@ test('every symbol the server can return has its own static picture', () => {
   }
 })
 
-// Created by AA-049.
+// Created by AA-049. Modified by AA-055.
 test('startup includes both base layouts and no feature artwork', () => {
   const { landscape, portrait } = layout
   expect(baseArtwork).toMatchObject({
@@ -21,10 +21,11 @@ test('startup includes both base layouts and no feature artwork', () => {
     stackedLogo: `/assets/${portrait.logo.file}`,
     panel: `/assets/${landscape.reels.panel}`,
     frame: `/assets/${landscape.reels.frame}`,
+    winFrame: '/assets/art/reels/symbol_win_frame.png',
   })
   expect(baseArtwork.panel).toBe(`/assets/${portrait.reels.panel}`)
   expect(baseArtwork.frame).toBe(`/assets/${portrait.reels.frame}`)
-  expect(Object.keys(baseArtwork)).toHaveLength(6 + math.symbols.length)
+  expect(Object.keys(baseArtwork)).toHaveLength(7 + math.symbols.length)
 })
 
 // Created by AA-049.
@@ -34,32 +35,32 @@ test('every registered URL points to a nonempty file in the public site', () => 
   }
 })
 
-// Created by AA-049.
+// Created by AA-049. Modified by AA-055.
 test('Pixi gets each name and URL and the last picture takes progress from 94% to 100%', async () => {
   const report = vi.fn()
-  // Callback created by AA-049.
+  // Callback created by AA-049. Modified by AA-055.
   await loadBaseArtwork(report, async (images, progress) => {
-    expect(images).toHaveLength(17)
+    expect(images).toHaveLength(18)
     for (const [alias, src] of Object.entries(baseArtwork)) {
       expect(images).toContainEqual({ alias, src })
     }
-    progress(16 / 17)
+    progress(17 / 18)
     progress(1)
   })
   expect(report.mock.calls).toEqual([[94], [100]])
 })
 
-// Created by AA-049.
+// Created by AA-049. Modified by AA-055.
 test('a missing Wild stops startup and late progress cannot cover up the error', async () => {
   const report = vi.fn()
   let lateProgress!: (fraction: number) => void
-  // Callback created by AA-049.
+  // Callback created by AA-049. Modified by AA-055.
   const pending = loadBaseArtwork(report, async (_, progress) => {
     lateProgress = progress
-    progress(15 / 17)
+    progress(16 / 18)
     throw new Error('Missing sym_wild.png')
   })
   await expect(pending).rejects.toThrow('Missing sym_wild.png')
-  lateProgress(16 / 17)
-  expect(report.mock.calls).toEqual([[88]])
+  lateProgress(17 / 18)
+  expect(report.mock.calls).toEqual([[89]])
 })

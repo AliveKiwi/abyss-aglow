@@ -39,16 +39,18 @@ studio handoff. Device safe-area insets come from the browser.
 
 ## Base artwork
 
-The [17 startup images](../public/assets/art/) are unmodified copies from
+The [18 startup images](../public/assets/art/) are unmodified copies from
 `art/` in the Abyss Aglow studio handoff. The studio used OpenAI image
 generation through Codex for the backgrounds, lettering and symbol art,
 then cleaned, resized and composed the images for this practice game.
 
 The [browser's artwork list](../src/client/app/assets.ts) selects the two
-base backgrounds in WebP, the wide and stacked logos, the reel panel and
-standard frame, and the 11 static symbols. The logos, reel pieces and
-symbols use PNG. Check the source terms before using the artwork outside
-this practice project.
+base backgrounds in WebP, the wide and stacked logos, the reel panel,
+the reel border, the [winning cell frame](../public/assets/art/reels/symbol_win_frame.png)
+and the 11 static symbols. Card 055 added the frame from
+`art/reels/symbol_win_frame.png`. The logos, reel pieces and symbols use
+PNG. Check the source terms before using the artwork outside this practice
+project.
 
 ## Bet controls
 
