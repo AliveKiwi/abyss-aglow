@@ -5,7 +5,7 @@ import type { createMotionClock } from '../motion/clock'
 import { amountAt, bigWinSequence, type BigWinTitle } from './big-win-tiers'
 import { startCoinShower, type CoinField } from './coins'
 
-type BigWinView = {
+export type BigWinView = {
   coins?: CoinField
   button: EventTarget & Pick<HTMLButtonElement, 'hidden' | 'ariaLabel'>
   setTitle: (title: BigWinTitle, start: number) => void

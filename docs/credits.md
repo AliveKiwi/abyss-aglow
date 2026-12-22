@@ -236,3 +236,8 @@ AA-086 uses the total-win sound from the studio handoff's
 `audio/sfx/` folder. Both [Ogg](../public/assets/audio/sfx/fs_total_win.ogg)
 and [M4A](../public/assets/audio/sfx/fs_total_win.m4a) are unchanged. The studio
 manifest sets `fs_total_win` to volume 1 with looping off.
+
+AA-087 uses the maximum-win sound from the studio handoff's
+`audio/sfx/` folder. Both [Ogg](../public/assets/audio/sfx/max_win.ogg)
+and [M4A](../public/assets/audio/sfx/max_win.m4a) are unchanged. The studio
+manifest sets `max_win` to volume 1 with looping off.

@@ -13,11 +13,11 @@ function freeSpinEquation(spin: FreeSpin, round: Round, format: ReturnType<typeo
     .replace('{amount}', format(spin.win))
 }
 
-/** Created by AA-084. */
+/** Created by AA-084. Modified by AA-087. */
 export function freeSpinPayout(spin: FreeSpin, round: Round, format: ReturnType<typeof createMoneyFormatter>) {
   // At the cap the full line breakdown can exceed the amount actually credited.
   return {
-    message: spin.capReached ? strings.messages.maxWin : freeSpinEquation(spin, round, format),
+    message: round.capped || spin.capReached ? strings.messages.maxWin : freeSpinEquation(spin, round, format),
     start: round.totalWin - spin.win,
     target: round.totalWin,
   }

@@ -3,6 +3,7 @@ import { playPaidSpin } from '../../src/server/rounds/paid'
 import { baseStops } from './base-stops'
 import { freeDraw } from './free-spin'
 import { initReply } from './init'
+import vectors from './test-vectors.json' with { type: 'json' }
 
 /** Created by AA-081. */
 export function startFeature(scenario: string) {
@@ -28,6 +29,23 @@ export function withOneFreeSpinLeft() {
   const session = startFeature('base_trigger_3')
   for (let turn = 1; turn <= 9; turn++) {
     playFeatureTurn(session, session.round!.id, turn === 1 ? 'free_two_wilds_win' : 'free_no_win_no_wild')
+  }
+  return session
+}
+
+/** Created by AA-087. */
+export function withCapPending(roundNumber: 4 | 5) {
+  const vector = vectors.rounds[roundNumber - 1]
+  const session = structuredClone(initReply)
+  let reel = 0
+  // Callback created by AA-087.
+  const trigger = playPaidSpin(session, 5, () => vector.baseStops[reel++])
+  if ('error' in trigger) throw new Error(trigger.error.message)
+  for (const stops of vector.freeSpinStops.slice(0, -1)) {
+    reel = 0
+    // Callback created by AA-087.
+    const turn = playFreeSpin(session, trigger.round.id, () => stops[reel++])
+    if ('error' in turn) throw new Error(turn.error.message)
   }
   return session
 }

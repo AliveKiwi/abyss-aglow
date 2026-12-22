@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { playFeatureTurn, startFeature, withOneFreeSpinLeft } from '../fixtures/saved-feature'
+import { playFeatureTurn, startFeature, withCapPending, withOneFreeSpinLeft } from '../fixtures/saved-feature'
 import { rotate, withFreshGame } from './game'
 
 declare global {
@@ -29,10 +29,10 @@ async function watchIntroMusic(page: Page) {
   }
 }
 
-/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086. */
+/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087. */
 async function watchTrigger(page: Page, includePayout = false) {
   // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086.
+  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087.
   await page.addInitScript((payout: boolean) => {
     window.sceneAudio = []
     const files = new WeakMap<ArrayBuffer, string>()
@@ -41,10 +41,10 @@ async function watchTrigger(page: Page, includePayout = false) {
     const decode = AudioContext.prototype.decodeAudioData
     const start = AudioBufferSourceNode.prototype.start
     const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086. */
+    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087. */
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this)
-      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_total_win|fs_retrigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
+      const id = this.url.match(/\/(mus_base_loop|fs_trigger|max_win|fs_total_win|fs_retrigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
         ?? (payout ? this.url.match(/\/(win_medium|win_large|countup_loop|countup_end|bigwin_start|bigwin_end)\./)?.[1] : undefined)
       if (id) files.set(bytes, id)
       return bytes
@@ -602,6 +602,56 @@ for (const format of ['ogg', 'm4a']) {
       if (format === 'm4a') await expect(page).toHaveScreenshot('outro-total-portrait.png')
       await expect(page.locator('#outro-amount')).toHaveText('$1,088.00')
       await expect(page.locator('#spin')).toBeDisabled()
+      expect(spins()).toBe(1)
+    })
+  })
+}
+
+for (const { round, scenario, count, format } of [
+  { round: 4, scenario: 'free_five_wilds_line', count: 3, format: 'ogg' },
+  { round: 5, scenario: 'free_retrigger_5', count: 7, format: 'm4a' },
+] as const) {
+  // Created by AA-087.
+  test(`capped round ${round} holds EPIC once before the summary`, async ({ page }) => {
+    const sounds = await watchTrigger(page, true)
+    const spins = await serveFeature(page, withCapPending(round), scenario)
+    // Callback created by AA-087.
+    if (format === 'm4a') await page.route('**/max_win.ogg', route => route.fulfill({ status: 404 }))
+    // Callback created by AA-087.
+    await withFreshGame([], async url => {
+      await page.goto(url)
+      await expect(page.locator('#free-spins-count')).toHaveText((count - 1) + '/10')
+      const clip = page.waitForResponse(new URL('/assets/audio/sfx/max_win.' + format, url).href)
+      await page.keyboard.press('Tab')
+      expect((await clip).ok()).toBe(true)
+      const last = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      await (await last).finished()
+      await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+      await page.clock.fastForward(7_000)
+      if (round === 4) await page.clock.fastForward(1_536)
+      const message = page.locator('#spin-message')
+      const summary = page.locator('#feature-outro')
+      await expect(message).toHaveText('MAXIMUM WIN REACHED')
+      await expect(page.locator('#lure-multiplier')).toHaveText(round === 4 ? 'x16' : 'x15')
+      await page.clock.fastForward(1_200)
+      await page.clock.fastForward(1_600)
+      await expect(page.locator('#win-amount')).toHaveText('$5,000.00')
+      await expect.poll(sounds).toContain('max_win')
+      await expect(page.locator('#big-win-skip')).toBeHidden()
+      await page.clock.fastForward(1_000)
+      if (round === 5) await expect(page).toHaveScreenshot('maximum-epic.png')
+      await page.clock.fastForward(1_980)
+      await expect(summary).toBeHidden()
+      await expect(message).toHaveText('MAXIMUM WIN REACHED')
+      await page.clock.fastForward(40)
+      await expect(summary).toBeVisible()
+      await expect(page.locator('#outro-amount')).toHaveText('$5,000.00')
+      await expect(page.locator('#outro-caption')).toHaveText(`IN ${count} FREE SPINS`)
+      await expect.poll(sounds).toContain('fs_total_win')
+      // Callback created by AA-087.
+      expect((await sounds()).filter(id => ['fs_retrigger', 'max_win', 'bigwin_start', 'fs_total_win'].includes(id)))
+        .toEqual(['max_win', 'fs_total_win'])
       expect(spins()).toBe(1)
     })
   })

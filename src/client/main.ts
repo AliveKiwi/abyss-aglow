@@ -31,7 +31,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -69,10 +69,13 @@ void showBalance(view, async report => {
     // Callback created by AA-051. Modified by AA-059, AA-073, AA-078, AA-079, AA-080.
     await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, hud, overlay, intro, water))
     // Keep the base game playable if a celebration image cannot load.
-    const bigWinReady = overlay.load(controls)
-      // Callback created by AA-073.
-      .then(layer => createBigWin(clock, play, layer))
-      .catch(console.warn)
+    // Callback created by AA-087.
+    const winLayer = overlay.load(controls).catch(error => {
+      console.warn(error)
+      return undefined
+    })
+    // Callback created by AA-073. Modified by AA-087.
+    const bigWinReady = winLayer.then(layer => layer && createBigWin(clock, play, layer))
     const bet = createBetControl({
       label: document.getElementById('bet-label')!,
       amount: document.getElementById('bet-amount')!,
@@ -105,7 +108,7 @@ void showBalance(view, async report => {
       trigger: { clock, play, highlights: reels.highlights },
       intro: { ...intro.view, musicLevel },
       outro: {
-        play, musicLevel,
+        play, musicLevel, maximum: { clock, layer: winLayer },
         /** Created by AA-086. */
         open(title, amount, caption) {
           document.getElementById('outro-title')!.textContent = title

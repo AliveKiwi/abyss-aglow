@@ -275,7 +275,9 @@ SPINS** for 1,800 ms. On spin 10 of 10, a +15 award takes the counter to
 
 The [TOTAL WIN panel](docs/walkthroughs/AA-086.md) includes the triggering
 spin and shows how many free spins were played. From 20× the bet, the
-whole round gets one Big Win sequence before the panel opens. For now
+whole round gets one Big Win sequence before the panel opens. At the
+[maximum win](docs/walkthroughs/AA-087.md) the game holds EPIC at the
+credited total for three seconds, then shows the spins played. For now
 the browser holds the finished result with paid play locked. The server
 has credited the full win. Reloading restores the saved balance.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
