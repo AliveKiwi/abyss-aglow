@@ -200,3 +200,27 @@
 @media (orientation: portrait) {
   #autoplay:not(:empty)::after { font-size: 28px; }
 }
+
+#auto-limits label {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: max(44px, calc(76px * var(--stage-scale)));
+  text-align: left;
+  margin-bottom: 0.45em;
+}
+
+#auto-limits input {
+  width: 5em;
+  margin-left: auto;
+  border-radius: 0.45em;
+  padding: 0.45em;
+  font: inherit;
+}
+
+#auto-limits input[type="checkbox"] {
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0;
+  accent-color: #ffda88;
+}

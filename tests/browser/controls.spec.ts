@@ -175,3 +175,30 @@ test('Stop during the paid wait leaves Menu open beyond the old deadline', async
     expect(requests).toBe(1)
   })
 })
+
+// Created by AA-098.
+test('a balance limit stops after the confirmed loss and rejects invalid cents', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  // Callback created by AA-098.
+  await withFreshGame(['base_no_win'], async url => {
+    await page.goto(url)
+    const auto = page.locator('#autoplay')
+    await expect(auto).toBeEnabled()
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    await auto.click()
+    const field = page.locator('#limit-balance')
+    const ten = page.getByRole('button', { name: '10', exact: true })
+    await field.fill('1249.001')
+    await ten.click()
+    await expect(field).toBeVisible()
+    await field.fill('1249.01')
+    const result = page.waitForResponse('**/api/spin')
+    await ten.click()
+    await (await result).finished()
+    await page.clock.fastForward(2400)
+    await page.clock.fastForward(5000)
+    await expect(auto).toHaveText('')
+    await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
+    await expect(page.locator('#spin')).toBeEnabled()
+  })
+})

@@ -43,7 +43,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
   request: typeof fetch = fetch,
@@ -119,7 +119,7 @@ export function createPresentation(
     enter(next)
   }
 
-  /** Created by AA-088. Modified by AA-096. */
+  /** Created by AA-088. Modified by AA-096, AA-098. */
   async function finishFeature(round: Round, outro: OutroView) {
     try {
       const stopTotal = await showOutro(outro, round, format, view.bigWin)
@@ -134,7 +134,7 @@ export function createPresentation(
       if (view.amount.textContent !== amount) view.amount.textContent = amount
       confirmedCells = new Set()
       view.highlight(confirmedCells)
-      view.autoplay?.settled()
+      view.autoplay?.settled(round.totalWin, balance)
       enter('idle')
     } catch {
       fail()
@@ -161,7 +161,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097, AA-098. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -256,7 +256,7 @@ export function createPresentation(
       return enter('featurePending')
     }
     const automatic = view.autoplay?.active
-    view.autoplay?.settled()
+    view.autoplay?.settled(round.totalWin, balance)
     enter('idle')
     if (view.cycle && ordinary && !automatic) {
       cancelCycle = startLineCycle(view.cycle, spin, view.message, format)

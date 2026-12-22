@@ -34,12 +34,12 @@ function setup(allowed = true) {
   return { ...controls, autoplay, clock, reply }
 }
 
-// Created by AA-096.
-test('a trigger and ten free spins spend just one of ten paid starts', async () => {
+// Created by AA-096. Modified by AA-098.
+test.each([false, true])('a trigger spends one paid start with stop-on-feature %s', async feature => {
   const { autoplay, clock, reply, request, presentation, bet, space } = setup()
   const server = startFeature('base_trigger_3')
   const round = server.round!
-  autoplay.start(10)
+  autoplay.start(10, { feature })
   expect(request).toHaveBeenCalledTimes(1)
   expect(autoplay.remaining).toBe(9)
   await reply({ round, spin: round.spins[0], balance: server.balance })
@@ -59,6 +59,13 @@ test('a trigger and ten free spins spend just one of ten paid starts', async () 
   await reply({ balance: server.balance })
   clock.advance(1800)
   await Promise.resolve()
+  if (feature) {
+    clock.advance(5000)
+    expect(request).toHaveBeenCalledTimes(12)
+    expect(autoplay.active).toBe(false)
+    expect(presentation.phase).toBe('idle')
+    return
+  }
   for (let paid = 2; paid <= 10; paid++) {
     clock.advance(349)
     space()

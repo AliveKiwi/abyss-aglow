@@ -39,7 +39,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -100,7 +100,7 @@ void showBalance(view, async report => {
     connectPreferences(controls, preferences)
     const info = connectInfo(controls, bet, createMoneyFormatter(result.session.currency))
     connectSpin({
-      autoplay: createAutoplay(clock, result.session.settings.autoplayAllowed, controls),
+      autoplay: createAutoplay(clock, result.session.settings.autoplayAllowed, { root: controls, currency: result.session.currency }),
       menu: createMenu(menuButton, panel, info),
       turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
       motion,

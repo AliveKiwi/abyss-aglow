@@ -1,30 +1,41 @@
+import type { InitReply } from '../../protocol/init'
+import { connectLimits, reachedLimit, type Limits } from './limits'
 import { bindButton } from './button'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import timings from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import type { Phase } from '../round/present'
 
-/** Created by AA-096. Modified by AA-097. */
-export function createAutoplay(clock: ReturnType<typeof createMotionClock>, allowed: boolean, root?: HTMLElement) {
+/** Created by AA-096. Modified by AA-097, AA-098. */
+export function createAutoplay(
+  clock: ReturnType<typeof createMotionClock>, allowed: boolean,
+  controls?: { root: HTMLElement, currency: InitReply['currency'] },
+) {
+  const root = controls?.root
   let pay: (() => boolean) | undefined
   let cancelWait: (() => void) | undefined
   let refresh: (() => void) | undefined
   let remaining = 0
+  let limits: Limits = {}
+  let stopAfterFeature = false
   let active = false
   let idle = false
   const button = root?.querySelector<HTMLButtonElement>('#autoplay')
   const dialog = root?.querySelector<HTMLDialogElement>('#auto-panel')
-  if (allowed && button && dialog) {
+  if (allowed && button && dialog && controls) {
+    const readLimits = connectLimits(dialog, controls.currency)
     dialog.querySelector('h2')!.textContent = strings.panels.autoplayTitle
     dialog.querySelector('form button')!.textContent = strings.ui.close
     for (const count of timings.autoplay.options) {
       const choice = document.createElement('button')
       choice.textContent = String(count)
-      // Callback created by AA-096.
+      // Callback created by AA-096. Modified by AA-098.
       bindButton(choice, () => {
         if (!dialog.open) return
+        const selected = readLimits()
+        if (!selected) return
         dialog.close()
-        start(count)
+        start(count, selected)
       })
       dialog.querySelector('section')!.append(choice)
     }
@@ -50,20 +61,20 @@ export function createAutoplay(clock: ReturnType<typeof createMotionClock>, allo
     if (!pay?.()) stop()
   }
 
-  /** Created by AA-096. */
-  function start(count: number) {
+  /** Created by AA-096. Modified by AA-098. */
+  function start(count: number, selected: Limits = {}) {
     if (!allowed || active || !idle || !timings.autoplay.options.includes(count)) return
+    limits = { ...selected }
+    stopAfterFeature = false
     active = true
     remaining = count
     next()
   }
 
-  /** Created by AA-096. Modified by AA-097. */
-  function settled() {
-    if (!active || !remaining) {
-      active = false
-      return
-    }
+  /** Created by AA-096. Modified by AA-097, AA-098. */
+  function settled(totalWin: number, balance: number) {
+    if (!active) return
+    if (!remaining || stopAfterFeature || reachedLimit(limits, totalWin, balance)) return stop()
     let elapsed = 0
     // Callback created by AA-096. Modified by AA-097.
     const detach = clock.onFrame(delta => {
@@ -83,9 +94,10 @@ export function createAutoplay(clock: ReturnType<typeof createMotionClock>, allo
       pay = begin
       refresh = stopped
     },
-    /** Created by AA-096. Modified by AA-097. */
+    /** Created by AA-096. Modified by AA-097, AA-098. */
     update(phase: Phase) {
       idle = phase === 'idle'
+      if (active && limits.feature && phase === 'featurePending') stopAfterFeature = true
       if (!button) return
       const inFeature = phase === 'featurePending' || phase === 'featureComplete'
         || !root?.querySelector<HTMLElement>('#feature-readouts')?.hidden

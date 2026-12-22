@@ -10,6 +10,7 @@
     "turbo": "Turbo",
     "sound": "Sound",
     "music": "Music",
+    "off": "Off",
     "reduced": "Reduce motion",
     "menu": "Menu",
     "info": "Info",
@@ -68,6 +69,7 @@
     "autoplayStopOnBalance": "Stop if balance falls below"
   },
   "errors": {
+    "limit": "Enter a non-negative amount in this currency or leave the field empty.",
     "insufficientFunds": "Not enough balance for this bet.",
     "spinUnconfirmed": "Spin unconfirmed. Reload to check your balance.",
     "connectionLost": "Connection lost. Reconnecting…",

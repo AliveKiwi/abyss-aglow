@@ -260,6 +260,7 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | AA-095 | [Respect reduced motion](AA-095.md) | At 149 ms the old scene remains. At 150 ms it changes once. A $20 win still counts through $10 without coins. |
 | AA-096 | [Count only paid autoplay spins](AA-096.md) | Ten free spins leave nine paid starts. A 350 ms wait separates settled rounds. The tenth reply unlocks the bet. |
 | AA-097 | [Stop autoplay on request or on error](AA-097.md) | Stop at 349 ms removes the next paid action. An in-flight round still finishes. |
+| AA-098 | [Apply optional autoplay limits](AA-098.md) | A $2 win limit allows $2 and stops at $2.01. The feature option waits for the final panel. |
 
 ## Find a card in Git
 
