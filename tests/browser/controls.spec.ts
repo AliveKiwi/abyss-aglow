@@ -98,3 +98,23 @@ test('both orientations can read all rules, swipe and reopen with the new bet', 
     await expect(page.locator('#balance-amount')).toHaveText('$1,250.00')
   })
 })
+
+// Created by AA-094.
+test('sound, music and Turbo persist independently after reload', async ({ page }) => {
+  // Callback created by AA-094.
+  await withFreshGame([], async url => {
+    await page.goto(url)
+    await page.locator('#turbo').click()
+    await page.locator('#menu').click()
+    await page.locator('#menu-music').click()
+    await expect(page.locator('#menu-sound')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#menu-sound').click()
+    await page.reload()
+    await expect(page.locator('#sound')).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.locator('#turbo')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#sound').click()
+    await page.locator('#menu').click()
+    await expect(page.locator('#menu-sound')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#menu-music')).toHaveAttribute('aria-pressed', 'false')
+  })
+})

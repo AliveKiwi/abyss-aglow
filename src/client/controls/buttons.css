@@ -151,3 +151,18 @@
 #options form {
   margin-top: 1em;
 }
+
+#menu-content {
+  display: grid;
+  gap: 0.55em;
+}
+
+#menu-content [aria-pressed="false"] {
+  background: #102945;
+  border-color: #739aba;
+}
+
+#menu-content [aria-pressed="true"]::before {
+  content: "✓ ";
+  color: #ffe093;
+}

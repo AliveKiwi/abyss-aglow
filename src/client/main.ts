@@ -7,6 +7,7 @@ import { openAudio } from './audio/output'
 import { createBetControl } from './controls/bet'
 import { connectInfo } from './controls/info'
 import { createMenu } from './controls/menu'
+import { connectPreferences, createPreferences } from './controls/preferences'
 import { createTurbo } from './controls/turbo'
 import strings from './data/strings.en.json' with { type: 'json' }
 import { createLureFlight } from './deep-dive/collect-view'
@@ -26,7 +27,9 @@ import { createBigWinLayer } from './wins/big-win-view'
 import { createWinCounter } from './wins/counter'
 
 document.title = getGameTitle()
-const { play, musicLevel, music, prepare, setMuted } = connectMixer(document, openAudio)
+const mixer = connectMixer(document, openAudio)
+const { play, musicLevel, music, prepare } = mixer
+const preferences = createPreferences(mixer)
 
 const view = {
   label: document.getElementById('balance-label')!,
@@ -34,7 +37,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -57,7 +60,7 @@ void showBalance(view, async report => {
     const controls = document.getElementById('game')!
     const intro = await createIntroLayer(controls)
     const water = await createTransitionLayer(controls)
-    const hud = await createHudLayer(clock, createHudControls(controls, setMuted))
+    const hud = await createHudLayer(clock, createHudControls(controls))
     const flight = await createLureFlight(hud.lures)
     const motion = createReelMotion(clock, reels, { play })
     const saved = result.session.round
@@ -91,6 +94,7 @@ void showBalance(view, async report => {
     menuButton.ariaLabel = strings.ui.menu
     document.getElementById('menu-title')!.textContent = strings.ui.menu
     document.getElementById('menu-close')!.textContent = strings.ui.close
+    connectPreferences(controls, preferences)
     const info = connectInfo(controls, bet, createMoneyFormatter(result.session.currency))
     connectSpin({
       menu: createMenu(menuButton, panel, info),

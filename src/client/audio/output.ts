@@ -2,7 +2,7 @@ import clips from '../data/audio.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import { filesFor, type AudioOutput, type Sound } from './mixer'
 
-/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080. */
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080, AA-094. */
 export function openAudio(): AudioOutput {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -117,5 +117,10 @@ export function openAudio(): AudioOutput {
     master.gain.setValueAtTime(muted ? 0 : 1, context.currentTime)
   }
 
-  return { play, musicLevel, prepare, setMuted }
+  /** Created by AA-094. */
+  function setMusicMuted(muted: boolean) {
+    buses.music.gain.setValueAtTime(muted ? 0 : 1, context.currentTime)
+  }
+
+  return { play, musicLevel, prepare, setMuted, setMusicMuted }
 }
