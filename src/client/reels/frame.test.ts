@@ -50,7 +50,7 @@ function cacheArtwork() {
   })
 }
 
-// Created by AA-050. Modified by AA-051, AA-055, AA-059.
+// Created by AA-050. Modified by AA-051, AA-055, AA-059, AA-068.
 test('rotating switches the sea and logo and keeps the panel behind the same frame', async () => {
   cacheArtwork()
   const background = new Container()
@@ -72,7 +72,8 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
   expect(frame.texture).toBe(Cache.get('frame'))
   expect(frame).toMatchObject({ x: 345, y: 125, width: 1230, height: 770 })
   expect(game.getChildIndex(panel)).toBeLessThan(game.getChildIndex(symbols))
-  expect(game.getChildIndex(symbols)).toBeLessThan(game.getChildIndex(frame))
+  expect(game.getChildIndex(symbols)).toBeLessThan(game.getChildIndex(reels.lines.layer))
+  expect(game.getChildIndex(reels.lines.layer)).toBeLessThan(game.getChildIndex(frame))
   expect(game.getChildIndex(frame)).toBeLessThan(game.getChildIndex(highlights.frames))
   expect(game.getChildIndex(highlights.frames)).toBeLessThan(game.getChildIndex(highlights.winners))
 
@@ -88,7 +89,7 @@ test('rotating switches the sea and logo and keeps the panel behind the same fra
 
   arrange('landscape')
   expect(background.children).toHaveLength(1)
-  expect(game.children).toHaveLength(7)
+  expect(game.children).toHaveLength(8)
   expect(game.getChildIndex(reels.moving)).toBeLessThan(game.getChildIndex(frame))
   expect(logo).toMatchObject({ width: 600, height: 95.5 })
   expect(frame.scale).toMatchObject({ x: 1, y: 1 })

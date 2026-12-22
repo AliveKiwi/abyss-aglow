@@ -35,7 +35,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -61,7 +61,7 @@ export function connectSpin(
 
   const presentation = createPresentation(view, session, lock)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068. */
   async function spin(tap?: Event) {
     if (presentation.phase === 'requesting') {
       if (canStop && !view.button.disabled) {
@@ -86,7 +86,7 @@ export function connectSpin(
       const reply = await postSpin(body, request)
       if (view.motion && !('error' in reply)) await view.motion.finish(reply.spin)
       view.motion?.cancel()
-      presentation.present(reply)
+      await presentation.present(reply)
     } catch {
       view.motion?.cancel()
       presentation.fail()

@@ -8,27 +8,28 @@ const pitches = [
   'scatter_land_1', 'scatter_land_2', 'scatter_land_3', 'scatter_land_4', 'scatter_land_5',
 ] as const
 
-/** Created by AA-064. */
+/** Created by AA-064. Modified by AA-068. */
 export function createLandings(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
   let count = 0
   const resets = new Set<() => void>()
 
-  /** Created by AA-064. */
+  /** Created by AA-064. Modified by AA-068. */
   function pulse(sprites: Sprite[], duration: number, age: number) {
     if (age >= duration) return
     // The settled sprite takes over when the moving strip is hidden.
-    // Callback created by AA-064.
+    // Callback created by AA-064. Modified by AA-068.
     const targets = sprites.map(sprite => ({
-      sprite, tint: sprite.tint, alpha: sprite.alpha, base: sprite.scale.x, last: sprite.scale.x,
+      sprite, base: sprite.scale.x, last: sprite.scale.x,
     }))
 
-    /** Created by AA-064. */
+    /** Created by AA-064. Modified by AA-068. */
     function draw(delta: number) {
       age += delta
       if (age >= duration) return reset()
       const factor = 1 + 0.12 * Math.sin(Math.PI * age / duration)
       for (const target of targets) {
         const { sprite } = target
+        if (sprite.parentRenderLayer === view.highlights.winners) continue
         // A resize may have installed a new unscaled cell size.
         if (sprite.scale.x !== target.last) target.base = sprite.scale.x
         target.last = target.base * factor
@@ -37,14 +38,13 @@ export function createLandings(clock: ReturnType<typeof createMotionClock>, view
     }
 
     const detach = clock.onFrame(draw)
-    /** Created by AA-064. */
+    /** Created by AA-064. Modified by AA-068. */
     function reset() {
       detach()
       resets.delete(reset)
-      for (const { sprite, last, base, tint, alpha } of targets) {
+      // The pulse owns only scale. The win display may already be tinting this sprite.
+      for (const { sprite, last, base } of targets) {
         if (sprite.scale.x === last) sprite.scale.set(base)
-        sprite.tint = tint
-        sprite.alpha = alpha
       }
     }
 

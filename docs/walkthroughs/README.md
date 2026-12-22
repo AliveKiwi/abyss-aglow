@@ -12,6 +12,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
+| How can I see which paths paid? | [068 · Wins](AA-068.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -210,6 +211,14 @@ Start with the clock that tells the browser when to move a picture or play a sou
 | AA-065 | [Delay only reels after two scatters](AA-065.md) | Scatters on reels 1 and 2 added three holds. Moving the second Scatter to reel 5 removed all three. |
 | AA-066 | [Add Turbo stops](AA-066.md) | With four 110 ms gaps, a 1,000 ms minimum moved the first Turbo impact to 560 ms. |
 | AA-067 | [Queue a slam stop until the response arrives](AA-067.md) | A Stop at 100 ms waited for the reply at 800 ms. All 15 symbols landed at 920 ms for one stake. |
+
+## Milestone 09 — Wins
+
+Follow the server’s awards onto the settled reels, starting with a spin where seven lines share seven cells.
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-068 | [Show all winning paths together](AA-068.md) | Lines 1 and 17 covered each other between two Queens. Separating the strokes between shared centres kept both colours visible. |
 
 ## Find a card in Git
 

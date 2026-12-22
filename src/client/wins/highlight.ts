@@ -2,12 +2,16 @@ import type { Sprite } from 'pixi.js'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { PaidSpin } from '../../protocol/round'
 import layout from '../data/layout.json' with { type: 'json' }
+import motion from '../data/motion.json' with { type: 'json' }
 import type { Orientation } from '../reels/frame'
 
-/** Created by AA-055. */
+/** Created by AA-055. Modified by AA-068. */
 export function winningCells(spin: Pick<PaidSpin, 'lineWins' | 'scatter'>) {
   const { reels, rows } = math.grid
   const cells = new Set<number>()
+  for (const { line } of spin.lineWins) {
+    if (!Number.isInteger(line) || !math.paylines[line - 1]) throw new Error('Unknown winning payline')
+  }
   const awards = spin.scatter ? [...spin.lineWins, spin.scatter] : spin.lineWins
   for (const award of awards) {
     for (const [reel, row] of award.positions) {
@@ -22,7 +26,7 @@ export function winningCells(spin: Pick<PaidSpin, 'lineWins' | 'scatter'>) {
   return cells
 }
 
-/** Created by AA-055. */
+/** Created by AA-055. Modified by AA-068. */
 export async function createHighlights(cells: readonly { sprite: Sprite }[]) {
   const { Assets, Container, RenderLayer, Sprite } = await import('pixi.js')
   const winners = new RenderLayer()
@@ -34,8 +38,23 @@ export async function createHighlights(cells: readonly { sprite: Sprite }[]) {
     new Sprite({ texture, anchor: 0.5, blendMode: 'add', visible: false }),
   ))
 
-  /** Created by AA-055. */
-  function arrange(orientation: Orientation) {
+  let baseScale = 1
+  let age = 0
+
+  /** Created by AA-068. */
+  function pulse(elapsedMs: number) {
+    age = elapsedMs
+    // All symbols share the same win cycle. The gold frames pulse twice per second.
+    const period = motion.sym_wild.win.durationMs
+    const wave = Math.sin(Math.PI * (age % period) / period)
+    frames.alpha = 0.8 + 0.2 * Math.cos(2 * Math.PI * age / 500)
+    for (const sprite of winners.renderLayerChildren) sprite.scale.set(baseScale * (1 + 0.09 * wave))
+  }
+
+  /** Created by AA-055. Modified by AA-068. */
+  function arrange(orientation: Orientation, symbolScale: number) {
+    baseScale = symbolScale
+    pulse(age)
     // The 2x frame includes a 30-pixel glow beyond each edge of a landscape cell.
     const scale = layout[orientation].reels.cell / layout.landscape.reels.cell / 2
     for (const [index, glow] of glows.entries()) {
@@ -53,5 +72,5 @@ export async function createHighlights(cells: readonly { sprite: Sprite }[]) {
     }
   }
 
-  return { winners, frames, arrange, show }
+  return { winners, frames, arrange, show, pulse }
 }

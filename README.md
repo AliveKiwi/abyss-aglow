@@ -73,7 +73,7 @@ It stops at the first failed step. The HTTP tests use temporary loopback
 ports. Storage tests use isolated databases in memory or in temporary
 folders. Both development servers can stay stopped.
 
-## Play two spins in Chromium
+## Play known spins in Chromium
 
 After `npm ci`, install the browser for the project's version of Playwright.
 Repeat this step when the Playwright version changes.
@@ -85,7 +85,7 @@ npx playwright install chromium
 Run the browser check separately from `npm run check`.
 
 ```sh
-npm run e2e -- tests/browser/first-spin.spec.ts
+npm run e2e
 ```
 
 This builds the game, starts a local preview and a test server, then closes
@@ -94,6 +94,8 @@ Space for a $0.50 Wild win. It checks the controls, amounts and
 [reel pictures](tests/browser/screens), then reloads and plays the pair
 again. On the second run it also presses Stop before the loss arrives
 and checks for exactly four paid requests across the four spins.
+The [seven-line test](tests/browser/winning-lines.spec.ts) rotates the
+screen during a $2.75 win and checks the next loss for leftover markings.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -144,8 +146,12 @@ Tap again or press **Space** to land the remaining reels together. This
 ends the glow and waits for the reply and session minimum. Stop uses the
 same request and stake. Wilds and Scatters still play their own sounds.
 
-After the [last reel settles](docs/walkthroughs/AA-061.md), the browser
-shows the amount won and the balance available to spend.
+After the [last reel settles](docs/walkthroughs/AA-061.md), a win shows
+[all winning paths together](docs/walkthroughs/AA-068.md) for 1.2 seconds.
+The lines trace all five reels. Only the symbols that paid stay bright
+above the paths. A Scatter award lights its cells without a line.
+The browser then shows the amount won and the balance available to spend.
+A loss skips the display.
 
 A $1.00 spin that pays $0.50 leaves a fresh practice balance at $1,249.50.
 Gold frames mark the cells that paid. If several paylines share a Wild,

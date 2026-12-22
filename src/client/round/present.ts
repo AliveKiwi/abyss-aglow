@@ -1,5 +1,5 @@
 import type { InitReply } from '../../protocol/init'
-import type { Round } from '../../protocol/round'
+import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { ReelWindow } from '../reels/window'
@@ -12,11 +12,12 @@ export type ResultView = {
   message: Pick<HTMLElement, 'textContent'>
   paint: ReelWindow['paint']
   highlight: ReelWindow['highlights']['show']
+  showLines?: (lines: PaidSpin['lineWins'], winners: ReadonlySet<number>) => Promise<void>
 }
 
 type Phase = 'idle' | 'requesting' | 'presenting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055. */
+/** Created by AA-054. Modified by AA-055, AA-068. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (locked: boolean) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -69,8 +70,8 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055. */
-  function present(result: SpinReply) {
+  /** Created by AA-054. Modified by AA-055, AA-068. */
+  async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
       switch (result.error.code) {
@@ -87,6 +88,10 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     const cells = winningCells(spin)
     view.paint(spin.window)
     view.highlight(cells)
+    if (cells.size && view.showLines) {
+      view.message.textContent = ''
+      await view.showLines(spin.lineWins, cells)
+    }
     confirmedCells = cells
     confirmedBalance = balance
     confirmedWin = spin.win

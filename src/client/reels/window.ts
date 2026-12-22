@@ -3,12 +3,13 @@ import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { PaidSpin } from '../../protocol/round'
 import layout from '../data/layout.json' with { type: 'json' }
 import { createHighlights } from '../wins/highlight'
+import { createLines } from '../wins/lines'
 import { type Orientation, reelLayout } from './frame'
 import { createStrip } from './strip'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. Modified by AA-055, AA-059, AA-065. */
+/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068. */
 export async function createReelWindow(set: keyof typeof math.reelSets = 'base') {
   const { Assets, Container, Sprite } = await import('pixi.js')
   const layer = new Container({ label: 'symbols', visible: false })
@@ -26,6 +27,7 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
   }
 
   const highlights = await createHighlights(cells)
+  const lines = await createLines(cells, highlights.pulse)
   const moving = new Container({ label: 'moving' })
   // Callback created by AA-059. Modified by AA-065.
   const strips = await Promise.all(math.reelSets[set].map((_, i) => createStrip(i, set)))
@@ -41,7 +43,7 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
     glow.position.copyFrom(cells[math.grid.reels + reel].sprite.position)
   }
 
-  /** Created by AA-051. Modified by AA-055, AA-059, AA-065. */
+  /** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068. */
   function arrange(orientation: Orientation) {
     for (const strip of strips) strip.arrange(orientation)
     const { cellCenter } = reelLayout(orientation)
@@ -53,10 +55,11 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
     }
     glow.scale.set(layout[orientation].reels.cell / layout.landscape.reels.cell)
     glowAt(glowingReel)
-    highlights.arrange(orientation)
+    highlights.arrange(orientation, scale)
+    lines.arrange()
   }
 
-  /** Created by AA-051. */
+  /** Created by AA-051. Modified by AA-068. */
   function paint(symbols: PaidSpin['window']) {
     // Resolve the whole result before replacing any picture.
     // Callback created by AA-051.
@@ -66,9 +69,10 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
       if (!texture) throw new Error(`Unknown symbol at [${reel}, ${row}]: ${id}`)
       return texture
     })
+    lines.clear()
     for (const [index, { sprite }] of cells.entries()) sprite.texture = next[index]
     layer.visible = true
   }
 
-  return { layer, arrange, paint, highlights, moving, strips, cells, set, glow, glowAt }
+  return { layer, arrange, paint, highlights, lines, moving, strips, cells, set, glow, glowAt }
 }
