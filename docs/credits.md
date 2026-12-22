@@ -180,3 +180,10 @@ AA-077 uses the original [Ogg](../public/assets/audio/sfx/fs_trigger.ogg)
 and [M4A](../public/assets/audio/sfx/fs_trigger.m4a) copies of `fs_trigger`
 from the studio handoff's `audio/sfx/` folder. The studio audio manifest
 sets the volume to 1 and disables looping.
+
+AA-078 adds the [Deep Dive title](../public/assets/art/lettering/title_free_spins.png),
+[popup](../public/assets/art/ui/panels/panel_popup.png) and
+[teal button](../public/assets/art/ui/buttons/btn_pill_teal.png) from
+`art/lettering/`, `art/ui/panels/` and `art/ui/buttons/` in the same studio
+handoff. All three PNGs are unchanged. The live award reuses the Big Win
+gold font credited above.

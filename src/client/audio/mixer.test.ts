@@ -2,17 +2,21 @@ import { expect, test, vi } from 'vitest'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { connectMixer, filesFor } from './mixer'
 
-// Created by AA-062.
+// Created by AA-062. Modified by AA-078.
 test.each(['pointerup', 'keydown', 'click'])('first %s opens one mixer with two loops', event => {
   const input = new EventTarget()
   const play = vi.fn()
-  // Callback created by AA-062.
-  const open = vi.fn(() => play)
-  connectMixer(input, open)
+  const musicLevel = vi.fn()
+  // Callback created by AA-062. Modified by AA-078.
+  const open = vi.fn(() => ({ play, musicLevel }))
+  const mixer = connectMixer(input, open)
   expect(open).not.toHaveBeenCalled()
   expect(play).not.toHaveBeenCalled()
   input.dispatchEvent(new Event(event))
   input.dispatchEvent(new Event('click'))
+  mixer.musicLevel(0.4)
+  mixer.musicLevel(1)
+  expect(musicLevel.mock.calls).toEqual([[0.4], [1]])
   input.dispatchEvent(new Event('keydown'))
   expect(open).toHaveBeenCalledOnce()
   expect(play.mock.calls).toEqual([['mus_base_loop', 600], ['amb_underwater_loop', 0]])

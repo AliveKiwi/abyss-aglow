@@ -7,6 +7,7 @@ import { openAudio } from './audio/output'
 import { createBetControl } from './controls/bet'
 import { createTurbo } from './controls/turbo'
 import strings from './data/strings.en.json' with { type: 'json' }
+import { createIntroLayer } from './deep-dive/intro-view'
 import { createMotionClock } from './motion/clock'
 import { createReelMotion } from './reels/start'
 import { createReelWindow } from './reels/window'
@@ -18,7 +19,7 @@ import { createBigWinLayer } from './wins/big-win-view'
 import { createWinCounter } from './wins/counter'
 
 document.title = getGameTitle()
-const play = connectMixer(document, openAudio)
+const { play, musicLevel } = connectMixer(document, openAudio)
 
 const view = {
   label: document.getElementById('balance-label')!,
@@ -26,7 +27,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -46,10 +47,12 @@ void showBalance(view, async report => {
     const reels = await createReelWindow()
     const clock = createMotionClock()
     const overlay = await createBigWinLayer()
-    // Callback created by AA-051. Modified by AA-059, AA-073.
-    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, overlay))
+    const controls = document.getElementById('game')!
+    const intro = await createIntroLayer(controls)
+    // Callback created by AA-051. Modified by AA-059, AA-073, AA-078.
+    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, overlay, intro))
     // Keep the base game playable if a celebration image cannot load.
-    const bigWinReady = overlay.load(document.getElementById('game')!)
+    const bigWinReady = overlay.load(controls)
       // Callback created by AA-073.
       .then(layer => createBigWin(clock, play, layer))
       .catch(console.warn)
@@ -79,6 +82,7 @@ void showBalance(view, async report => {
       },
       cycle: { clock, reels, play },
       trigger: { clock, play, highlights: reels.highlights },
+      intro: { ...intro.view, musicLevel },
       // Callback created by AA-068.
       showLines: (lines, winners) => reels.lines.show(clock, lines, winners),
     }, result.session, bet)

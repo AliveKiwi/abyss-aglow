@@ -2,6 +2,7 @@ import type { InitReply } from '../../protocol/init'
 import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
+import { showIntro, type IntroView } from '../deep-dive/intro'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
@@ -22,12 +23,13 @@ export type ResultView = {
   counter?: ReturnType<typeof createWinCounter>
   bigWin?: ReturnType<typeof createBigWin>
   trigger?: TriggerView
+  intro?: IntroView
   cycle?: CycleView
 }
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -95,7 +97,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -137,6 +139,10 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
         view.message.textContent = strings.messages.scatterWin
           .replace('{count}', String(spin.scatter.count)).replace('{amount}', format(spin.scatter.amount))
         await playTrigger(view.trigger, spin.scatter)
+        if (view.intro) {
+          view.message.textContent = ''
+          await showIntro(view.trigger.clock, view.intro, spin.freeSpinsAwarded)
+        }
       }
       view.message.textContent = message
     }

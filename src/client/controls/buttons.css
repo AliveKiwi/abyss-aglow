@@ -39,7 +39,7 @@
   pointer-events: none;
 }
 
-#big-win-skip {
+#big-win-skip, #feature-intro {
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -50,7 +50,11 @@
   touch-action: manipulation;
 }
 
-#big-win-skip:focus-visible {
+#feature-intro:disabled {
+  cursor: default;
+}
+
+#big-win-skip:focus-visible, #feature-intro:focus-visible {
   outline: 5px solid #b4fcff;
   outline-offset: -5px;
 }

@@ -13,7 +13,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
-| How does the browser announce free spins? | [077 · Deep Dive](AA-077.md) |
+| How does the browser announce free spins? | [077–078 · Deep Dive](AA-077.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -236,6 +236,7 @@ Follow a paid spin from its Scatter award into free spins.
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-077 | [Play one trigger cue for all scatters](AA-077.md) | Three, four or five Scatters pulse together. One sound plays at 700 ms and the invitation waits until 2,200 ms. |
+| AA-078 | [Show the actual free-spin award](AA-078.md) | Four Scatters pay $10.00 and award 15 spins on a $1.00 bet. A tap at 1,199 ms is forgotten. A new tap at 1,200 ms closes the panel and cancels the four-second exit. |
 
 ## Find a card in Git
 

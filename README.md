@@ -106,8 +106,9 @@ through MEGA and EPIC. They check both screen layouts and the music levels.
 A touchscreen test skips a $120.00 win and counts paid requests to check
 that only a new press on Spin buys the next spin.
 The [Deep Dive tests](tests/browser/deep-dive.spec.ts) watch the trigger
-sound start once for three, four and five Scatters and check that Space
-cannot buy another spin during the animation.
+sound start once for three, four and five Scatters. They compare the
+10, 15 and 25 free-spin panels with screenshots and check that tapping,
+using the keyboard or waiting for the panel to close buys no extra spin.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -210,7 +211,11 @@ The same button changes to **CLOSE** when the count finishes.
 When three, four or five Scatters trigger Deep Dive, the browser shows
 the Scatter payout while the symbols [pulse together](docs/walkthroughs/AA-077.md).
 One sound plays 700 ms into the pulse. After 1,800 ms of motion and a
-400 ms hold, the message shows how many free spins are pending.
+400 ms hold, the [intro panel](docs/walkthroughs/AA-078.md) shows the
+server's award of 10, 15 or 25 free spins. After 1,200 ms, tap anywhere
+or focus **CONTINUE** with Tab and press Enter. Earlier taps are ignored.
+The panel closes automatically after four seconds. The message below
+the reels then shows how many free spins are pending.
 The award stays in the round until it ends. Reloading
 shows the saved round total and keeps the paid controls locked.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)

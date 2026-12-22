@@ -1,9 +1,9 @@
 import clips from '../data/audio.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
-import { filesFor, type Play, type Sound } from './mixer'
+import { filesFor, type AudioOutput, type Sound } from './mixer'
 
-/** Created by AA-062. Modified by AA-063, AA-065, AA-073. */
-export function openAudio(): Play {
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078. */
+export function openAudio(): AudioOutput {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
   const buffers = new Map<Sound, Promise<AudioBuffer>>()
@@ -55,8 +55,8 @@ export function openAudio(): Play {
     void pending.catch(() => buffers.delete(id))
   }
 
-  /** Created by AA-062. Modified by AA-065, AA-073. */
-  return function play(id, fadeMs = 0) {
+  /** Created by AA-062. Modified by AA-065, AA-073, AA-078. */
+  function play(id: Sound, fadeMs = 0) {
     const clip = clips[id]
     if (!buffers.has(id)) buffers.set(id, load(id))
     let source: AudioBufferSourceNode | undefined
@@ -93,4 +93,11 @@ export function openAudio(): Play {
       source.stop(context.currentTime + durationMs / 1000)
     }
   }
+
+  /** Created by AA-078. */
+  function musicLevel(level: number) {
+    fade(sceneMusic.gain, level, presentation.audio.musicFade)
+  }
+
+  return { play, musicLevel }
 }
