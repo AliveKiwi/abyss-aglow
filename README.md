@@ -98,6 +98,8 @@ The [seven-line test](tests/browser/winning-lines.spec.ts) rotates the
 screen during a $2.75 win, skips the count at $1.37,
 checks each line's number and amount, then
 checks the next loss for leftover markings.
+The [quiet-win test](tests/browser/quiet-win.spec.ts) turns off below-bet
+celebrations in the test session and checks a $1.00 payout at two stakes.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -148,7 +150,7 @@ Tap again or press **Space** to land the remaining reels together. This
 ends the glow and waits for the reply and session minimum. Stop uses the
 same request and stake. Wilds and Scatters still play their own sounds.
 
-After the [last reel settles](docs/walkthroughs/AA-061.md), a win shows
+After the [last reel settles](docs/walkthroughs/AA-061.md), a win normally shows
 [all winning paths together](docs/walkthroughs/AA-068.md) for 1.2 seconds.
 The lines trace all five reels. Only the symbols that paid stay bright
 above the paths. A Scatter award lights its cells without a line.
@@ -169,6 +171,12 @@ the line number and amount while WIN keeps the total. Pressing Spin
 immediately clears the line and stops the tick.
 
 A $1.00 spin that pays $0.50 leaves a fresh practice balance at $1,249.50.
+If the session sets `celebrateWinsBelowBet` to `false`, the browser
+[shows that payout quietly](docs/walkthroughs/AA-072.md). WIN and BALANCE
+update immediately, without frames, win sounds, counting or line messages.
+The usual presentation resumes when the payout equals the total bet.
+
+The local server enables celebrations by default.
 Gold frames mark the cells that paid. If several paylines share a Wild,
 it gets one frame. The frames clear as the next spin starts.
 [Replay the Angler win followed by a loss](docs/walkthroughs/AA-055.md#5-replay-the-win-and-the-loss)

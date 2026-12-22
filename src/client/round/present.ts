@@ -1,14 +1,13 @@
 import type { InitReply } from '../../protocol/init'
 import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
-import presentation from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
 import type { createWinCounter } from '../wins/counter'
 import { startLineCycle, type CycleView } from '../wins/cycle'
 import { winningCells } from '../wins/highlight'
-import { winTier } from '../wins/tier'
+import { planWin } from '../wins/present'
 
 export type ResultView = {
   amount: Pick<HTMLElement, 'textContent'>
@@ -23,7 +22,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -80,7 +79,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -94,13 +93,10 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
 
     enter('presenting')
     const { spin, balance, round } = result
-    const tier = round.complete && spin.type === 'base' ? winTier(spin.win, round.totalBet) : undefined
-    // Callback created by AA-070. Modified by AA-071.
-    const ordinary = presentation.win.tiers.find(({ id }) => id === tier)
-    const message = resultMessage(round, spin.win)
-    const cells = winningCells(spin)
+    const { quiet, cells, ordinary } = planWin(spin, round, session.settings)
+    const message = quiet ? '' : resultMessage(round, spin.win)
     view.paint(spin.window)
-    view.highlight(cells)
+    if (!quiet) view.highlight(cells)
     if (cells.size && view.showLines) {
       view.message.textContent = ''
       if (ordinary) view.counter?.announce(ordinary)

@@ -12,7 +12,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
-| How does the browser explain each line and count up the whole win? | [068–071 · Wins](AA-068.md) |
+| How does the browser explain each line and decide when to count up the win? | [068–072 · Wins](AA-068.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -222,6 +222,7 @@ Follow the server’s awards onto the settled reels, starting with a spin where 
 | AA-069 | [Explain each line while idle](AA-069.md) | At 300 ms the total message gives way to the first line. Spin must stop the current tick and prevent the next one. |
 | AA-070 | [Choose the correct win tier](AA-070.md) | A 19.75× payout still cycles through the lines. Exactly 20× reaches Big. Zero needs its own quiet result. |
 | AA-071 | [Count to the exact credited amount](AA-071.md) | Skipping at $9.87 finishes at $19.75. Releasing Skip after it turns back into Spin must never buy another spin. |
+| AA-072 | [Show below-bet wins quietly when required](AA-072.md) | With below-bet celebrations off, a $1.00 payout gets the usual count on a $1.00 bet and stays quiet on a $2.00 bet. |
 
 ## Find a card in Git
 
