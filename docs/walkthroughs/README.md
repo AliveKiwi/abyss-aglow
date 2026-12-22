@@ -11,7 +11,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
-| How does the browser time a cue when it skips a frame? | [057 · Reels & sound](AA-057.md) |
+| How do the reels move and play sounds in time? | [057–058 · Reels & sound](AA-057.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -200,6 +200,7 @@ Start with the clock that tells the browser when to move a picture or play a sou
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-057 | [Advance motions with one clock](AA-057.md) | A frame jumped from 250 to 350 ms. Checking which cues it crossed caught the Angler's release at 300 ms exactly once. |
+| AA-058 | [Scroll one strip behind a mask](AA-058.md) | The first reel wraps from 49 to 0. Resizing after it stopped caught the mask coming back. |
 
 ## Find a card in Git
 
