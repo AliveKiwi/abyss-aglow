@@ -4,6 +4,7 @@ import { createMotionClock } from '../motion/clock'
 import { connectMotionClock } from '../motion/ticker'
 import { createReelFrame } from '../reels/frame'
 import { createReelWindow, type ReelWindow } from '../reels/window'
+import type { createBigWinLayer } from '../wins/big-win-view'
 import { fitLayout } from './layout'
 
 type StageHost = Pick<HTMLElement, 'append'>
@@ -42,8 +43,10 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057. */
-export async function createPixiApp(view?: ReelWindow, clock = createMotionClock()) {
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073. */
+export async function createPixiApp(
+  view?: ReelWindow, clock = createMotionClock(), bigWin?: Awaited<ReturnType<typeof createBigWinLayer>>,
+) {
   const { Application, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
   const app = new Application()
@@ -51,9 +54,10 @@ export async function createPixiApp(view?: ReelWindow, clock = createMotionClock
   const background = new Container({ label: 'background' })
   const game = new Container({ label: 'game' })
   app.stage.addChild(background, game)
+  if (bigWin) app.stage.addChild(bigWin.layer)
   const arrangeFrame = await createReelFrame(background, game, reels)
 
-  /** Created by AA-048. Modified by AA-050, AA-051, AA-052. */
+  /** Created by AA-048. Modified by AA-050, AA-051, AA-052, AA-073. */
   function resize() {
     const style = getComputedStyle(document.documentElement)
     const layout = fitLayout(app.screen.width, app.screen.height, {
@@ -68,6 +72,7 @@ export async function createPixiApp(view?: ReelWindow, clock = createMotionClock
     game.scale.set(layout.stage.scale)
     arrangeFrame(layout.orientation)
     reels.arrange(layout.orientation)
+    bigWin?.arrange(layout, app.screen)
     positionControls(layout)
   }
 

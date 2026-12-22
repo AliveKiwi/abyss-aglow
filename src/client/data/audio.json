@@ -159,5 +159,26 @@
     "volume": 0.8,
     "ogg": "/assets/audio/sfx/countup_end.ogg",
     "m4a": "/assets/audio/sfx/countup_end.m4a"
+  },
+  "bigwin_start": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 1,
+    "ogg": "/assets/audio/sfx/bigwin_start.ogg",
+    "m4a": "/assets/audio/sfx/bigwin_start.m4a"
+  },
+  "bigwin_end": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 1,
+    "ogg": "/assets/audio/sfx/bigwin_end.ogg",
+    "m4a": "/assets/audio/sfx/bigwin_end.m4a"
+  },
+  "mus_bigwin_loop": {
+    "bus": "music",
+    "loop": true,
+    "volume": 0.7,
+    "ogg": "/assets/audio/music/mus_bigwin_loop.ogg",
+    "m4a": "/assets/audio/music/mus_bigwin_loop.m4a"
   }
 }

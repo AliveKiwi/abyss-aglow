@@ -25,6 +25,7 @@ Card 053 added the accessible Spin label and the message for an unconfirmed spin
 Card 054 added the Deep Dive messages for one or more pending free spins.
 Card 066 added the accessible Turbo label.
 Card 071 added the accessible Skip count label.
+Card 073 added the Big Win status message.
 
 ## Browser renderer
 
@@ -38,7 +39,7 @@ Mathew Groves, Chad Engler. The package includes the MIT license in
 [Playwright Test](https://github.com/microsoft/playwright) 1.65.2 by
 Microsoft Corporation is a development dependency. Its Apache 2.0 license
 and notices are in `node_modules/@playwright/test/LICENSE` and
-`node_modules/@playwright/test/NOTICE`. The [two comparison images](../tests/browser/screens/)
+`node_modules/@playwright/test/NOTICE`. The [comparison images](../tests/browser/screens/)
 are Chromium captures of the game's own reel artwork for the named QA scenarios.
 
 ## Screen layout
@@ -139,3 +140,19 @@ from `art/ui/icons/` and the five win effects in [audio/sfx](../public/assets/au
 The Ogg and M4A copies of `win_small`, `win_medium`, `win_large`,
 `countup_loop` and `countup_end` are unchanged. Playback levels and
 loop settings come from the studio audio manifest.
+
+## Big Win
+
+AA-073 uses the studio handoff's original [BIG WIN lettering](../public/assets/art/lettering/title_big_win.png)
+from `art/lettering/` and [gold sunburst](../public/assets/art/fx/fx_sunburst.png)
+from `art/fx/`. The studio created the effect texture for this game.
+The [font description](../public/assets/art/fonts/abyss_gold.fnt) and
+[matching image](../public/assets/art/fonts/abyss_gold.png) come from
+`art/fonts/`. The studio rendered the digits from Lato by Łukasz Dziedzic.
+The [copyright notice and SIL Open Font License](../public/assets/art/fonts/OFL.txt)
+accompany the font.
+
+The `bigwin_start` and `bigwin_end` effects from `audio/sfx/` and the
+`mus_bigwin_loop` track from `audio/music/` are unchanged Ogg and M4A copies
+from the same handoff. The [audio list](../src/client/data/audio.json)
+uses the playback levels and loop settings from the studio audio manifest.

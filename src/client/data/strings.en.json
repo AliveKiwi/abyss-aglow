@@ -9,6 +9,7 @@
     "skip": "Skip count",
     "turbo": "Turbo",
     "win": "WIN",
+    "bigWin": "BIG WIN",
     "lureMultiplier": "LURE MULTIPLIER",
     "freeSpins": "FREE SPINS",
     "freeSpinsCount": "{played}/{total}",

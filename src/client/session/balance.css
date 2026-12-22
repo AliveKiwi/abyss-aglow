@@ -31,6 +31,10 @@ body {
   overflow: hidden;
 }
 
+#game > :not(#stage) {
+  opacity: var(--control-opacity, 1);
+}
+
 #balance {
   display: grid;
   width: 100%;

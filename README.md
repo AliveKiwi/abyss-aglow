@@ -100,6 +100,9 @@ checks each line's number and amount, then
 checks the next loss for leftover markings.
 The [quiet-win test](tests/browser/quiet-win.spec.ts) turns off below-bet
 celebrations in the test session and checks a $1.00 payout at two stakes.
+The [Big Win test](tests/browser/big-win.spec.ts) plays $19.75, $20.00
+and $20.25 wins on a $1.00 bet. It checks both screen layouts, the music
+levels and the return to a normal spin.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -181,6 +184,13 @@ Gold frames mark the cells that paid. If several paylines share a Wild,
 it gets one frame. The frames clear as the next spin starts.
 [Replay the Angler win followed by a loss](docs/walkthroughs/AA-055.md#5-replay-the-win-and-the-loss)
 to see both screens.
+
+A completed paid spin worth at least 20 times the bet opens
+[BIG WIN](docs/walkthroughs/AA-073.md) after the winning lines.
+The gold amount counts up for four seconds. The title stays for 1.8 seconds
+at the final amount, then fades out over 450 ms. The base music returns
+to its usual level and Spin becomes available. All qualifying results
+currently use BIG. Higher titles and skipping come later.
 
 When three scatters trigger Deep Dive, the browser shows how many free
 spins are pending. The award stays in the round until it ends. Reloading

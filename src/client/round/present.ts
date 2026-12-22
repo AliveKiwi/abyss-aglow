@@ -4,6 +4,7 @@ import type { SpinReply } from '../../protocol/spin'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
+import type { createBigWin } from '../wins/big-win'
 import type { createWinCounter } from '../wins/counter'
 import { startLineCycle, type CycleView } from '../wins/cycle'
 import { winningCells } from '../wins/highlight'
@@ -17,12 +18,13 @@ export type ResultView = {
   highlight: ReelWindow['highlights']['show']
   showLines?: (lines: PaidSpin['lineWins'], winners: ReadonlySet<number>) => Promise<void>
   counter?: ReturnType<typeof createWinCounter>
+  bigWin?: ReturnType<typeof createBigWin>
   cycle?: CycleView
 }
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -48,6 +50,13 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
   function enter(next: Phase) {
     phase = next
     lock(phase)
+  }
+
+  /** Created by AA-071. Modified by AA-073. */
+  function showWin(value: number) {
+    const text = format(value)
+    view.win.textContent = text
+    return text
   }
 
   /** Created by AA-054. Modified by AA-055, AA-069. */
@@ -79,7 +88,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -93,7 +102,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
 
     enter('presenting')
     const { spin, balance, round } = result
-    const { quiet, cells, ordinary } = planWin(spin, round, session.settings)
+    const { quiet, cells, ordinary, big } = planWin(spin, round, session.settings)
     const message = quiet ? '' : resultMessage(round, spin.win)
     view.paint(spin.window)
     if (!quiet) view.highlight(cells)
@@ -106,13 +115,15 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     confirmedBalance = balance
     confirmedWin = spin.win
     if (balance !== preview) view.amount.textContent = format(balance)
-    view.message.textContent = message
-    if (ordinary && view.counter) {
+    view.message.textContent = big && view.bigWin ? strings.ui.bigWin : message
+    if (big && view.bigWin) {
+      await view.bigWin(spin.win, showWin)
+      view.message.textContent = message
+    } else if (ordinary && view.counter) {
       enter('counting')
-      // Callback created by AA-071.
-      await view.counter.count(spin.win, ordinary, value => { view.win.textContent = format(value) })
+      await view.counter.count(spin.win, ordinary, showWin)
     } else {
-      view.win.textContent = format(spin.win)
+      showWin(spin.win)
     }
     enter(round.complete ? 'idle' : 'featurePending')
     if (view.cycle && ordinary) {

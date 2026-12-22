@@ -1,7 +1,8 @@
 import clips from '../data/audio.json' with { type: 'json' }
+import presentation from '../data/presentation.json' with { type: 'json' }
 import { filesFor, type Play, type Sound } from './mixer'
 
-/** Created by AA-062. Modified by AA-063, AA-065. */
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073. */
 export function openAudio(): Play {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -10,6 +11,18 @@ export function openAudio(): Play {
     music: context.createGain(), ambience: context.createGain(), sfx: context.createGain(),
   }
   for (const bus of Object.values(buses)) bus.connect(context.destination)
+  // Keep the scene loop running in place while the celebration plays over it.
+  const sceneMusic = context.createGain()
+  sceneMusic.connect(buses.music)
+
+  /** Created by AA-073. */
+  function fade(gain: AudioParam, target: number, durationMs: number) {
+    const now = context.currentTime
+    const value = gain.value
+    gain.cancelScheduledValues(now)
+    gain.setValueAtTime(durationMs ? value : target, now)
+    if (durationMs) gain.linearRampToValueAtTime(target, now + durationMs / 1000)
+  }
 
   /** Created by AA-062. */
   function visibility() {
@@ -42,7 +55,7 @@ export function openAudio(): Play {
     void pending.catch(() => buffers.delete(id))
   }
 
-  /** Created by AA-062. Modified by AA-065. */
+  /** Created by AA-062. Modified by AA-065, AA-073. */
   return function play(id, fadeMs = 0) {
     const clip = clips[id]
     if (!buffers.has(id)) buffers.set(id, load(id))
@@ -50,7 +63,7 @@ export function openAudio(): Play {
     let level: GainNode | undefined
     let stopped = false
 
-    // Callback created by AA-062. Modified by AA-065.
+    // Callback created by AA-062. Modified by AA-065, AA-073.
     void buffers.get(id)!.then(buffer => {
       if (stopped) return
       source = context.createBufferSource()
@@ -60,7 +73,8 @@ export function openAudio(): Play {
       const now = context.currentTime
       level.gain.setValueAtTime(fadeMs ? 0 : clip.volume, now)
       if (fadeMs) level.gain.linearRampToValueAtTime(clip.volume, now + fadeMs / 1000)
-      source.connect(level).connect(buses[clip.bus])
+      if (id === 'mus_bigwin_loop') fade(sceneMusic.gain, presentation.audio.duckMusicDuringBigWin, fadeMs)
+      source.connect(level).connect(id === 'mus_base_loop' ? sceneMusic : buses[clip.bus])
       source.start()
     // Callback created by AA-062.
     }).catch(error => {
@@ -68,19 +82,15 @@ export function openAudio(): Play {
       console.warn(error)
     })
 
-    /** Created by AA-062. Modified by AA-065. */
+    /** Created by AA-062. Modified by AA-065, AA-073. */
     return function stop(durationMs = 0) {
       if (stopped) return
       stopped = true
       if (!source || !level) return
+      if (id === 'mus_bigwin_loop') fade(sceneMusic.gain, 1, durationMs)
       if (!durationMs) return source.stop()
-      const now = context.currentTime
-      const end = now + durationMs / 1000
-      const volume = level.gain.value
-      level.gain.cancelScheduledValues(now)
-      level.gain.setValueAtTime(volume, now)
-      level.gain.linearRampToValueAtTime(0, end)
-      source.stop(end)
+      fade(level.gain, 0, durationMs)
+      source.stop(context.currentTime + durationMs / 1000)
     }
   }
 }

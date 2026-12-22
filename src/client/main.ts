@@ -13,6 +13,8 @@ import { createReelWindow } from './reels/window'
 import { connectSpin } from './round/request'
 import { showBalance } from './session/balance'
 import { loadSession } from './session/load'
+import { createBigWin } from './wins/big-win'
+import { createBigWinLayer } from './wins/big-win-view'
 import { createWinCounter } from './wins/counter'
 
 document.title = getGameTitle()
@@ -24,7 +26,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -43,8 +45,14 @@ void showBalance(view, async report => {
   if (result.status === 'ready') {
     const reels = await createReelWindow()
     const clock = createMotionClock()
-    // Callback created by AA-051. Modified by AA-059.
-    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock))
+    const overlay = await createBigWinLayer()
+    // Callback created by AA-051. Modified by AA-059, AA-073.
+    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, overlay))
+    // Keep the base game playable if a celebration image cannot load.
+    const bigWinReady = overlay.load(document.getElementById('game')!)
+      // Callback created by AA-073.
+      .then(layer => createBigWin(clock, play, layer))
+      .catch(console.warn)
     const bet = createBetControl({
       label: document.getElementById('bet-label')!,
       amount: document.getElementById('bet-amount')!,
@@ -63,6 +71,12 @@ void showBalance(view, async report => {
       paint: reels.paint,
       highlight: reels.highlights.show,
       counter: createWinCounter(clock, play),
+      /** Created by AA-073. */
+      async bigWin(amount, show) {
+        const present = await bigWinReady
+        if (present) await present(amount, show)
+        else show(amount)
+      },
       cycle: { clock, reels, play },
       // Callback created by AA-068.
       showLines: (lines, winners) => reels.lines.show(clock, lines, winners),
