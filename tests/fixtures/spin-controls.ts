@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import type { createReelMotion } from '../../src/client/reels/start'
-import { connectSpin } from '../../src/client/round/request'
+import { connectSpin, type SpinView } from '../../src/client/round/request'
 import type { SpinRequest } from '../../src/protocol/spin'
 import { playFreeSpin } from '../../src/server/rounds/free'
 import { playPaidSpin } from '../../src/server/rounds/paid'
@@ -26,8 +26,8 @@ export function exampleFinalFreeSpin() {
   return result
 }
 
-/** Created by AA-053. Modified by AA-054, AA-055, AA-067. */
-export function setupSpinControls(session = initReply, motion?: ReturnType<typeof createReelMotion>) {
+/** Created by AA-053. Modified by AA-054, AA-055, AA-067, AA-091. */
+export function setupSpinControls(session = initReply, motion?: ReturnType<typeof createReelMotion>, options: Partial<SpinView> = {}) {
   const button = Object.assign(new EventTarget(), { disabled: true, ariaLabel: '', dataset: {} })
   const keys = new EventTarget()
   const bet = { lineBet: 5, totalBet: 100, setLocked: vi.fn() }
@@ -47,7 +47,7 @@ export function setupSpinControls(session = initReply, motion?: ReturnType<typeo
     // Callback created by AA-053.
     return new Promise(resolve => { finish = resolve })
   })
-  const view = { button, keys, amount, win, message, paint, highlight, motion }
+  const view = { button, keys, amount, win, message, paint, highlight, motion, ...options }
   const presentation = connectSpin(view, session, bet, request)
 
   /** Created by AA-053. */

@@ -2,6 +2,7 @@ import { bindButton } from '../controls/button'
 import type { InitReply } from '../../protocol/init'
 import type { FreeSpinRequest, SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
+import type { createMenu } from '../controls/menu'
 import type { createTurbo } from '../controls/turbo'
 import timings from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
@@ -9,7 +10,8 @@ import type { FreeTurn } from '../deep-dive/loop'
 import type { createReelMotion } from '../reels/start'
 import { createPresentation, type Phase, type ResultView } from './present'
 
-type SpinView = ResultView & {
+export type SpinView = ResultView & {
+  menu?: ReturnType<typeof createMenu>
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel' | 'dataset'>
   keys: EventTarget
   turbo?: ReturnType<typeof createTurbo>
@@ -49,7 +51,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -67,19 +69,21 @@ export function connectSpin(
     view.button.disabled = disabled
   }
 
-  /** Created by AA-053. Modified by AA-066, AA-067, AA-071. */
+  /** Created by AA-053. Modified by AA-066, AA-067, AA-071, AA-091. */
   function lock(phase: Phase) {
     const locked = phase !== 'idle'
     if (phase === 'counting') setAction('skip', false)
     else setAction('spin', locked)
+    view.menu?.update(phase)
     bet.setLocked(locked)
     view.turbo?.setLocked(locked)
   }
 
   const presentation = createPresentation(view, session, lock, requestTurn, request)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-091. */
   function spin(tap?: Event) {
+    if (view.menu?.open) return
     // A press on Skip can end after the button has already changed back to Spin.
     const heldSkip = pressedSkip && tap && (tap as MouseEvent).detail > 0
     if (tap) pressedSkip = false

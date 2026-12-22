@@ -27,6 +27,12 @@
         <div id="win-label" class="money-label"></div>
         <output id="win-amount" class="money-amount" aria-labelledby="win-label"></output>
       </div>
+      <button type="button" id="menu" aria-haspopup="dialog" hidden disabled></button>
+      <dialog id="options" aria-labelledby="menu-title">
+        <h2 id="menu-title" tabindex="-1" autofocus></h2>
+        <section id="menu-content"></section>
+        <form method="dialog"><button id="menu-close"></button></form>
+      </dialog>
       <button type="button" id="turbo" hidden></button>
       <button type="button" id="spin" disabled></button>
       <div id="spin-message" role="status"></div>

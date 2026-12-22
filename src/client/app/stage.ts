@@ -17,7 +17,7 @@ type Overlay = {
 
 const mounts = new WeakMap<StageHost, () => void>()
 
-/** Created by AA-050. Modified by AA-052, AA-053, AA-054, AA-066, AA-080, AA-090. */
+/** Created by AA-050. Modified by AA-052, AA-053, AA-054, AA-066, AA-080, AA-090, AA-091. */
 function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) {
   const { fields, buttons, message } = designs[orientation]
   document.getElementById('game')!.style.setProperty('--stage-scale', String(stage.scale))
@@ -42,7 +42,7 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   for (const [id, button] of [
     ['bet-minus', buttons.betMinus], ['bet-plus', buttons.betPlus],
     ['turbo', buttons.turbo], ['spin', buttons.spin],
-    ['info', buttons.info], ['sound', buttons.sound],
+    ['menu', buttons.menu], ['info', buttons.info], ['sound', buttons.sound],
   ] as const) {
     const size = targetSize(button.diameter)
     place(id, button.center, [size, size])

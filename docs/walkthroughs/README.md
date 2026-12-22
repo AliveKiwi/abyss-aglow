@@ -253,6 +253,7 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-090 | [Make buttons safe to press](AA-090.md) | A 76-pixel target stays 76 while its picture shrinks to 72.96. Cancelling leaves the $1 bet alone. |
+| AA-091 | [Keep menu taps away from the reels](AA-091.md) | Space and a tap over Spin leave $1,250 alone. Closing Menu restores a single $1 spin. |
 
 ## Find a card in Git
 

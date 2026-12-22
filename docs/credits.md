@@ -246,3 +246,6 @@ AA-088 uses the surface sound from the studio handoff's
 `audio/sfx/` folder. Both [Ogg](../public/assets/audio/sfx/fs_outro_surface.ogg)
 and [M4A](../public/assets/audio/sfx/fs_outro_surface.m4a) are unchanged. The studio
 manifest sets `fs_outro_surface` to volume 0.9 with looping off.
+
+AA-091 uses the original [Menu icon](../public/assets/art/ui/icons/icon_menu.png)
+from the studio handoff's `art/ui/icons/` folder and reuses the popup panel.

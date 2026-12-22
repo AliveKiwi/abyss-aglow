@@ -16,7 +16,7 @@
   --icon: url('/assets/art/ui/icons/icon_skip.png');
 }
 
-#bet button, #turbo, #info, #sound {
+#bet button, #menu, #turbo, #info, #sound {
   /* 12px of shadow around the 96px face. */
   --art-inset: -12.5%;
   --icon-size: 60%;
@@ -71,7 +71,7 @@
   outline-offset: -5px;
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound) {
+:is(#bet button, #menu, #turbo, #spin, #info, #sound) {
   border: 0;
   border-radius: 50%;
   padding: 0;
@@ -80,7 +80,7 @@
   touch-action: manipulation;
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound)::before {
+:is(#bet button, #menu, #turbo, #spin, #info, #sound)::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -89,21 +89,65 @@
     var(--face) center / contain no-repeat;
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound):enabled[data-pressed]::before {
+:is(#bet button, #menu, #turbo, #spin, #info, #sound):enabled[data-pressed]::before {
   background-image: var(--icon), var(--pressed);
   transform: scale(var(--pressed-scale));
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound):disabled {
+:is(#bet button, #menu, #turbo, #spin, #info, #sound):disabled {
   cursor: default;
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound):disabled::before {
+:is(#bet button, #menu, #turbo, #spin, #info, #sound):disabled::before {
   background-image: var(--icon), var(--disabled);
   opacity: 0.65;
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound):focus-visible {
+:is(#bet button, #menu, #turbo, #spin, #info, #sound):focus-visible {
   outline: 5px solid #b4fcff;
   outline-offset: 4px;
+}
+
+#menu {
+  --icon: url('/assets/art/ui/icons/icon_menu.png');
+}
+
+#options {
+  box-sizing: border-box;
+  width: min(38rem, 94vw);
+  max-height: 92dvh;
+  padding: clamp(2rem, 6vmin, 3.5rem) 8%;
+  padding-inline: min(9vw, 4rem);
+  border: none;
+  background: url('/assets/art/ui/panels/panel_popup.png') center / 100% 100% no-repeat;
+  color: #e4faff;
+  font-size: clamp(1rem, 2.8vmin, 1.2rem);
+}
+
+#options::backdrop {
+  background: #01091cc9;
+}
+
+#menu-title {
+  margin: 0 0 0.55em;
+  color: #ffdf85;
+  font-size: 1.45em;
+  outline: none;
+}
+
+#options button {
+  min-height: max(44px, calc(76px * var(--stage-scale)));
+  min-width: max(44px, calc(76px * var(--stage-scale)));
+  padding: 0.3em 1.2em;
+  border-radius: 2em;
+  border: 2px solid #ffda88;
+  color: white;
+  background: linear-gradient(#107d91, #064363);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#options form {
+  margin-top: 1em;
 }
