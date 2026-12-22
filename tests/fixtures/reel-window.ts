@@ -3,15 +3,16 @@ import { onTestFinished } from 'vitest'
 import { createReelWindow } from '../../src/client/reels/window'
 import math from '../../src/game-data/abyss-aglow.math.json' with { type: 'json' }
 
-/** Created by AA-051. Modified by AA-055, AA-059. */
+/** Created by AA-051. Modified by AA-055, AA-059, AA-060. */
 export async function setupWindow() {
   for (const { id } of math.symbols) {
     const source = new TextureSource({ width: 512, height: 512 })
     Cache.set(id, new Texture({ source, label: id }))
+    Cache.set(id + '_blur', new Texture({ source, label: id + '_blur' }))
   }
   Cache.set('winFrame', new Texture({ source: new TextureSource({ width: 580, height: 580 }) }))
   const view = await createReelWindow()
-  // Callback created by AA-051. Modified by AA-055, AA-059.
+  // Callback created by AA-051. Modified by AA-055, AA-059, AA-060.
   onTestFinished(() => {
     view.highlights.winners.destroy()
     view.highlights.frames.destroy({ children: true })
@@ -22,6 +23,8 @@ export async function setupWindow() {
     for (const { id } of math.symbols) {
       Cache.get<Texture>(id).destroy(true)
       Cache.remove(id)
+      Cache.get<Texture>(id + '_blur').destroy()
+      Cache.remove(id + '_blur')
     }
   })
   return { ...view, sprites: view.layer.children as Sprite[] }

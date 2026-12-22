@@ -1,8 +1,9 @@
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import layout from '../data/layout.json' with { type: 'json' }
+import presentation from '../data/presentation.json' with { type: 'json' }
 import type { Orientation } from './frame'
 
-/** Created by AA-058. */
+/** Created by AA-058. Modified by AA-060. */
 export async function createStrip(reel: number, set: keyof typeof math.reelSets) {
   const { Assets, Container, Graphics, Sprite } = await import('pixi.js')
   const symbols = math.reelSets[set][reel]
@@ -13,14 +14,17 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
     layer.addChild(new Sprite({ anchor: 0.5 })))
   let cell = layout.landscape.reels.cell
   let position = 0
+  let blurred = false
 
-  /** Created by AA-058. */
+  /** Created by AA-058. Modified by AA-060. */
   function draw() {
     const nearest = Math.round(position)
+    const suffix = blurred ? '_blur' : ''
     for (const [i, sprite] of sprites.entries()) {
       const index = nearest + i - 1
       const wrapped = ((index % symbols.length) + symbols.length) % symbols.length
-      sprite.texture = Assets.get(symbols[wrapped])
+      const texture = Assets.get(symbols[wrapped] + suffix)
+      if (sprite.texture !== texture) sprite.texture = texture
       sprite.position.set(cell / 2, (index - position + 0.5) * cell)
     }
   }
@@ -37,8 +41,17 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
     draw()
   }
 
-  /** Created by AA-058. */
-  function roll(top: number) {
+  /** Created by AA-060. */
+  function reseat(top: number) {
+    if (!blurred) return false
+    position = top
+    draw()
+    return true
+  }
+
+  /** Created by AA-058. Modified by AA-060. */
+  function roll(top: number, speed = 0) {
+    blurred = speed > presentation.reels.blurAbove
     position = top
     if (!layer.mask) {
       mask.visible = true
@@ -48,8 +61,12 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
     draw()
   }
 
-  /** Created by AA-058. */
+  /** Created by AA-058. Modified by AA-060. */
   function stop() {
+    if (blurred) {
+      blurred = false
+      draw()
+    }
     layer.mask = null
     mask.visible = false
     sprites[0].visible = false
@@ -57,5 +74,5 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
   }
 
   stop()
-  return { layer, sprites, roll, arrange, stop }
+  return { layer, sprites, roll, reseat, arrange, stop }
 }

@@ -1,4 +1,9 @@
+import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
+
 export const baseArtwork = {
+  // Callback created by AA-060.
+  ...Object.fromEntries(math.symbols.map(({ id, asset }) =>
+    [`${id}_blur`, `/assets/art/symbols/blur/${asset}_blur.png`])),
   landscapeBackground: '/assets/art/backgrounds/bg_base_landscape.webp',
   portraitBackground: '/assets/art/backgrounds/bg_base_portrait.webp',
   wideLogo: '/assets/art/lettering/logo_wide.png',

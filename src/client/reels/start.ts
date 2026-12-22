@@ -21,14 +21,14 @@ export function startAt(reel: number, elapsedMs: number) {
   return { distance: accelerating + cruising - windUp.distance, speed: current }
 }
 
-/** Created by AA-059. */
+/** Created by AA-059. Modified by AA-060. */
 export function createReelMotion(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
   const { strips, cells } = view
   let elapsed = 0
   let detach: (() => void) | undefined
   let origin = Array<number>(strips.length).fill(0)
 
-  /** Created by AA-059. */
+  /** Created by AA-059. Modified by AA-060. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
@@ -40,7 +40,7 @@ export function createReelMotion(clock: ReturnType<typeof createMotionClock>, vi
       }
       // Moving a picture down brings an earlier strip index into the top row.
       const cellsDown = step.distance / layout.landscape.reels.cell
-      strip.roll(origin[i] - cellsDown)
+      strip.roll(origin[i] - cellsDown, step.speed)
     }
   }
 

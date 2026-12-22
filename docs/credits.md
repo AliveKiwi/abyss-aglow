@@ -90,3 +90,10 @@ these times in milliseconds.
 [Presentation settings](../src/client/data/presentation.json) come from
 `gdd/presentation.json` in the Abyss Aglow studio handoff. The normal reel
 start uses design pixels, milliseconds and pixels per second.
+
+## Reel blur
+
+The [eleven blurred symbols](../public/assets/art/symbols/blur/) are
+unchanged PNGs from `art/symbols/blur/` in the same studio handoff as
+the static art. AA-060 made the suggested blur threshold a numeric
+`reels.blurAbove` setting in the project copy of the presentation data.

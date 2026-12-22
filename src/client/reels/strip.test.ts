@@ -1,3 +1,5 @@
+import { hasPublicFile } from '../../../tests/fixtures/public-file'
+import { baseArtwork } from '../app/assets'
 import { expect, test } from 'vitest'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
@@ -41,4 +43,37 @@ test('free strips wrap at their own length', async () => {
   const symbols = math.reelSets.freeSpins[4]
   expect(strip.sprites[0].texture.label).toBe(symbols[43])
   expect(strip.sprites[1].texture.label).toBe(symbols[0])
+})
+
+// Created by AA-060.
+test('all eleven blurred pictures come from the local game', () => {
+  for (const { id, asset } of math.symbols) {
+    const path = `/assets/art/symbols/blur/${asset}_blur.png`
+    expect(baseArtwork).toHaveProperty(`${id}_blur`, path)
+    expect(hasPublicFile(path)).toBe(true)
+  }
+})
+
+// Created by AA-060.
+test('only blurred pictures can jump to a distant stop and the same sprites sharpen', async () => {
+  const view = await setupWindow()
+  const strip = view.strips[0]
+  const original = [...strip.sprites]
+  // Callback created by AA-060.
+  const ids = () => strip.sprites.map(sprite => sprite.texture.label)
+  strip.roll(0, 1400)
+  expect(strip.reseat(34)).toBe(false)
+  expect(ids()).toEqual(['TEN', 'TEN', 'Q', 'Q', 'H4'])
+  strip.roll(0, 1401)
+  expect(ids()[1]).toBe('TEN_blur')
+  expect(strip.reseat(34)).toBe(true)
+  expect(ids()[1]).toBe('H3_blur')
+  strip.arrange('portrait')
+  expect(ids()[1]).toBe('H3_blur')
+  strip.roll(33.25, 1399)
+  expect(strip.reseat(0)).toBe(false)
+  expect(ids()).toEqual(['Q', 'Q', 'H3', 'A', 'H2'])
+  strip.roll(33, 0)
+  strip.stop()
+  for (const [i, sprite] of strip.sprites.entries()) expect(sprite).toBe(original[i])
 })

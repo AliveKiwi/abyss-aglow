@@ -8,6 +8,7 @@
     },
     "accelerate": 180,
     "speed": 2900,
+    "blurAbove": 1400,
     "speedNote": "design pixels per second at full speed (about 12.6 symbols per second); use the blurred symbol textures above ~1400 px/s",
     "normal": {
       "firstStopAt": 900,

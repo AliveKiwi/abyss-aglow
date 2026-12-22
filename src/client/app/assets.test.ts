@@ -11,7 +11,7 @@ test('every symbol the server can return has its own static picture', () => {
   }
 })
 
-// Created by AA-049. Modified by AA-055.
+// Created by AA-049. Modified by AA-055, AA-060.
 test('startup includes both base layouts and no feature artwork', () => {
   const { landscape, portrait } = layout
   expect(baseArtwork).toMatchObject({
@@ -25,7 +25,7 @@ test('startup includes both base layouts and no feature artwork', () => {
   })
   expect(baseArtwork.panel).toBe(`/assets/${portrait.reels.panel}`)
   expect(baseArtwork.frame).toBe(`/assets/${portrait.reels.frame}`)
-  expect(Object.keys(baseArtwork)).toHaveLength(7 + math.symbols.length)
+  expect(Object.keys(baseArtwork)).toHaveLength(7 + 2 * math.symbols.length)
 })
 
 // Created by AA-049.
@@ -35,19 +35,19 @@ test('every registered URL points to a nonempty file in the public site', () => 
   }
 })
 
-// Created by AA-049. Modified by AA-055.
-test('Pixi gets each name and URL and the last picture takes progress from 94% to 100%', async () => {
+// Created by AA-049. Modified by AA-055, AA-060.
+test('Pixi gets each name and URL and the last picture takes progress from 97% to 100%', async () => {
   const report = vi.fn()
-  // Callback created by AA-049. Modified by AA-055.
+  // Callback created by AA-049. Modified by AA-055, AA-060.
   await loadBaseArtwork(report, async (images, progress) => {
-    expect(images).toHaveLength(18)
+    expect(images).toHaveLength(29)
     for (const [alias, src] of Object.entries(baseArtwork)) {
       expect(images).toContainEqual({ alias, src })
     }
-    progress(17 / 18)
+    progress(28 / 29)
     progress(1)
   })
-  expect(report.mock.calls).toEqual([[94], [100]])
+  expect(report.mock.calls).toEqual([[97], [100]])
 })
 
 // Created by AA-049. Modified by AA-055.
