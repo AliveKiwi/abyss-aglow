@@ -3,19 +3,21 @@ import presentation from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import { amountAt, bigWinSequence, type BigWinTitle } from './big-win-tiers'
+import { startCoinShower, type CoinField } from './coins'
 
 type BigWinView = {
+  coins?: CoinField
   button: EventTarget & Pick<HTMLButtonElement, 'hidden' | 'ariaLabel'>
   setTitle: (title: BigWinTitle, start: number) => void
   draw: (text: string, elapsed: number, opacity: number) => void
   close: () => void
 }
 
-/** Created by AA-073. Modified by AA-074, AA-075. */
+/** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
 export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: Play, view: BigWinView) {
   const { button } = view
 
-  /** Created by AA-073. Modified by AA-074, AA-075. */
+  /** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
   return function showBigWin(
     amount: number, totalBet: number, show: (value: number, title?: BigWinTitle) => string,
   ) {
@@ -28,9 +30,11 @@ export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: 
     let text = show(value, current.title)
     view.draw(text, elapsed, 0)
     let stopMusic = play('mus_bigwin_loop', presentation.audio.musicFade)
+    const { coins } = view
+    const shower = coins && startCoinShower(coins, play)
     const cues: (Stop | undefined)[] = []
 
-    // Callback created by AA-073. Modified by AA-074, AA-075.
+    // Callback created by AA-073. Modified by AA-074, AA-075, AA-076.
     return new Promise<void>(resolve => {
       button.ariaLabel = strings.ui.skip
       button.hidden = false
@@ -38,9 +42,10 @@ export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: 
       // Callback created by AA-075.
       const detach = clock.onFrame(delta => drawAt(elapsed + delta))
 
-      /** Created by AA-075. */
+      /** Created by AA-075. Modified by AA-076. */
       function tap() {
         if (elapsed >= final.finish) return dismiss()
+        shower?.stop()
         // A jump skips every title cue, even one due during a 50× or 100× hold.
         pendingSteps = []
         if (current !== final) {
@@ -50,12 +55,13 @@ export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: 
         drawAt(final.finish)
       }
 
-      /** Created by AA-073. Modified by AA-074, AA-075. */
+      /** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
       function drawAt(time: number) {
         const previous = elapsed
         elapsed = time
         for (const step of pendingSteps) {
           if (previous < step.start && elapsed >= step.start) {
+            shower?.advanceTo(step.start, current.title)
             current = step
             view.setTitle(step.title, step.start)
           }
@@ -75,6 +81,7 @@ export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: 
         // A late frame shortens both fades by the same amount.
         const remaining = end - elapsed
         if (remaining <= 0) return dismiss()
+        shower?.advanceTo(elapsed, current.title)
         if (previous < exit && elapsed >= exit) {
           stopMusic?.(remaining)
           stopMusic = undefined
@@ -83,11 +90,12 @@ export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: 
         view.draw(text, elapsed, opacity)
       }
 
-      /** Created by AA-075. */
+      /** Created by AA-075. Modified by AA-076. */
       function dismiss() {
         detach()
         button.removeEventListener('click', tap)
         button.hidden = true
+        shower?.stop()
         stopMusic?.(0)
         for (const stop of cues) stop?.()
         view.close()

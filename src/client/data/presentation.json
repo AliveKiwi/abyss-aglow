@@ -129,7 +129,10 @@
       "secondTap": "dismiss"
     },
     "coinShower": {
-      "sprite": "animation/sequences/coin_spin",
+      "sprite": "/assets/animation/coin_spin.json",
+      "framesPerSecond": 20,
+      "gravity": 1800,
+      "maxLive": 120,
       "ratePerSecond": {
         "big": 18,
         "mega": 30,

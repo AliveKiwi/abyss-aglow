@@ -165,11 +165,11 @@ test('a 53× win finishes on MEGA and a 120× win continues to EPIC', async ({ p
   })
 })
 
-// Created by AA-075.
+// Created by AA-075. Modified by AA-076.
 test.describe('Big Win touch input', () => {
   test.use({ hasTouch: true })
 
-  // Created by AA-075.
+  // Created by AA-075. Modified by AA-076.
   test('two taps reveal EPIC and release the controls without buying a spin', async ({ page }) => {
     await watchMusic(page)
     /** Created by AA-075. */
@@ -179,11 +179,16 @@ test.describe('Big Win touch input', () => {
     }
 
     let spins = 0
+    const assets = new Set<string>()
+    // Callback created by AA-076.
+    page.on('response', response => {
+      if (response.ok()) assets.add(response.url())
+    })
     // Callback created by AA-075.
     page.on('request', request => {
       if (request.url().endsWith('/api/spin')) spins++
     })
-    // Callback created by AA-075.
+    // Callback created by AA-075. Modified by AA-076.
     await withFreshGame(['base_epic_120x', 'base_no_win'], async url => {
       const { spin, win, balance, message, land } = await setup(page, url)
       const bet = page.getByRole('button', { name: 'Increase bet' })
@@ -194,6 +199,9 @@ test.describe('Big Win touch input', () => {
       await expect(win).toHaveText('$25.00')
       await expect(balance).toHaveText('$1,369.00')
       await expect.poll(volume).toBeCloseTo(0.35)
+      for (const file of ['animation/coin_spin.json', 'animation/coin_spin.png', 'audio/sfx/coin_shower_loop.ogg']) {
+        expect(assets.has(new URL('/assets/' + file, url).href), file).toBe(true)
+      }
       await expect(page.getByRole('button', { name: 'Skip count' })).toBeVisible()
       await page.touchscreen.tap(480, 270)
       await expect(message).toHaveText('EPIC WIN')

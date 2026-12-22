@@ -1,8 +1,10 @@
-import type { BitmapFont } from 'pixi.js'
+import type { BitmapFont, Spritesheet } from 'pixi.js'
 import type { fitLayout } from '../app/layout'
 import layout from '../data/layout.json' with { type: 'json' }
 import motion from '../data/motion.json' with { type: 'json' }
+import presentation from '../data/presentation.json' with { type: 'json' }
 import type { BigWinTitle } from './big-win-tiers'
+import type { CoinField } from './coins'
 
 const lettering = {
   big: '/assets/art/lettering/title_big_win.png',
@@ -14,28 +16,48 @@ const font = '/assets/art/fonts/abyss_gold.fnt'
 // Keep the taller EPIC artwork clear of the fixed amount below it.
 const titleWidth = { big: 820, mega: 940, epic: 700 }
 
-/** Created by AA-073. Modified by AA-074, AA-075. */
+/** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
 export async function createBigWinLayer() {
   const { Assets, BitmapText, Container, Sprite, Texture } = await import('pixi.js')
   const layer = new Container({ label: 'bigWin', visible: false })
   const shade = layer.addChild(new Sprite({ texture: Texture.WHITE, tint: 0x020413, alpha: 0.68 }))
+  const rain = layer.addChild(new Container({ label: 'coins' }))
   const group = layer.addChild(new Container())
+  const coins: CoinField = {
+    width: 0, height: 0, frames: [],
+    amount: { x: 0, y: 0, scale: 1 },
+    /** Created by AA-076. */
+    create() {
+      return rain.addChild(new Sprite({ anchor: 0.5, blendMode: 'add' }))
+    },
+  }
 
-  /** Created by AA-073. */
+  /** Created by AA-073. Modified by AA-076. */
   function arrange(
     { orientation, stage }: ReturnType<typeof fitLayout>,
     screen: { width: number, height: number },
   ) {
     // The shade covers the whole viewport. The title stays inside the safe stage.
     shade.setSize(screen.width, screen.height)
+    // The shower fills the viewport in design pixels, including the space beside the stage.
+    const unit = stage.scale || 1
+    rain.scale.set(unit)
+    coins.width = screen.width / unit
+    coins.height = screen.height / unit
     const { center, scale } = layout[orientation].overlays.bigWin
     group.position.set(stage.x + center[0] * stage.scale, stage.y + center[1] * stage.scale)
     group.scale.set(stage.scale * scale)
+    const [x, y] = layout.overlayOffsets.bigWinAmount
+    coins.amount = { x: group.x / unit + x * scale, y: group.y / unit + y * scale, scale }
   }
 
-  /** Created by AA-073. Modified by AA-074, AA-075. */
+  /** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
   async function load(controls: HTMLElement) {
-    await Assets.load([...Object.values(lettering), rays, font])
+    const [, sheet] = await Promise.all([
+      Assets.load([...Object.values(lettering), rays, font]),
+      Assets.load<Spritesheet>(presentation.bigWin.coinShower.sprite).catch(console.warn),
+    ])
+    if (sheet) coins.frames = sheet.animations?.coin_spin ?? []
     const button = controls.querySelector<HTMLButtonElement>('#big-win-skip')!
     const burst = group.addChild(new Sprite({
       texture: Assets.get(rays), anchor: 0.5, blendMode: 'add', alpha: 0.6,
@@ -83,7 +105,13 @@ export async function createBigWinLayer() {
       controls.style.removeProperty('--control-opacity')
     }
 
-    return { button, setTitle, draw, close }
+    return {
+      button, setTitle, draw, close,
+      /** Created by AA-076. */
+      get coins() {
+        if (coins.frames.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) return coins
+      },
+    }
   }
 
   return { layer, arrange, load }

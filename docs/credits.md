@@ -164,3 +164,12 @@ from `art/lettering/` in the same studio handoff. The change sound uses
 the unchanged [Ogg](../public/assets/audio/sfx/bigwin_tier_up.ogg) and
 [M4A](../public/assets/audio/sfx/bigwin_tier_up.m4a) files from `audio/sfx/`
 and the level from the studio audio manifest.
+
+AA-076 pairs the original [coin frame map](../public/assets/animation/coin_spin.json)
+with its [matching PNG](../public/assets/animation/coin_spin.png) from
+`animation/sequences/`. The [Ogg](../public/assets/audio/sfx/coin_shower_loop.ogg)
+and [M4A](../public/assets/audio/sfx/coin_shower_loop.m4a) recordings are
+unchanged copies from `audio/sfx/`. The studio manifest sets the loop level
+to 0.45. The project copy of the [presentation settings](../src/client/data/presentation.json)
+uses the shipped atlas path and includes the frame rate, gravity and coin
+limit from section 11 of the design document.

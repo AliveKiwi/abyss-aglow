@@ -191,11 +191,15 @@ A completed paid spin worth at least 20 times the bet opens
 [BIG WIN](docs/walkthroughs/AA-073.md) after the winning lines.
 The [title changes to MEGA at 50× and EPIC at 100×](docs/walkthroughs/AA-074.md).
 A 120× payout spends four seconds in BIG, four in MEGA and five in EPIC.
+The [coin shower](docs/walkthroughs/AA-076.md) adds 18, 30 and 45 coins
+per second respectively, up to 120 at once. If the system requests
+reduced motion when the win opens, the browser omits the coins and their sound.
 The final title stays for 1.8 seconds, then fades out over 450 ms. The base
 music returns to its usual level and Spin becomes available.
 
 To [skip a Big Win](docs/walkthroughs/AA-075.md), tap or click anywhere on
-the celebration. The first tap shows the final title and exact amount.
+the celebration. The first tap clears the coins, stops their sound and
+shows the final title and exact amount.
 Tap again to close it. If the total is already showing, one tap closes it.
 With a keyboard, focus **Skip count** with Tab and use Space or Enter.
 The same button changes to **CLOSE** when the count finishes.
