@@ -5,12 +5,3 @@
 #bet-plus {
   --icon: url('/assets/art/ui/icons/icon_plus.png');
 }
-
-#bet button {
-  /* 12px of shadow around the 96px face. */
-  --art-inset: -12.5%;
-  --icon-size: 60%;
-  --face: url('/assets/art/ui/buttons/btn_round.png');
-  --pressed: url('/assets/art/ui/buttons/btn_round_pressed.png');
-  --disabled: url('/assets/art/ui/buttons/btn_round_disabled.png');
-}

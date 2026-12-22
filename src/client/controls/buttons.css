@@ -8,13 +8,30 @@
   --disabled: url('/assets/art/ui/buttons/btn_spin_disabled.png');
 }
 
+#bet button, #turbo {
+  /* 12px of shadow around the 96px face. */
+  --art-inset: -12.5%;
+  --icon-size: 60%;
+  --face: url('/assets/art/ui/buttons/btn_round.png');
+  --pressed: url('/assets/art/ui/buttons/btn_round_pressed.png');
+  --disabled: url('/assets/art/ui/buttons/btn_round_disabled.png');
+}
+
+#turbo {
+  --icon: url('/assets/art/ui/icons/icon_turbo.png');
+}
+
+#turbo[aria-pressed="true"] {
+  box-shadow: 0 0 0 5px #ffdc84, 0 0 26px 9px #ffb223;
+}
+
 #spin-message {
   width: 1000px;
   line-height: 1.1;
   pointer-events: none;
 }
 
-:is(#bet button, #spin) {
+:is(#bet button, #turbo, #spin) {
   border: 0;
   border-radius: 50%;
   padding: 0;
@@ -23,7 +40,7 @@
   touch-action: manipulation;
 }
 
-:is(#bet button, #spin)::before {
+:is(#bet button, #turbo, #spin)::before {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -32,21 +49,21 @@
     var(--face) center / contain no-repeat;
 }
 
-:is(#bet button, #spin):enabled:active::before {
+:is(#bet button, #turbo, #spin):enabled:active::before {
   background-image: var(--icon), var(--pressed);
   transform: scale(0.96);
 }
 
-:is(#bet button, #spin):disabled {
+:is(#bet button, #turbo, #spin):disabled {
   cursor: default;
 }
 
-:is(#bet button, #spin):disabled::before {
+:is(#bet button, #turbo, #spin):disabled::before {
   background-image: var(--icon), var(--disabled);
   opacity: 0.65;
 }
 
-:is(#bet button, #spin):focus-visible {
+:is(#bet button, #turbo, #spin):focus-visible {
   outline: 5px solid #b4fcff;
   outline-offset: 4px;
 }

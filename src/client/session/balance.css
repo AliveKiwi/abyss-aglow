@@ -49,12 +49,12 @@ body {
 }
 
 #balance-amount:empty,
-#game:has(#balance-amount:empty) :is(#bet, #win, #spin, #spin-message) {
+#game:has(#balance-amount:empty) :is(#bet, #win, #turbo, #spin, #spin-message) {
   display: none;
 }
 
 #balance-label:has(+ #balance-amount:not(:empty)),
-.money-amount, #bet-label, #win-label, #bet button, #spin, #spin-message {
+.money-amount, #bet-label, #win-label, #bet button, #turbo, #spin, #spin-message {
   position: fixed;
   transform: translate(-50%, -50%) scale(var(--stage-scale));
   color: #f0f8ff;

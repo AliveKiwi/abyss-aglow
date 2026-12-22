@@ -123,12 +123,20 @@ A fresh page uses the default again unless the server returns a round.
 In that case, the controls stay disabled at the stake that started it.
 
 Tap the round **Spin** button or press **Space** on the game page.
-When a bet button has keyboard focus, Space activates that button.
+When a bet button or Turbo has keyboard focus, Space activates that button.
 The balance shows one stake less, the controls lock and **WIN** resets
 to $0.00. A double tap or held Space sends just one request. The reels
 [start 70 ms apart](docs/walkthroughs/AA-059.md) and
 [blur at speed](docs/walkthroughs/AA-060.md). The first impact waits
-for both the reply and 900 ms. The next four follow at 300 ms intervals.
+for both the reply and 900 ms. The next four normally follow at 300 ms intervals.
+
+Select [Turbo](docs/walkthroughs/AA-066.md) before spinning for a first
+impact at 320 ms and four gaps of 110 ms. A gold ring shows when it’s on.
+The browser remembers this choice when storage is available. A session
+can hide Turbo or set a minimum time to the last impact. Both speeds
+wait for the reply and give each remaining reel [1,500 ms extra](docs/walkthroughs/AA-065.md)
+after two Scatters land.
+
 After the [last reel settles](docs/walkthroughs/AA-061.md), the browser
 shows the amount won and the balance available to spend.
 

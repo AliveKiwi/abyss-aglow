@@ -1,6 +1,7 @@
 import type { InitReply } from '../../protocol/init'
 import type { SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
+import type { createTurbo } from '../controls/turbo'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { createReelMotion } from '../reels/start'
 import { createPresentation, type ResultView } from './present'
@@ -8,6 +9,7 @@ import { createPresentation, type ResultView } from './present'
 type SpinView = ResultView & {
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel'>
   keys: EventTarget
+  turbo?: ReturnType<typeof createTurbo>
   motion?: ReturnType<typeof createReelMotion>
 }
 
@@ -32,7 +34,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -42,15 +44,16 @@ export function connectSpin(
   let lastTap = -Infinity
   view.button.ariaLabel = strings.ui.spin
 
-  /** Created by AA-053. */
+  /** Created by AA-053. Modified by AA-066. */
   function lock(locked: boolean) {
     view.button.disabled = locked
     bet.setLocked(locked)
+    view.turbo?.setLocked(locked)
   }
 
   const presentation = createPresentation(view, session, lock)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066. */
   async function spin(tap?: Event) {
     // Touch input can report two single clicks even when the server answers between taps.
     if (tap && ((tap as MouseEvent).detail > 1 || tap.timeStamp - lastTap < doubleTapMs)) return
@@ -59,7 +62,10 @@ export function connectSpin(
     if (tap) lastTap = tap.timeStamp
     try {
       const body = { sessionId: session.sessionId, requestId: crypto.randomUUID(), lineBet }
-      view.motion?.start()
+      view.motion?.start({
+        quick: session.settings.quickSpinAllowed && !!view.turbo?.active,
+        minSpinTimeMs: session.settings.minSpinTimeMs,
+      })
       const reply = await postSpin(body, request)
       if (view.motion && !('error' in reply)) await view.motion.finish(reply.spin)
       view.motion?.cancel()

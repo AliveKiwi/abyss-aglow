@@ -23,6 +23,7 @@ Card 049 added the startup message and the artwork reload instructions.
 Card 052 added the accessible names for the two bet buttons.
 Card 053 added the accessible Spin label and the message for an unconfirmed spin.
 Card 054 added the Deep Dive messages for one or more pending free spins.
+Card 066 added the accessible Turbo label.
 
 ## Browser renderer
 
@@ -67,6 +68,9 @@ and the [plus and minus icons](../public/assets/art/ui/icons/) are five
 unchanged PNG files from `art/ui/buttons/` and `art/ui/icons/` in the
 Abyss Aglow studio handoff. The [button styles](../src/client/controls/bet.css)
 use them on the HTML controls.
+
+Card 066 reuses the round button with the unchanged
+[Turbo icon](../public/assets/art/ui/icons/icon_turbo.png) from `art/ui/icons/`.
 
 ## Spin button
 

@@ -5,27 +5,28 @@ import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import { createAnticipation } from './anticipation'
 import { createLandings } from './land'
+import { normalPace, type Pace } from './pace'
 import { landingAt, planStops, type Landing, type ReelResult } from './stop'
 import type { ReelWindow } from './window'
 
-/** Created by AA-059. */
-export function startAt(reel: number, elapsedMs: number) {
+/** Created by AA-059. Modified by AA-066. */
+export function startAt(reel: number, elapsedMs: number, quick = false) {
   const { startStagger, windUp, accelerate, speed } = presentation.reels
   const age = elapsedMs - reel * startStagger
   if (age < 0) return
-  if (age < windUp.duration) {
+  if (!quick && age < windUp.duration) {
     return { distance: 0 - windUp.distance * age / windUp.duration, speed: 0 }
   }
-  const forward = age - windUp.duration
+  const forward = quick ? age : age - windUp.duration
   const ramp = Math.min(forward, accelerate)
   const current = speed * ramp / accelerate
   // With linear acceleration the average speed is half the current speed.
   const accelerating = (current / 2) * ramp / 1000
   const cruising = speed * (forward - ramp) / 1000
-  return { distance: accelerating + cruising - windUp.distance, speed: current }
+  return { distance: accelerating + cruising - (quick ? 0 : windUp.distance), speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
@@ -35,6 +36,7 @@ export function createReelMotion(
   const specials = createLandings(clock, view)
   const sounds = createReelSounds(options.play)
   const { strips, cells } = view
+  let pace = normalPace
   let elapsed = 0
   let detach: (() => void) | undefined
   const origin = Array<number>(strips.length).fill(0)
@@ -42,11 +44,11 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
-      const step = startAt(i, elapsed)
+      const step = startAt(i, elapsed, pace.quick)
       if (!step) continue
       if (!strip.layer.visible) {
         for (const cell of cells) if (cell.reel === i) cell.sprite.visible = false
@@ -91,8 +93,9 @@ export function createReelMotion(
     }
   }
 
-  /** Created by AA-059. Modified by AA-063, AA-064. */
-  function start() {
+  /** Created by AA-059. Modified by AA-063, AA-064, AA-066. */
+  function start(selected: Pace = normalPace) {
+    pace = selected
     specials.reset()
     sounds.start()
     elapsed = 0
@@ -114,9 +117,9 @@ export function createReelMotion(
     for (const cell of cells) cell.sprite.visible = true
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-065. */
+  /** Created by AA-059. Modified by AA-061, AA-065, AA-066. */
   function finish(spin: ReelResult) {
-    landings = planStops(spin, elapsed, view.set)
+    landings = planStops(spin, elapsed, view.set, pace)
     // Callback created by AA-061.
     return new Promise<void>(resolve => {
       complete = resolve

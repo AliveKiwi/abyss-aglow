@@ -5,6 +5,7 @@ import { getGameTitle } from './app/title'
 import { connectMixer } from './audio/mixer'
 import { openAudio } from './audio/output'
 import { createBetControl } from './controls/bet'
+import { createTurbo } from './controls/turbo'
 import strings from './data/strings.en.json' with { type: 'json' }
 import { createMotionClock } from './motion/clock'
 import { createReelMotion } from './reels/start'
@@ -22,7 +23,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -51,6 +52,7 @@ void showBalance(view, async report => {
     }, result.session)
     document.getElementById('win-label')!.textContent = strings.ui.win
     connectSpin({
+      turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
       motion: createReelMotion(clock, reels, { play }),
       button: document.querySelector<HTMLButtonElement>('#spin')!,
       keys: document.body,
