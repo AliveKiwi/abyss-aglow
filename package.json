@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
+    "e2e": "vite build && playwright test",
     "build": "tsc --noEmit && vite build",
     "server": "tsx src/server/main.ts",
     "check": "node --test tests/boot.test.mjs && npm test && npm run build"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

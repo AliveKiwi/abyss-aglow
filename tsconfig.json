@@ -6,5 +6,5 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["src", "tools", "tests/acceptance"]
+  "include": ["src", "tools", "tests/acceptance", "tests/browser", "playwright.config.ts"]
 }

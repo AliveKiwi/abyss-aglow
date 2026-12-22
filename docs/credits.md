@@ -31,6 +31,14 @@ through the [project lockfile](../package-lock.json). Copyright (c) 2013-2023
 Mathew Groves, Chad Engler. The package includes the MIT license in
 `node_modules/pixi.js/LICENSE`.
 
+## Browser tests
+
+[Playwright Test](https://github.com/microsoft/playwright) 1.65.2 by
+Microsoft Corporation is a development dependency. Its Apache 2.0 license
+and notices are in `node_modules/@playwright/test/LICENSE` and
+`node_modules/@playwright/test/NOTICE`. The [two comparison images](../tests/browser/screens/)
+are Chromium captures of the game's own reel artwork for the named QA scenarios.
+
 ## Screen layout
 
 The [landscape and portrait layouts](../src/client/data/layout.json) were

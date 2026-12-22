@@ -48,6 +48,8 @@ You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md),
 [send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md),
 [see the win alongside the balance](docs/walkthroughs/AA-054.md)
 and [spot the winning symbols](docs/walkthroughs/AA-055.md).
+You can [replay a loss and an Angler win in Chromium](docs/walkthroughs/AA-056.md)
+and compare both sets of reels with the expected pictures.
 
 ## Set up
 
@@ -63,11 +65,33 @@ npm run check
 ## Before each commit
 
 Run `npm run check`. It runs the boot test, the Vitest suite (including
-import boundaries), strict TypeScript checks for the source, tools and
-acceptance tests, then the Vite production build. It stops at the first
-failed step. The HTTP tests use temporary loopback ports. Storage tests
-use isolated databases in memory or in temporary folders. Both
-development servers can stay stopped.
+import boundaries), strict TypeScript checks for the source, tools,
+acceptance tests and browser tests, then the Vite production build.
+It stops at the first failed step. The HTTP tests use temporary loopback
+ports. Storage tests use isolated databases in memory or in temporary
+folders. Both development servers can stay stopped.
+
+## Play two spins in Chromium
+
+After `npm ci`, install the browser for the project's version of Playwright.
+Repeat this step when the Playwright version changes.
+
+```sh
+npx playwright install chromium
+```
+
+Run the browser check separately from `npm run check`.
+
+```sh
+npm run e2e -- tests/browser/first-spin.spec.ts
+```
+
+This builds the game, starts a local preview and a test server, then closes
+both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
+Space for a $0.50 Wild win. It checks the controls, amounts and
+[reel pictures](tests/browser/screens), then reloads and plays the pair
+again. Each test page load starts with $1,250.00 in memory. Your normal
+practice balance and random spins stay separate.
 
 ## Run locally
 

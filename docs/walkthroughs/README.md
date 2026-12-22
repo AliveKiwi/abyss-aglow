@@ -10,7 +10,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server charge once for a paid spin, even after a retry? | [023–030 · Paid spin](AA-023.md) |
 | How do free spins and the Lure Multiplier work in Deep Dive? | [031–039 · Free-spin rules](AA-031.md) |
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
-| How does the browser draw the reels, choose a bet and show the result? | [047–055 · First playable](AA-047.md) |
+| How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -49,7 +49,7 @@ The [symbol list](../../src/game-data/abyss-aglow.math.json) uses short names so
 
 To see this exact example in code, [replay spin 5](AA-022.md#5-replay-spin-5). To learn how to build it, start at [card 013](AA-013.md).
 
-**Through card 055**, the browser can open a practice session, [prepare a drawing surface](AA-047.md), [fit the game to the screen](AA-048.md), [load the base artwork](AA-049.md), [draw the frame](AA-050.md) and [place the latest 15 symbols](AA-051.md). The player can [choose a stake](AA-052.md), [send one spin](AA-053.md) with a tap or Space, [read WIN and BALANCE separately](AA-054.md) and [see which cells paid](AA-055.md). On spin 5, the Octopus and Angler each get one frame even though they share three winning lines.
+**Through card 056**, the browser can open a practice session, [prepare a drawing surface](AA-047.md), [fit the game to the screen](AA-048.md), [load the base artwork](AA-049.md), [draw the frame](AA-050.md) and [place the latest 15 symbols](AA-051.md). The player can [choose a stake](AA-052.md), [send one spin](AA-053.md) with a tap or Space, [read WIN and BALANCE separately](AA-054.md) and [see which cells paid](AA-055.md). A [browser test](AA-056.md) now plays a loss and an Angler win twice, checking both the money and the pictures.
 
 A client can [send a paid spin over HTTP](AA-027.md) and [retry the same request](AA-028.md) if the reply gets lost. The server [checks the bet](AA-024.md), [draws fresh stops](AA-023.md) and [pays a finished spin](AA-025.md). For spin 5 it [keeps the round open](AA-026.md). The $1.00 stake leaves $1,249.00 available. The $2.75 award stays in the round while 10 free spins remain.
 
@@ -175,7 +175,7 @@ Follow the open round on the server. Check what the player can spend, what the r
 
 ## Milestone 07 — First playable
 
-Start with the surface that will hold the reels. Follow the same player through a resize and a display restart, then place the symbols, choose a bet, send a spin and read the result.
+Start with the surface that will hold the reels. Follow the same player through a resize and a display restart, then place the symbols, choose a bet, send a spin and read the result. Finish by replaying two known outcomes in Chromium.
 
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
@@ -188,6 +188,7 @@ Start with the surface that will hold the reels. Follow the same player through 
 | AA-053 | [Send one spin from the browser](AA-053.md) | A fast answer can arrive between two taps. We counted requests and every balance change to catch duplicate bets, even when Space stayed down across the reply. |
 | AA-054 | [Show the result and settle the balance](AA-054.md) | A loss and a three-scatter trigger both left $1,249.00 available. Only the loss allowed another paid spin. The trigger showed $2.00 won and 10 free spins pending. |
 | AA-055 | [Highlight a winning line](AA-055.md) | Line 16 paid two Aces and a Wild. The extra Ace on reel 5 stayed dark. All three frames cleared as the next spin started. |
+| AA-056 | [Play a loss and a win in the browser](AA-056.md) | Reloading kept $1,248.50. A fresh test session restored $1,250.00. A second 50-cent win passed the money checks but failed the picture check. |
 
 ## Find a card in Git
 
