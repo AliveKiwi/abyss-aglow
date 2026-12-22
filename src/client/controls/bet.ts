@@ -1,3 +1,4 @@
+import { bindButton } from './button'
 import type { InitReply } from '../../protocol/init'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import { createMoneyFormatter } from '../session/money'
@@ -10,7 +11,7 @@ type BetView = {
   plus: BetButton
 }
 
-/** Created by AA-052. */
+/** Created by AA-052. Modified by AA-090. */
 export function createBetControl(view: BetView, { bet, currency, round }: InitReply) {
   const { lineBetLevels, defaultLineBetIndex, lines } = bet
   let index = round ? lineBetLevels.indexOf(round.lineBet) : defaultLineBetIndex
@@ -37,11 +38,10 @@ export function createBetControl(view: BetView, { bet, currency, round }: InitRe
     control.setLocked(locked)
   }
 
-  /** Created by AA-052. */
+  /** Created by AA-052. Modified by AA-090. */
   function bindStep(button: BetButton, direction: -1 | 1) {
-    // Callback created by AA-052.
-    button.addEventListener('click', () => {
-      if (button.disabled) return
+    // Callback created by AA-052. Modified by AA-090.
+    bindButton(button, () => {
       index += direction
       showSelection(false)
     })

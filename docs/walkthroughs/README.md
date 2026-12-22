@@ -248,6 +248,11 @@ Follow a paid spin into Deep Dive. Watch the multiplier grow one Wild at a time,
 | AA-087 | [Show a truthful maximum win](AA-087.md) | Five Scatters worth $750 add only $504.25 at the cap. EPIC holds $5,000 for three seconds and the feature ends on spin 7. |
 | AA-088 | [Return to the surface after acknowledgement](AA-088.md) | A tap and a five-second timeout share one acknowledgement. The $1,252.50 balance appears once the paid reels are ready. |
 | AA-089 | [Play a complete feature in the browser](AA-089.md) | A losing Wild raises the next 50¢ line to $2. The 20-spin round pays $15 and the browser matches the server at $1,264. |
+## Milestone 11 — Controls
+
+| Card | Walkthrough | What the test revealed |
+|---|---|---|
+| AA-090 | [Make buttons safe to press](AA-090.md) | A 76-pixel target stays 76 while its picture shrinks to 72.96. Cancelling leaves the $1 bet alone. |
 
 ## Find a card in Git
 

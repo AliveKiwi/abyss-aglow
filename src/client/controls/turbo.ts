@@ -1,3 +1,4 @@
+import { bindButton } from './button'
 import strings from '../data/strings.en.json' with { type: 'json' }
 
 type Button = EventTarget & Pick<HTMLButtonElement, 'ariaLabel' | 'ariaPressed' | 'hidden' | 'disabled'>
@@ -8,7 +9,7 @@ type Preferences = {
 
 const key = 'abyss-aglow.turbo'
 
-/** Created by AA-066. */
+/** Created by AA-066. Modified by AA-090. */
 export function createTurbo(button: Button, allowed: boolean, memory?: Preferences) {
   button.hidden = !allowed
   button.ariaLabel = strings.ui.turbo
@@ -19,9 +20,9 @@ export function createTurbo(button: Button, allowed: boolean, memory?: Preferenc
     // Browser storage can be unavailable in a restricted tab.
   }
   button.ariaPressed = String(active)
-  // Callback created by AA-066.
-  button.addEventListener('click', () => {
-    if (!allowed || button.disabled) return
+  // Callback created by AA-066. Modified by AA-090.
+  bindButton(button, () => {
+    if (!allowed) return
     active = !active
     button.ariaPressed = String(active)
     try {

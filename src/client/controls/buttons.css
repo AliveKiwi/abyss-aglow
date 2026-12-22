@@ -89,9 +89,9 @@
     var(--face) center / contain no-repeat;
 }
 
-:is(#bet button, #turbo, #spin, #info, #sound):enabled:active::before {
+:is(#bet button, #turbo, #spin, #info, #sound):enabled[data-pressed]::before {
   background-image: var(--icon), var(--pressed);
-  transform: scale(0.96);
+  transform: scale(var(--pressed-scale));
 }
 
 :is(#bet button, #turbo, #spin, #info, #sound):disabled {

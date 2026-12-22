@@ -1,7 +1,8 @@
+import { bindButton } from '../controls/button'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { HudView } from './hud'
 
-/** Created by AA-080. Modified by AA-081. */
+/** Created by AA-080. Modified by AA-081, AA-090. */
 export function createHudControls(root: HTMLElement, setMuted: (muted: boolean) => void): HudView {
   const readouts = root.querySelector<HTMLElement>('#feature-readouts')!
   const meter = root.querySelector<HTMLOutputElement>('#lure-multiplier')!
@@ -24,13 +25,13 @@ export function createHudControls(root: HTMLElement, setMuted: (muted: boolean) 
   rules.querySelector('button')!.textContent = strings.ui.close
 
   // Callback created by AA-080.
-  sound.addEventListener('click', () => {
+  bindButton(sound, () => {
     const muted = sound.ariaPressed === 'true'
     setMuted(muted)
     sound.ariaPressed = String(!muted)
   })
   // Callback created by AA-080.
-  info.addEventListener('click', () => rules.showModal())
+  bindButton(info, () => rules.showModal())
 
   /** Created by AA-080. */
   function betweenSpins(available: boolean) {

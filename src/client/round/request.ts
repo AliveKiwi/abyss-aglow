@@ -1,3 +1,4 @@
+import { bindButton } from '../controls/button'
 import type { InitReply } from '../../protocol/init'
 import type { FreeSpinRequest, SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
@@ -48,7 +49,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -123,7 +124,7 @@ export function connectSpin(
 
   // Callback created by AA-071.
   view.button.addEventListener('pointerdown', () => { pressedSkip = presentation.phase === 'counting' })
-  view.button.addEventListener('click', spin)
+  bindButton(view.button, spin)
   // Callback created by AA-053. Modified by AA-081.
   view.keys.addEventListener('keydown', event => {
     const key = event as KeyboardEvent

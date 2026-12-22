@@ -1,4 +1,6 @@
 import type { Application, Container } from 'pixi.js'
+import { targetSize } from '../controls/button'
+import ui from '../data/ui.json' with { type: 'json' }
 import designs from '../data/layout.json' with { type: 'json' }
 import { createMotionClock } from '../motion/clock'
 import { connectMotionClock } from '../motion/ticker'
@@ -15,7 +17,7 @@ type Overlay = {
 
 const mounts = new WeakMap<StageHost, () => void>()
 
-/** Created by AA-050. Modified by AA-052, AA-053, AA-054, AA-066, AA-080. */
+/** Created by AA-050. Modified by AA-052, AA-053, AA-054, AA-066, AA-080, AA-090. */
 function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) {
   const { fields, buttons, message } = designs[orientation]
   document.getElementById('game')!.style.setProperty('--stage-scale', String(stage.scale))
@@ -36,12 +38,14 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
     place(`${name}-label`, labelCenter)
     place(`${name}-amount`, center, size)
   }
+  document.getElementById('game')!.style.setProperty('--pressed-scale', String(ui.pressedScale))
   for (const [id, button] of [
     ['bet-minus', buttons.betMinus], ['bet-plus', buttons.betPlus],
     ['turbo', buttons.turbo], ['spin', buttons.spin],
     ['info', buttons.info], ['sound', buttons.sound],
   ] as const) {
-    place(id, button.center, [button.diameter, button.diameter])
+    const size = targetSize(button.diameter)
+    place(id, button.center, [size, size])
   }
   place('spin-message', message.center)
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
