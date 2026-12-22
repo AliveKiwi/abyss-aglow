@@ -2,12 +2,13 @@ import type { InitReply } from '../../protocol/init'
 import type { SpinReply, SpinRequest } from '../../protocol/spin'
 import type { createBetControl } from '../controls/bet'
 import type { createTurbo } from '../controls/turbo'
+import timings from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { createReelMotion } from '../reels/start'
 import { createPresentation, type ResultView } from './present'
 
 type SpinView = ResultView & {
-  button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel'>
+  button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel' | 'dataset'>
   keys: EventTarget
   turbo?: ReturnType<typeof createTurbo>
   motion?: ReturnType<typeof createReelMotion>
@@ -34,7 +35,7 @@ async function postSpin(body: SpinRequest, request: typeof fetch): Promise<SpinR
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -42,19 +43,34 @@ export function connectSpin(
   request: typeof fetch = fetch,
 ) {
   let lastTap = -Infinity
-  view.button.ariaLabel = strings.ui.spin
+  const canStop = !!view.motion && timings.reels.slamStop.enabled && session.settings.slamStopAllowed
 
-  /** Created by AA-053. Modified by AA-066. */
+  /** Created by AA-067. */
+  function setAction(action: 'spin' | 'stop', disabled: boolean) {
+    view.button.ariaLabel = strings.ui[action]
+    view.button.dataset.action = action
+    view.button.disabled = disabled
+  }
+
+  /** Created by AA-053. Modified by AA-066, AA-067. */
   function lock(locked: boolean) {
-    view.button.disabled = locked
+    setAction('spin', locked)
     bet.setLocked(locked)
     view.turbo?.setLocked(locked)
   }
 
   const presentation = createPresentation(view, session, lock)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067. */
   async function spin(tap?: Event) {
+    if (presentation.phase === 'requesting') {
+      if (canStop && !view.button.disabled) {
+        if (tap) lastTap = tap.timeStamp
+        view.button.disabled = true
+        view.motion?.slam()
+      }
+      return
+    }
     // Touch input can report two single clicks even when the server answers between taps.
     if (tap && ((tap as MouseEvent).detail > 1 || tap.timeStamp - lastTap < doubleTapMs)) return
     const { lineBet, totalBet } = bet
@@ -66,6 +82,7 @@ export function connectSpin(
         quick: session.settings.quickSpinAllowed && !!view.turbo?.active,
         minSpinTimeMs: session.settings.minSpinTimeMs,
       })
+      if (canStop) setAction('stop', false)
       const reply = await postSpin(body, request)
       if (view.motion && !('error' in reply)) await view.motion.finish(reply.spin)
       view.motion?.cancel()

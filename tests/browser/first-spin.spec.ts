@@ -4,9 +4,10 @@ import { withFreshGame } from './game'
 // The 1920 × 1080 stage is shown at half size. Include only the five reels.
 const clip = { x: 192, y: 82, width: 576, height: 346 }
 
-/** Created by AA-056. */
-async function playPair(page: Page) {
+/** Created by AA-056. Modified by AA-067. */
+async function playPair(page: Page, queueStop = false) {
   const spin = page.getByRole('button', { name: 'Spin', exact: true })
+  const stop = page.getByRole('button', { name: 'STOP', exact: true })
   const stake = page.getByRole('status', { name: 'TOTAL BET' })
   const balance = page.locator('#balance-amount')
   const win = page.getByRole('status', { name: 'WIN' })
@@ -30,7 +31,12 @@ async function playPair(page: Page) {
   }, { times: 1 })
   try {
     await spin.click()
-    await expect(spin).toBeDisabled()
+    await expect(stop).toBeEnabled()
+    await expect(page.getByRole('button', { name: 'Turbo' })).toBeDisabled()
+    if (queueStop) {
+      await stop.click()
+      await expect(stop).toBeDisabled()
+    }
     await expect(balance).toHaveText('$1,249.00')
     await expect(page.getByRole('button', { name: 'Increase bet' })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Decrease bet' })).toBeDisabled()
@@ -51,13 +57,19 @@ async function playPair(page: Page) {
   await expect(page).toHaveScreenshot('wild.png', { clip })
 }
 
-// Created by AA-056.
+// Created by AA-056. Modified by AA-067.
 test('a loss and an Angler win repeat from a fresh balance after reload', async ({ page }) => {
-  // Callback created by AA-056.
+  let requests = 0
+  // Callback created by AA-067.
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/spin') requests++
+  })
+  // Callback created by AA-056. Modified by AA-067.
   await withFreshGame(['base_no_win', 'base_wild_substitutes'], async url => {
     await page.goto(url)
     await playPair(page)
     await page.reload()
-    await playPair(page)
+    await playPair(page, true)
+    expect(requests).toBe(4)
   })
 })

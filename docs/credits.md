@@ -80,7 +80,9 @@ The [Spin icon](../public/assets/art/ui/icons/icon_spin.png) and the
 [disabled](../public/assets/art/ui/buttons/btn_spin_disabled.png) faces
 are unchanged PNG files from `art/ui/icons/` and `art/ui/buttons/` in the
 Abyss Aglow studio handoff. The [shared button styles](../src/client/controls/buttons.css)
-keep the touch targets in place while the artwork changes.
+keep the touch targets in place while the artwork changes. Card 067 adds
+the unchanged [Stop icon](../public/assets/art/ui/icons/icon_stop_large.png)
+from the same icons folder.
 
 ## Motion timings
 
@@ -123,3 +125,6 @@ folder, with their supplied levels.
 AA-065 uses the original [reel glow](../public/assets/art/reels/reel_anticipation_glow.png)
 from `art/reels/` and the `reel_anticipation` riser from `audio/sfx/`.
 Both audio formats and the playback level come from the same handoff.
+
+AA-067 adds the supplied `reel_stop_all` effect for a slam stop in both
+Ogg and M4A from `audio/sfx/`. It uses the level from the studio manifest.

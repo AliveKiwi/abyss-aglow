@@ -92,7 +92,9 @@ This builds the game, starts a local preview and a test server, then closes
 both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
 Space for a $0.50 Wild win. It checks the controls, amounts and
 [reel pictures](tests/browser/screens), then reloads and plays the pair
-again. Each test page load starts with $1,250.00 in memory. Your normal
+again. On the second run it also presses Stop before the loss arrives
+and checks for exactly four paid requests across the four spins.
+Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
 ## Run locally
@@ -124,10 +126,10 @@ In that case, the controls stay disabled at the stake that started it.
 
 Tap the round **Spin** button or press **Space** on the game page.
 When a bet button or Turbo has keyboard focus, Space activates that button.
-The balance shows one stake less, the controls lock and **WIN** resets
+The balance shows one stake less, the bet and Turbo lock and **WIN** resets
 to $0.00. A double tap or held Space sends just one request. The reels
 [start 70 ms apart](docs/walkthroughs/AA-059.md) and
-[blur at speed](docs/walkthroughs/AA-060.md). The first impact waits
+[blur at speed](docs/walkthroughs/AA-060.md). At normal speed the first impact waits
 for both the reply and 900 ms. The next four normally follow at 300 ms intervals.
 
 Select [Turbo](docs/walkthroughs/AA-066.md) before spinning for a first
@@ -136,6 +138,11 @@ The browser remembers this choice when storage is available. A session
 can hide Turbo or set a minimum time to the last impact. Both speeds
 wait for the reply and give each remaining reel [1,500 ms extra](docs/walkthroughs/AA-065.md)
 after two Scatters land.
+
+When the session allows it, **Spin** becomes [Stop](docs/walkthroughs/AA-067.md).
+Tap again or press **Space** to land the remaining reels together. This
+ends the glow and waits for the reply and session minimum. Stop uses the
+same request and stake. Wilds and Scatters still play their own sounds.
 
 After the [last reel settles](docs/walkthroughs/AA-061.md), the browser
 shows the amount won and the balance available to spend.

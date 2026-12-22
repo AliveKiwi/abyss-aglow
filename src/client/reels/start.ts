@@ -6,6 +6,7 @@ import type { createMotionClock } from '../motion/clock'
 import { createAnticipation } from './anticipation'
 import { createLandings } from './land'
 import { normalPace, type Pace } from './pace'
+import { slamRemaining } from './slam'
 import { landingAt, planStops, type Landing, type ReelResult } from './stop'
 import type { ReelWindow } from './window'
 
@@ -26,7 +27,7 @@ export function startAt(reel: number, elapsedMs: number, quick = false) {
   return { distance: accelerating + cruising - (quick ? 0 : windUp.distance), speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
@@ -37,6 +38,7 @@ export function createReelMotion(
   const sounds = createReelSounds(options.play)
   const { strips, cells } = view
   let pace = normalPace
+  let slammed = false
   let elapsed = 0
   let detach: (() => void) | undefined
   const origin = Array<number>(strips.length).fill(0)
@@ -44,17 +46,20 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
-      const step = startAt(i, elapsed, pace.quick)
+      const landing = landings?.[i]
+      // A very early Stop can reach reels still waiting for their staggered start.
+      const step = slammed && landing && elapsed >= landing.brakeAt
+        ? { distance: 0, speed: presentation.reels.speed }
+        : startAt(i, elapsed, pace.quick)
       if (!step) continue
       if (!strip.layer.visible) {
         for (const cell of cells) if (cell.reel === i) cell.sprite.visible = false
         strip.layer.visible = true
       }
-      const landing = landings?.[i]
       if (landings && landing?.holdAt !== undefined && !landing.hit && elapsed >= landing.holdAt) {
         const age = elapsed - landing.holdAt
         anticipation.show(i, landings, age)
@@ -79,7 +84,7 @@ export function createReelMotion(
       if (!landing.hit && elapsed >= landing.impact) {
         if (landing.holdAt !== undefined) anticipation.end()
         landing.hit = true
-        sounds.impact(i, specials.hit(i, landing.column, elapsed - landing.impact))
+        sounds.impact(i, specials.hit(i, landing.column, elapsed - landing.impact), slammed)
       }
       if (elapsed >= landing.settleAt) {
         strip.stop()
@@ -93,9 +98,10 @@ export function createReelMotion(
     }
   }
 
-  /** Created by AA-059. Modified by AA-063, AA-064, AA-066. */
+  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067. */
   function start(selected: Pace = normalPace) {
     pace = selected
+    slammed = false
     specials.reset()
     sounds.start()
     elapsed = 0
@@ -103,8 +109,9 @@ export function createReelMotion(
     detach = clock.onFrame(frame)
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-063, AA-065. */
+  /** Created by AA-059. Modified by AA-061, AA-063, AA-065, AA-067. */
   function cancel() {
+    slammed = false
     anticipation.end()
     sounds.stop()
     landings = undefined
@@ -117,9 +124,20 @@ export function createReelMotion(
     for (const cell of cells) cell.sprite.visible = true
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-065, AA-066. */
+  /** Created by AA-067. */
+  function slam() {
+    if (slammed || landings?.at(-1)?.hit) return
+    slammed = true
+    if (!landings) return
+    anticipation.end()
+    slamRemaining(landings, elapsed, pace.minSpinTimeMs)
+    frame(0)
+  }
+
+  /** Created by AA-059. Modified by AA-061, AA-065, AA-066, AA-067. */
   function finish(spin: ReelResult) {
     landings = planStops(spin, elapsed, view.set, pace)
+    if (slammed) slamRemaining(landings, elapsed, pace.minSpinTimeMs)
     // Callback created by AA-061.
     return new Promise<void>(resolve => {
       complete = resolve
@@ -127,5 +145,5 @@ export function createReelMotion(
     })
   }
 
-  return { start, cancel, finish }
+  return { start, cancel, finish, slam }
 }

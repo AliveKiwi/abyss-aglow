@@ -110,5 +110,12 @@
     "volume": 0.8,
     "ogg": "/assets/audio/sfx/reel_anticipation.ogg",
     "m4a": "/assets/audio/sfx/reel_anticipation.m4a"
+  },
+  "reel_stop_all": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.8,
+    "ogg": "/assets/audio/sfx/reel_stop_all.ogg",
+    "m4a": "/assets/audio/sfx/reel_stop_all.m4a"
   }
 }
