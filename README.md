@@ -95,7 +95,8 @@ Space for a $0.50 Wild win. It checks the controls, amounts and
 again. On the second run it also presses Stop before the loss arrives
 and checks for exactly four paid requests across the four spins.
 The [seven-line test](tests/browser/winning-lines.spec.ts) rotates the
-screen during a $2.75 win and checks the next loss for leftover markings.
+screen during a $2.75 win, checks each line's number and amount, then
+checks the next loss for leftover markings.
 Each test page load starts with $1,250.00 in memory. Your normal
 practice balance and random spins stay separate.
 
@@ -152,6 +153,12 @@ The lines trace all five reels. Only the symbols that paid stay bright
 above the paths. A Scatter award lights its cells without a line.
 The browser then shows the amount won and the balance available to spend.
 A loss skips the display.
+
+For a paid win below 20 times the bet with no free spins pending, the
+browser waits 300 ms, then [explains one award at a time](docs/walkthroughs/AA-069.md).
+Each turn starts with a tick and lasts 1.3 seconds. The message shows
+the line number and amount while WIN keeps the total. Pressing Spin
+immediately clears the line and stops the tick.
 
 A $1.00 spin that pays $0.50 leaves a fresh practice balance at $1,249.50.
 Gold frames mark the cells that paid. If several paylines share a Wild,

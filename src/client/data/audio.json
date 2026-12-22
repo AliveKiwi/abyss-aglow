@@ -117,5 +117,12 @@
     "volume": 0.8,
     "ogg": "/assets/audio/sfx/reel_stop_all.ogg",
     "m4a": "/assets/audio/sfx/reel_stop_all.m4a"
+  },
+  "payline_tick": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.5,
+    "ogg": "/assets/audio/sfx/payline_tick.ogg",
+    "m4a": "/assets/audio/sfx/payline_tick.m4a"
   }
 }

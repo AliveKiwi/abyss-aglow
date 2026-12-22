@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { withFreshGame } from './game'
 
-// Created by AA-068.
+// Created by AA-068. Modified by AA-069.
 test('seven winning lines stay behind the winners when the phone turns', async ({ page }) => {
-  // Callback created by AA-068.
+  // Callback created by AA-068. Modified by AA-069.
   await withFreshGame(['base_win_medium', 'base_no_win'], async url => {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
     await page.goto(url)
@@ -55,10 +55,29 @@ test('seven winning lines stay behind the winners when the phone turns', async (
     await expect(spin).toBeEnabled()
     await expect(win).toHaveText('$2.75')
     await expect(page.locator('#balance-amount')).toHaveText('$1,251.75')
+    const message = page.locator('#spin-message')
+    await expect(message).toHaveText('YOU WON $2.75')
+    await page.clock.fastForward(400)
+    await expect(message).toHaveText('LINE 1 PAYS $0.25')
+    await page.clock.fastForward(1300)
+    await expect(message).toHaveText('LINE 4 PAYS $0.25')
 
     await rotate(960, 540)
+    for (const line of [7, 10, 12, 17, 20, 1]) {
+      await page.clock.fastForward(1300)
+      const amount = line === 10 ? '$1.25' : '$0.25'
+      await expect(message).toHaveText(`LINE ${line} PAYS ${amount}`)
+      if (line === 10) {
+        await expect(page).toHaveScreenshot('line-10.png', {
+          clip: { x: 172, y: 62, width: 616, height: 406 },
+        })
+      }
+    }
+    await expect(win).toHaveText('$2.75')
+    await expect(page.locator('#balance-amount')).toHaveText('$1,251.75')
     await land()
-    await page.clock.fastForward(32)
+    await page.clock.fastForward(1500)
+    await expect(message).toHaveText('')
     await expect(spin).toBeEnabled()
     await expect(win).toHaveText('$0.00')
     await expect(page).toHaveScreenshot('loss.png', { clip: { x: 192, y: 82, width: 576, height: 346 } })

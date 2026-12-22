@@ -128,3 +128,7 @@ Both audio formats and the playback level come from the same handoff.
 
 AA-067 adds the supplied `reel_stop_all` effect for a slam stop in both
 Ogg and M4A from `audio/sfx/`. It uses the level from the studio manifest.
+
+AA-069 adds unchanged [Ogg](../public/assets/audio/sfx/payline_tick.ogg)
+and [M4A](../public/assets/audio/sfx/payline_tick.m4a) copies of
+`payline_tick` from `audio/sfx/`. Each award uses the studio playback level of 0.5.

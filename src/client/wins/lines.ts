@@ -33,12 +33,12 @@ function pathPoints(route: Sprite[], routes: Sprite[][]) {
   return points
 }
 
-/** Created by AA-068. */
+/** Created by AA-068. Modified by AA-069. */
 export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (elapsedMs: number) => void) {
   const { Color, Graphics } = await import('pixi.js')
   const layer = new Graphics({ label: 'paylines' })
   const [red, green, blue] = new Color(dimNonWinning.tint).toUint8RgbArray()
-  let active: { lines: PaidSpin['lineWins'], finish: () => void } | undefined
+  let active: { lines: PaidSpin['lineWins'], finish?: () => void } | undefined
 
   /** Created by AA-068. */
   function arrange() {
@@ -55,15 +55,28 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
     }
   }
 
-  /** Created by AA-068. */
+  /** Created by AA-068. Modified by AA-069. */
   function clear() {
     if (!active) return
-    active.finish()
+    active.finish?.()
+    pulse(0)
+    for (const { sprite } of cells) sprite.tint = 0xffffff
     active = undefined
     layer.clear()
   }
 
-  /** Created by AA-068. */
+  /** Created by AA-069. */
+  function focus(lines: PaidSpin['lineWins'], winners: ReadonlySet<number>) {
+    clear()
+    active = { lines }
+    layer.alpha = 1
+    for (const [index, { sprite }] of cells.entries()) {
+      if (!winners.has(index)) sprite.tint = dimNonWinning.tint
+    }
+    arrange()
+  }
+
+  /** Created by AA-068. Modified by AA-069. */
   function show(
     clock: ReturnType<typeof createMotionClock>,
     lines: PaidSpin['lineWins'],
@@ -91,16 +104,14 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
       for (const { sprite } of others) sprite.tint = tint
     }
 
-    // Callback created by AA-068.
+    // Callback created by AA-068. Modified by AA-069.
     return new Promise<void>(resolve => {
       const detach = clock.onFrame(step)
       active = {
         lines,
-        /** Created by AA-068. */
+        /** Created by AA-068. Modified by AA-069. */
         finish() {
           detach()
-          pulse(0)
-          for (const { sprite } of others) sprite.tint = 0xffffff
           resolve()
         },
       }
@@ -108,5 +119,5 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
     })
   }
 
-  return { layer, show, arrange, clear }
+  return { layer, show, focus, arrange, clear }
 }

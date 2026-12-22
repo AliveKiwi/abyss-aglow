@@ -1,9 +1,11 @@
 import type { InitReply } from '../../protocol/init'
 import type { PaidSpin, Round } from '../../protocol/round'
 import type { SpinReply } from '../../protocol/spin'
+import presentation from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
+import { startLineCycle, type CycleView } from '../wins/cycle'
 import { winningCells } from '../wins/highlight'
 
 export type ResultView = {
@@ -13,11 +15,12 @@ export type ResultView = {
   paint: ReelWindow['paint']
   highlight: ReelWindow['highlights']['show']
   showLines?: (lines: PaidSpin['lineWins'], winners: ReadonlySet<number>) => Promise<void>
+  cycle?: CycleView
 }
 
 type Phase = 'idle' | 'requesting' | 'presenting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (locked: boolean) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -26,6 +29,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
   let confirmedCells = latest ? winningCells(latest) : new Set<number>()
   let preview = confirmedBalance
   let phase: Phase
+  let cancelCycle: (() => void) | undefined
 
   /** Created by AA-054. */
   function resultMessage(round: Round, win: number) {
@@ -44,10 +48,13 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     lock(phase !== 'idle')
   }
 
-  /** Created by AA-054. Modified by AA-055. */
+  /** Created by AA-054. Modified by AA-055, AA-069. */
   function begin(totalBet: number) {
     if (phase !== 'idle') return false
+    cancelCycle?.()
+    cancelCycle = undefined
     if (confirmedBalance < totalBet) {
+      view.highlight(confirmedCells)
       view.message.textContent = strings.errors.insufficientFunds
       return false
     }
@@ -70,7 +77,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -99,6 +106,10 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     view.win.textContent = format(spin.win)
     view.message.textContent = message
     enter(round.complete ? 'idle' : 'featurePending')
+    if (view.cycle && round.complete && spin.type === 'base' && spin.win > 0
+      && spin.win < round.totalBet * presentation.bigWin.tiers[0].minBet) {
+      cancelCycle = startLineCycle(view.cycle, spin, view.message, format)
+    }
   }
 
   view.win.textContent = format(confirmedWin)

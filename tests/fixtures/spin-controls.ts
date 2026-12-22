@@ -28,6 +28,14 @@ export function withOneFreeSpinLeft() {
   return session
 }
 
+/** Created by AA-069. */
+export function exampleFinalFreeSpin() {
+  const session = withOneFreeSpinLeft()
+  const result = playFreeSpin(session, session.round!.id, freeDraw('free_two_wilds_win'))
+  if ('error' in result) throw new Error(result.error.message)
+  return result
+}
+
 /** Created by AA-053. Modified by AA-054, AA-055, AA-067. */
 export function setupSpinControls(session = initReply, motion?: ReturnType<typeof createReelMotion>) {
   const button = Object.assign(new EventTarget(), { disabled: true, ariaLabel: '', dataset: {} })
