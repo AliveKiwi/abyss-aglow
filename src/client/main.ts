@@ -15,6 +15,7 @@ import { createHudControls } from './deep-dive/hud-controls'
 import { createHudLayer } from './deep-dive/hud-view'
 import { createIntroLayer } from './deep-dive/intro-view'
 import { createTransitionLayer } from './deep-dive/transition-view'
+import { connectReduced } from './motion/reduced'
 import { createMotionClock } from './motion/clock'
 import { createReelMotion } from './reels/start'
 import { createReelWindow } from './reels/window'
@@ -37,7 +38,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -56,13 +57,14 @@ void showBalance(view, async report => {
   if (result.status === 'ready') {
     const reels = await createReelWindow()
     const clock = createMotionClock()
-    const overlay = await createBigWinLayer()
+    const reduced = connectReduced(document.querySelector<HTMLButtonElement>('#menu-reduced')!)
+    const overlay = await createBigWinLayer(reduced)
     const controls = document.getElementById('game')!
     const intro = await createIntroLayer(controls)
     const water = await createTransitionLayer(controls)
     const hud = await createHudLayer(clock, createHudControls(controls))
     const flight = await createLureFlight(hud.lures)
-    const motion = createReelMotion(clock, reels, { play })
+    const motion = createReelMotion(clock, reels, { play, reduced })
     const saved = result.session.round
     if (saved?.freeSpins) {
       try {
@@ -133,7 +135,7 @@ void showBalance(view, async report => {
         },
       },
       transition: {
-        reels, clock, music, play, draw: water.draw, hud: hud.view,
+        reels, clock, music, play, reduced, draw: water.draw, hud: hud.view,
         /** Created by AA-079. Modified by AA-080, AA-082. */
         async prepare() {
           try {

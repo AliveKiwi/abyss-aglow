@@ -233,3 +233,28 @@ test.describe('Big Win touch input', () => {
     })
   })
 })
+
+// Created by AA-095.
+test('reduced motion follows both preferences and still counts the full 20× win', async ({ page }) => {
+  // Callback created by AA-095.
+  await withFreshGame(['base_win_20x'], async url => {
+    const { land, win, balance } = await setup(page, url)
+    await page.locator('#menu').click()
+    const choice = page.locator('#menu-reduced')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.clock.runFor(32)
+    await expect(choice).toBeDisabled()
+    await expect(choice).toHaveAttribute('aria-pressed', 'true')
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.clock.runFor(32)
+    await expect(choice).toBeEnabled()
+    await choice.click()
+    await page.keyboard.press('Escape')
+    await land()
+    await page.clock.fastForward(2000)
+    await expect(win).toHaveText('$10.00')
+    await page.clock.fastForward(2000)
+    await expect(win).toHaveText('$20.00')
+    await expect(balance).toHaveText('$1,269.00')
+  })
+})

@@ -16,15 +16,15 @@ const font = '/assets/art/fonts/abyss_gold.fnt'
 // Keep the taller EPIC artwork clear of the fixed amount below it.
 const titleWidth = { big: 820, mega: 940, epic: 700 }
 
-/** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
-export async function createBigWinLayer() {
+/** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-095. */
+export async function createBigWinLayer(reduced = { active: false }) {
   const { Assets, BitmapText, Container, Sprite, Texture } = await import('pixi.js')
   const layer = new Container({ label: 'bigWin', visible: false })
   const shade = layer.addChild(new Sprite({ texture: Texture.WHITE, tint: 0x020413, alpha: 0.68 }))
   const rain = layer.addChild(new Container({ label: 'coins' }))
   const group = layer.addChild(new Container())
   const coins: CoinField = {
-    width: 0, height: 0, frames: [],
+    width: 0, height: 0, frames: [], reduced,
     amount: { x: 0, y: 0, scale: 1 },
     /** Created by AA-076. */
     create() {
@@ -51,7 +51,7 @@ export async function createBigWinLayer() {
     coins.amount = { x: group.x / unit + x * scale, y: group.y / unit + y * scale, scale }
   }
 
-  /** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
+  /** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-095. */
   async function load(controls: HTMLElement) {
     const [, sheet] = await Promise.all([
       Assets.load([...Object.values(lettering), rays, font]),
@@ -83,7 +83,7 @@ export async function createBigWinLayer() {
       titleScale = titleWidth[name] / title.texture.width
     }
 
-    /** Created by AA-073. Modified by AA-074. */
+    /** Created by AA-073. Modified by AA-074, AA-095. */
     function draw(text: string, elapsed: number, opacity: number) {
       layer.visible = true
       layer.alpha = opacity
@@ -94,8 +94,8 @@ export async function createBigWinLayer() {
       const wave = age < entrance
         ? 0.06 * Math.sin(Math.PI * age / entrance)
         : 0.015 * Math.sin(2 * Math.PI * (age - entrance) / loop)
-      title.scale.set(titleScale * (0.75 + 0.25 * opacity + wave))
-      burst.rotation = elapsed * 0.0001
+      title.scale.set(reduced.active ? titleScale : titleScale * (0.75 + 0.25 * opacity + wave))
+      burst.rotation = reduced.active ? 0 : elapsed * 0.0001
       amount.text = text
     }
 
@@ -107,9 +107,9 @@ export async function createBigWinLayer() {
 
     return {
       button, setTitle, draw, close,
-      /** Created by AA-076. */
+      /** Created by AA-076. Modified by AA-095. */
       get coins() {
-        if (coins.frames.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) return coins
+        if (coins.frames.length) return coins
       },
     }
   }

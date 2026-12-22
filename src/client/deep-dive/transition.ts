@@ -1,11 +1,11 @@
 import type { Play, SceneTrack } from '../audio/mixer'
 import motion from '../data/motion.json' with { type: 'json' }
-import presentation from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import type { ReelWindow } from '../reels/window'
 import { hudValues, type Feature, type HudView } from './hud'
 
 export type TransitionView = {
+  reduced?: { active: boolean }
   clock: ReturnType<typeof createMotionClock>
   reels: Pick<ReelWindow, 'selectScene'>
   hud?: HudView
@@ -23,34 +23,36 @@ export function changeScene(view: TransitionView, next: 'base' | Feature) {
   else view.hud?.show(hudValues(next))
 }
 
-/** Created by AA-079. Modified by AA-080, AA-088. */
+/** Created by AA-079. Modified by AA-080, AA-088, AA-095. */
 export function playTransition(view: TransitionView, next: 'base' | Feature) {
   const returning = next === 'base'
-  const panel = returning ? presentation.freeSpins.outro : presentation.freeSpins.intro
   const direction = returning ? 'surface' : 'dive'
-  const { durationMs, cues: { covered } } = motion.transition[direction]
-  let justCovered = false
+  const reduced = view.reduced?.active
+  const timing = motion.transition[direction]
+  const durationMs = reduced ? 300 : timing.durationMs
+  const covered = reduced ? 150 : timing.cues.covered
   const stop = view.play(returning ? 'fs_outro_surface' : 'fs_intro_dive')
-  // Callback created by AA-079. Modified by AA-080, AA-088.
-  const animation = view.clock.play('transition', direction, cue => {
-    if (cue !== panel.swapOnEvent) return
-    // A slow frame can cross the marker without landing exactly on it.
-    justCovered = true
+  let elapsed = 0
+
+  /** Created by AA-079. Modified by AA-080, AA-088, AA-095. */
+  function swap() {
     view.draw(1, covered / durationMs)
     changeScene(view, next)
-  })
-  // Callback created by AA-079. Modified by AA-088.
+  }
+
+  // Callback created by AA-079. Modified by AA-088, AA-095.
   return new Promise<void>(resolve => {
-    // Callback created by AA-079. Modified by AA-088.
-    const detach = view.clock.onFrame(() => {
-      const t = animation.positionMs
-      if (justCovered && t < durationMs) {
-        justCovered = false
-        return
+    // Callback created by AA-079. Modified by AA-088, AA-095.
+    const detach = view.clock.onFrame(delta => {
+      const previous = elapsed
+      elapsed = Math.min(durationMs, elapsed + delta)
+      if (previous < covered && elapsed >= covered) {
+        swap()
+        if (elapsed < durationMs) return
       }
-      const opacity = t < covered ? t / covered : (durationMs - t) / (durationMs - covered)
-      view.draw(opacity, t / durationMs)
-      if (t < durationMs) return
+      const opacity = elapsed < covered ? elapsed / covered : (durationMs - elapsed) / (durationMs - covered)
+      view.draw(opacity, reduced ? 0.5 : elapsed / durationMs)
+      if (elapsed < durationMs) return
       detach()
       if (returning) stop?.()
       resolve()

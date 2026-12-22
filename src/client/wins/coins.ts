@@ -4,6 +4,7 @@ import presentation from '../data/presentation.json' with { type: 'json' }
 import type { BigWinTitle } from './big-win-tiers'
 
 export type CoinField = {
+  reduced?: { active: boolean }
   width: number
   height: number
   amount: { x: number, y: number, scale: number }
@@ -36,7 +37,7 @@ function visualRandom() {
   }
 }
 
-/** Created by AA-076. */
+/** Created by AA-076. Modified by AA-095. */
 export function startCoinShower(field: CoinField, play: Play) {
   const random = field.random ?? visualRandom()
   const active: Coin[] = []
@@ -77,9 +78,15 @@ export function startCoinShower(field: CoinField, play: Play) {
     return true
   }
 
-  /** Created by AA-076. */
+  /** Created by AA-076. Modified by AA-095. */
   function advanceTo(time: number, tier: BigWinTitle) {
     if (stopped || time <= elapsed) return
+    if (field.reduced?.active) {
+      for (const coin of active) coin.sprite.destroy()
+      active.length = 0
+      elapsed = time
+      return
+    }
     const rate = ratePerSecond[tier]
     // One coin costs 1,000 here because elapsed time is in milliseconds.
     const budget = remainder + (time - elapsed) * rate

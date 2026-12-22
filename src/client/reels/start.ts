@@ -27,16 +27,17 @@ export function startAt(reel: number, elapsedMs: number, quick = false) {
   return { distance: accelerating + cruising - (quick ? 0 : windUp.distance), speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
-  options: { play?: Play } = {},
+  options: { play?: Play, reduced?: { active: boolean } } = {},
 ) {
   const anticipation = createAnticipation(view, options.play)
   const specials = createLandings(clock, view)
   const sounds = createReelSounds(options.play)
   const { strips, cells } = view
+  let skipWindUp = false
   let pace = normalPace
   let slammed = false
   let elapsed = 0
@@ -46,7 +47,7 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     for (const [i, strip] of strips.entries()) {
@@ -54,7 +55,7 @@ export function createReelMotion(
       // A very early Stop can reach reels still waiting for their staggered start.
       const step = slammed && landing && elapsed >= landing.brakeAt
         ? { distance: 0, speed: presentation.reels.speed }
-        : startAt(i, elapsed, pace.quick)
+        : startAt(i, elapsed, skipWindUp)
       if (!step) continue
       if (!strip.layer.visible) {
         for (const cell of cells) if (cell.reel === i) cell.sprite.visible = false
@@ -98,9 +99,10 @@ export function createReelMotion(
     }
   }
 
-  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067. */
+  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067, AA-095. */
   function start(selected: Pace = normalPace) {
     pace = selected
+    skipWindUp = pace.quick || !!options.reduced?.active
     slammed = false
     specials.reset()
     sounds.start()
