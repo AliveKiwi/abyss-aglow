@@ -10,6 +10,8 @@
     "turbo": "Turbo",
     "win": "WIN",
     "bigWin": "BIG WIN",
+    "megaWin": "MEGA WIN",
+    "epicWin": "EPIC WIN",
     "lureMultiplier": "LURE MULTIPLIER",
     "freeSpins": "FREE SPINS",
     "freeSpinsCount": "{played}/{total}",

@@ -26,6 +26,7 @@ Card 054 added the Deep Dive messages for one or more pending free spins.
 Card 066 added the accessible Turbo label.
 Card 071 added the accessible Skip count label.
 Card 073 added the Big Win status message.
+Card 074 added the Mega Win and Epic Win status messages.
 
 ## Browser renderer
 
@@ -156,3 +157,10 @@ The `bigwin_start` and `bigwin_end` effects from `audio/sfx/` and the
 `mus_bigwin_loop` track from `audio/music/` are unchanged Ogg and M4A copies
 from the same handoff. The [audio list](../src/client/data/audio.json)
 uses the playback levels and loop settings from the studio audio manifest.
+
+AA-074 adds the original [MEGA WIN](../public/assets/art/lettering/title_mega_win.png)
+and [EPIC WIN](../public/assets/art/lettering/title_epic_win.png) images
+from `art/lettering/` in the same studio handoff. The change sound uses
+the unchanged [Ogg](../public/assets/audio/sfx/bigwin_tier_up.ogg) and
+[M4A](../public/assets/audio/sfx/bigwin_tier_up.m4a) files from `audio/sfx/`
+and the level from the studio audio manifest.

@@ -26,7 +26,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -71,10 +71,10 @@ void showBalance(view, async report => {
       paint: reels.paint,
       highlight: reels.highlights.show,
       counter: createWinCounter(clock, play),
-      /** Created by AA-073. */
-      async bigWin(amount, show) {
+      /** Created by AA-073. Modified by AA-074. */
+      async bigWin(amount, totalBet, show) {
         const present = await bigWinReady
-        if (present) await present(amount, show)
+        if (present) await present(amount, totalBet, show)
         else show(amount)
       },
       cycle: { clock, reels, play },

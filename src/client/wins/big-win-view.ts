@@ -2,12 +2,19 @@ import type { BitmapFont } from 'pixi.js'
 import type { fitLayout } from '../app/layout'
 import layout from '../data/layout.json' with { type: 'json' }
 import motion from '../data/motion.json' with { type: 'json' }
+import type { BigWinTitle } from './big-win-tiers'
 
-const lettering = '/assets/art/lettering/title_big_win.png'
+const lettering = {
+  big: '/assets/art/lettering/title_big_win.png',
+  mega: '/assets/art/lettering/title_mega_win.png',
+  epic: '/assets/art/lettering/title_epic_win.png',
+}
 const rays = '/assets/art/fx/fx_sunburst.png'
 const font = '/assets/art/fonts/abyss_gold.fnt'
+// Keep the taller EPIC artwork clear of the fixed amount below it.
+const titleWidth = { big: 820, mega: 940, epic: 700 }
 
-/** Created by AA-073. */
+/** Created by AA-073. Modified by AA-074. */
 export async function createBigWinLayer() {
   const { Assets, BitmapText, Container, Sprite, Texture } = await import('pixi.js')
   const layer = new Container({ label: 'bigWin', visible: false })
@@ -26,14 +33,14 @@ export async function createBigWinLayer() {
     group.scale.set(stage.scale * scale)
   }
 
-  /** Created by AA-073. */
+  /** Created by AA-073. Modified by AA-074. */
   async function load(controls: HTMLElement) {
-    await Assets.load([lettering, rays, font])
+    await Assets.load([...Object.values(lettering), rays, font])
     const burst = group.addChild(new Sprite({
       texture: Assets.get(rays), anchor: 0.5, blendMode: 'add', alpha: 0.6,
     }))
     burst.scale.set(1.6)
-    const title = group.addChild(new Sprite({ texture: Assets.get(lettering), anchor: 0.5 }))
+    const title = group.addChild(new Sprite({ anchor: 0.5 }))
     const amount = group.addChild(new BitmapText({
       text: '', style: { fontFamily: 'abyss_gold', fontSize: 120 }, anchor: 0.5,
     }))
@@ -41,17 +48,30 @@ export async function createBigWinLayer() {
     amount.position.set(x, y)
     // Pixi includes half the font's baseline offset below a centred line of digits.
     amount.pivot.y = Assets.get<BitmapFont>(font).baseLineOffset / 2
-    const { big_in, big_loop } = motion.bigwin
+    let active: BigWinTitle
+    let titleStart: number
+    let titleScale: number
 
-    /** Created by AA-073. */
+    /** Created by AA-074. */
+    function setTitle(name: BigWinTitle, start: number) {
+      active = name
+      titleStart = start
+      title.texture = Assets.get(lettering[name])
+      titleScale = titleWidth[name] / title.texture.width
+    }
+
+    /** Created by AA-073. Modified by AA-074. */
     function draw(text: string, elapsed: number, opacity: number) {
       layer.visible = true
       layer.alpha = opacity
       controls.style.setProperty('--control-opacity', String(1 - shade.alpha * opacity))
-      const wave = elapsed < big_in.durationMs
-        ? 0.06 * Math.sin(Math.PI * elapsed / big_in.durationMs)
-        : 0.015 * Math.sin(2 * Math.PI * (elapsed - big_in.durationMs) / big_loop.durationMs)
-      title.scale.set(820 / title.texture.width * (0.75 + 0.25 * opacity + wave))
+      const age = elapsed - titleStart
+      const entrance = motion.bigwin[`${active}_in`].durationMs
+      const loop = motion.bigwin[`${active}_loop`].durationMs
+      const wave = age < entrance
+        ? 0.06 * Math.sin(Math.PI * age / entrance)
+        : 0.015 * Math.sin(2 * Math.PI * (age - entrance) / loop)
+      title.scale.set(titleScale * (0.75 + 0.25 * opacity + wave))
       burst.rotation = elapsed * 0.0001
       amount.text = text
     }
@@ -62,7 +82,7 @@ export async function createBigWinLayer() {
       controls.style.removeProperty('--control-opacity')
     }
 
-    return { draw, close }
+    return { setTitle, draw, close }
   }
 
   return { layer, arrange, load }

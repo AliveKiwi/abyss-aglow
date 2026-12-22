@@ -5,6 +5,7 @@ import strings from '../data/strings.en.json' with { type: 'json' }
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
 import type { createBigWin } from '../wins/big-win'
+import type { BigWinTitle } from '../wins/big-win-tiers'
 import type { createWinCounter } from '../wins/counter'
 import { startLineCycle, type CycleView } from '../wins/cycle'
 import { winningCells } from '../wins/highlight'
@@ -24,7 +25,7 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074. */
 export function createPresentation(view: ResultView, session: InitReply, lock: (phase: Phase) => void) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -52,8 +53,12 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     lock(phase)
   }
 
-  /** Created by AA-071. Modified by AA-073. */
-  function showWin(value: number) {
+  /** Created by AA-071. Modified by AA-073, AA-074. */
+  function showWin(value: number, title?: BigWinTitle) {
+    if (title) {
+      const label = strings.ui[`${title}Win`]
+      if (view.message.textContent !== label) view.message.textContent = label
+    }
     const text = format(value)
     view.win.textContent = text
     return text
@@ -88,7 +93,7 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     enter(next)
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -115,9 +120,9 @@ export function createPresentation(view: ResultView, session: InitReply, lock: (
     confirmedBalance = balance
     confirmedWin = spin.win
     if (balance !== preview) view.amount.textContent = format(balance)
-    view.message.textContent = big && view.bigWin ? strings.ui.bigWin : message
+    view.message.textContent = big && view.bigWin ? '' : message
     if (big && view.bigWin) {
-      await view.bigWin(spin.win, showWin)
+      await view.bigWin(spin.win, round.totalBet, showWin)
       view.message.textContent = message
     } else if (ordinary && view.counter) {
       enter('counting')

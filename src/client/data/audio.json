@@ -167,6 +167,13 @@
     "ogg": "/assets/audio/sfx/bigwin_start.ogg",
     "m4a": "/assets/audio/sfx/bigwin_start.m4a"
   },
+  "bigwin_tier_up": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 1,
+    "ogg": "/assets/audio/sfx/bigwin_tier_up.ogg",
+    "m4a": "/assets/audio/sfx/bigwin_tier_up.m4a"
+  },
   "bigwin_end": {
     "bus": "sfx",
     "loop": false,

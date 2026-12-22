@@ -12,7 +12,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the server play free spins, pay once and replay a finished round? | [040–046 · Complete round](AA-040.md) |
 | How do we play a spin and check the result in the browser? | [047–056 · First playable](AA-047.md) |
 | How do the reels move and play sounds in time? | [057–067 · Reels & sound](AA-057.md) |
-| How does the browser explain each line, count up the win and open BIG WIN? | [068–073 · Wins](AA-068.md) |
+| How does the browser explain each line and count up from BIG to MEGA and EPIC? | [068–074 · Wins](AA-068.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -224,6 +224,7 @@ Follow the server’s awards onto the settled reels, starting with a spin where 
 | AA-071 | [Count to the exact credited amount](AA-071.md) | Skipping at $9.87 finishes at $19.75. Releasing Skip after it turns back into Spin must never buy another spin. |
 | AA-072 | [Show below-bet wins quietly when required](AA-072.md) | With below-bet celebrations off, a $1.00 payout gets the usual count on a $1.00 bet and stays quiet on a $2.00 bet. |
 | AA-073 | [Open a Big Win at exactly 20×](AA-073.md) | Seven lines paying $19.75 stay ordinary. Four paying $20.00 open BIG WIN. The base music drops to 35% and returns without restarting. |
+| AA-074 | [Climb from Big to Mega and Epic](AA-074.md) | At six seconds a 53× win shows $51.50 and a 120× win shows $75.00 on a $1.00 bet. Both say MEGA. Only the second reaches EPIC. |
 
 ## Find a card in Git
 
