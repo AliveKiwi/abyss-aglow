@@ -98,7 +98,27 @@
   touch-action: manipulation;
 }
 
+#feature-outro:enabled {
+  cursor: pointer;
+}
+
+#feature-outro:disabled #outro-continue {
+  display: none;
+}
+
+#outro-continue {
+  position: absolute;
+  bottom: 9%;
+  width: 31cqw;
+  height: 8.5cqw;
+  display: grid;
+  place-items: center;
+  background: url('/assets/art/ui/buttons/btn_pill_teal.png') center / contain no-repeat;
+  font-size: 3cqw;
+}
+
 .outro-panel {
+  position: relative;
   container-type: inline-size;
   display: flex;
   flex-direction: column;

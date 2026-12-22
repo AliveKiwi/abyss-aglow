@@ -48,7 +48,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -75,7 +75,7 @@ export function connectSpin(
     view.turbo?.setLocked(locked)
   }
 
-  const presentation = createPresentation(view, session, lock, requestTurn)
+  const presentation = createPresentation(view, session, lock, requestTurn, request)
 
   /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081. */
   function spin(tap?: Event) {

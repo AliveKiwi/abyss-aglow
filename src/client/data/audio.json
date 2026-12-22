@@ -223,6 +223,13 @@
     "ogg": "/assets/audio/sfx/max_win.ogg",
     "m4a": "/assets/audio/sfx/max_win.m4a"
   },
+  "fs_outro_surface": {
+    "bus": "sfx",
+    "loop": false,
+    "volume": 0.9,
+    "ogg": "/assets/audio/sfx/fs_outro_surface.ogg",
+    "m4a": "/assets/audio/sfx/fs_outro_surface.m4a"
+  },
   "fs_intro_dive": {
     "bus": "sfx",
     "loop": false,

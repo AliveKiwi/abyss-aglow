@@ -7,9 +7,11 @@ import { hudValues, type Feature } from '../deep-dive/hud'
 import { showIntro, type IntroView } from '../deep-dive/intro'
 import { waitForFreeSpin, type FreeTurn } from '../deep-dive/loop'
 import { showOutro, type OutroView } from '../deep-dive/outro'
+import { waitForDismissal } from '../deep-dive/panel'
 import { freeSpinPayout } from '../deep-dive/payout'
 import { playRetrigger } from '../deep-dive/retrigger'
-import { changeScene, playDive, type TransitionView } from '../deep-dive/transition'
+import { acknowledgeRound } from '../deep-dive/surface'
+import { changeScene, playTransition, type TransitionView } from '../deep-dive/transition'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
 import { createMoneyFormatter } from '../session/money'
@@ -39,9 +41,10 @@ export type ResultView = {
 
 export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'featurePending' | 'featureComplete' | 'blocked'
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
+  request: typeof fetch = fetch,
 ) {
   const format = createMoneyFormatter(session.currency)
   let confirmedBalance = session.balance
@@ -113,13 +116,34 @@ export function createPresentation(
     enter(next)
   }
 
-  /** Created by AA-081. Modified by AA-086. */
+  /** Created by AA-088. */
+  async function finishFeature(round: Round, outro: OutroView) {
+    try {
+      const stopTotal = await showOutro(outro, round, format, view.bigWin)
+      if (!outro.button || !view.transition || !round.freeSpins) return
+      await waitForDismissal(view.transition.clock, outro.button, 'outro')
+      stopTotal?.()
+      outro.musicLevel(1)
+      const balance = await acknowledgeRound(request, session.sessionId, round.id)
+      await playTransition(view.transition, 'base')
+      confirmedBalance = balance
+      const amount = format(balance)
+      if (view.amount.textContent !== amount) view.amount.textContent = amount
+      confirmedCells = new Set()
+      view.highlight(confirmedCells)
+      enter('idle')
+    } catch {
+      fail()
+    }
+  }
+
+  /** Created by AA-081. Modified by AA-086, AA-088. */
   function readyForNextSpin(round: Round, message: string) {
     view.message.textContent = message
     // A finished feature still owns the controls until the result is acknowledged.
     if (round.complete) {
       enter('featureComplete')
-      if (view.outro) return showOutro(view.outro, round, format, view.bigWin)
+      if (view.outro) return finishFeature(round, view.outro)
       return
     }
     enter('featurePending')
@@ -133,7 +157,7 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087. */
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088. */
   async function present(result: SpinReply) {
     if (phase !== 'requesting') return
     if ('error' in result) {
@@ -216,7 +240,7 @@ export function createPresentation(
           await showIntro(view.trigger.clock, view.intro, spin.freeSpinsAwarded)
         }
         if (view.transition && round.freeSpins && await ready) {
-          await playDive(view.transition, round.freeSpins)
+          await playTransition(view.transition, round.freeSpins)
           return readyForNextSpin(round, message)
         }
       }
@@ -236,7 +260,7 @@ export function createPresentation(
     view.highlight(confirmedCells)
   }
   if (session.round) {
-    if (view.transition && session.round.freeSpins && !session.round.complete) {
+    if (view.transition && session.round.freeSpins) {
       changeScene(view.transition, session.round.freeSpins)
     }
     readyForNextSpin(session.round, resultMessage(session.round, confirmedWin))

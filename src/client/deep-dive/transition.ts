@@ -23,24 +23,27 @@ export function changeScene(view: TransitionView, next: 'base' | Feature) {
   else view.hud?.show(hudValues(next))
 }
 
-/** Created by AA-079. Modified by AA-080. */
-export function playDive(view: TransitionView, feature: Feature) {
-  const { durationMs, cues: { covered } } = motion.transition.dive
+/** Created by AA-079. Modified by AA-080, AA-088. */
+export function playTransition(view: TransitionView, next: 'base' | Feature) {
+  const returning = next === 'base'
+  const panel = returning ? presentation.freeSpins.outro : presentation.freeSpins.intro
+  const direction = returning ? 'surface' : 'dive'
+  const { durationMs, cues: { covered } } = motion.transition[direction]
   let justCovered = false
-  view.play('fs_intro_dive')
-  // Callback created by AA-079. Modified by AA-080.
-  const dive = view.clock.play('transition', 'dive', cue => {
-    if (cue !== presentation.freeSpins.intro.swapOnEvent) return
+  const stop = view.play(returning ? 'fs_outro_surface' : 'fs_intro_dive')
+  // Callback created by AA-079. Modified by AA-080, AA-088.
+  const animation = view.clock.play('transition', direction, cue => {
+    if (cue !== panel.swapOnEvent) return
     // A slow frame can cross the marker without landing exactly on it.
     justCovered = true
     view.draw(1, covered / durationMs)
-    changeScene(view, feature)
+    changeScene(view, next)
   })
-  // Callback created by AA-079.
+  // Callback created by AA-079. Modified by AA-088.
   return new Promise<void>(resolve => {
-    // Callback created by AA-079.
+    // Callback created by AA-079. Modified by AA-088.
     const detach = view.clock.onFrame(() => {
-      const t = dive.positionMs
+      const t = animation.positionMs
       if (justCovered && t < durationMs) {
         justCovered = false
         return
@@ -49,6 +52,7 @@ export function playDive(view: TransitionView, feature: Feature) {
       view.draw(opacity, t / durationMs)
       if (t < durationMs) return
       detach()
+      if (returning) stop?.()
       resolve()
     })
   })

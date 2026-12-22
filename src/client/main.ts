@@ -31,7 +31,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088.
 void showBalance(view, async report => {
   const session = loadSession({
     sessionToken: 'practice-a',
@@ -58,7 +58,7 @@ void showBalance(view, async report => {
     const flight = await createLureFlight(hud.lures)
     const motion = createReelMotion(clock, reels, { play })
     const saved = result.session.round
-    if (saved?.freeSpins && !saved.complete) {
+    if (saved?.freeSpins) {
       try {
         await Promise.all([water.load(), hud.load(), flight.load()])
       } catch (error) {
@@ -108,13 +108,14 @@ void showBalance(view, async report => {
       trigger: { clock, play, highlights: reels.highlights },
       intro: { ...intro.view, musicLevel },
       outro: {
+        button: document.querySelector<HTMLButtonElement>('#feature-outro')!,
         play, musicLevel, maximum: { clock, layer: winLayer },
-        /** Created by AA-086. */
+        /** Created by AA-086. Modified by AA-088. */
         open(title, amount, caption) {
           document.getElementById('outro-title')!.textContent = title
           document.getElementById('outro-amount')!.textContent = amount
           document.getElementById('outro-caption')!.textContent = caption
-          document.getElementById('feature-outro')!.hidden = false
+          document.getElementById('outro-continue')!.textContent = strings.ui.continue
         },
       },
       transition: {

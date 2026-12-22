@@ -277,9 +277,11 @@ The [TOTAL WIN panel](docs/walkthroughs/AA-086.md) includes the triggering
 spin and shows how many free spins were played. From 20× the bet, the
 whole round gets one Big Win sequence before the panel opens. At the
 [maximum win](docs/walkthroughs/AA-087.md) the game holds EPIC at the
-credited total for three seconds, then shows the spins played. For now
-the browser holds the finished result with paid play locked. The server
-has credited the full win. Reloading restores the saved balance.
+credited total for three seconds, then shows the spins played. Tap
+**Continue** after 1.5 seconds or wait five seconds. The browser
+[acknowledges the result](docs/walkthroughs/AA-088.md) once and returns
+to the paid reels under cover. When the water clears, the balance shows
+the amount already credited by the server and Spin unlocks.
 [Replay all three examples](docs/walkthroughs/AA-054.md#5-replay-the-three-results)
 on a temporary server to see how the original paid results were selected.
 

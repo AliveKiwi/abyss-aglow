@@ -5,15 +5,17 @@ import strings from '../data/strings.en.json' with { type: 'json' }
 import type { createMoneyFormatter } from '../session/money'
 import type { createBigWin } from '../wins/big-win'
 import { showMaximum, type MaximumView } from './cap'
+import type { PanelButton } from './panel'
 
 export type OutroView = {
+  button?: PanelButton
   maximum?: MaximumView
   open: (title: string, amount: string, caption: string) => void
   play: Play
   musicLevel: (level: number) => void
 }
 
-/** Created by AA-086. Modified by AA-087. */
+/** Created by AA-086. Modified by AA-087, AA-088. */
 export async function showOutro(
   view: OutroView, round: Round, format: ReturnType<typeof createMoneyFormatter>, bigWin?: ReturnType<typeof createBigWin>,
 ) {
@@ -28,5 +30,5 @@ export async function showOutro(
   const caption = strings.panels.featureOutroCaption.replace('{count}', String(freeSpins.played))
   view.open(strings.panels.featureOutroTitle, format(totalWin), caption)
   view.musicLevel(presentation.audio.duckMusicDuringFeatureIntro)
-  view.play('fs_total_win')
+  return view.play('fs_total_win')
 }
