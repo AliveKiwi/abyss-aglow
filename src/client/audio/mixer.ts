@@ -7,7 +7,7 @@ export type Play = (sound: Sound, fadeMs?: number) => Stop | undefined
 export type SceneTrack = 'mus_base_loop' | 'mus_freespins_loop'
 export type AudioOutput = {
   play: Play
-  musicLevel: (level: number) => void
+  musicLevel: (level: number, fadeMs?: number) => void
   prepare: (sound: Sound) => Promise<void>
   setMuted: (muted: boolean) => void
   setPaused?: (paused: boolean) => void
@@ -19,12 +19,14 @@ export function filesFor(clip: typeof clips[Sound], ogg: boolean) {
   return ogg ? [clip.ogg, clip.m4a] : [clip.m4a]
 }
 
-/** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107. */
+/** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107, AA-113. */
 export function connectMixer(input: EventTarget, open: () => AudioOutput) {
   let output: AudioOutput | undefined
   let paused = false
   let masterMuted = false
   let musicMuted = false
+  let panelLevel = 1
+  let celebration: { fadeMs: number, stop?: Stop } | undefined
   let stopMusic: Stop | undefined
   let scene: SceneTrack = 'mus_base_loop'
   const gestures = ['pointerup', 'keydown', 'click']
@@ -37,16 +39,19 @@ export function connectMixer(input: EventTarget, open: () => AudioOutput) {
     stopMusic = output?.play(track, fadeMs)
   }
 
-  /** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107. */
+  /** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107, AA-113. */
   function unlock() {
     if (output) return
     output = open()
     if (masterMuted) output.setMuted(true)
     if (musicMuted) output.setMusicMuted?.(true)
     output.setPaused?.(paused)
+    const level = celebration ? presentation.audio.duckMusicDuringBigWin : panelLevel
+    if (level !== 1) output.musicLevel(level, 0)
     for (const event of gestures) input.removeEventListener(event, unlock, true)
     music(scene, presentation.audio.musicFade)
     output.play('amb_underwater_loop', 0)
+    if (celebration) celebration.stop = output.play('mus_bigwin_loop', celebration.fadeMs)
   }
 
   for (const event of gestures) input.addEventListener(event, unlock, true)
@@ -67,10 +72,26 @@ export function connectMixer(input: EventTarget, open: () => AudioOutput) {
       musicMuted = muted
       output?.setMusicMuted?.(muted)
     },
-    // Callback created by AA-062. Modified by AA-078, AA-079.
-    play: (sound: Sound, fadeMs = 0) => output?.play(sound, fadeMs),
-    // Callback created by AA-078. Modified by AA-079.
-    musicLevel: (level: number) => output?.musicLevel(level),
+    /** Created by AA-062. Modified by AA-078, AA-079, AA-113. */
+    play(sound: Sound, fadeMs = 0) {
+      if (sound !== 'mus_bigwin_loop') return output?.play(sound, fadeMs)
+      celebration?.stop?.()
+      const win = { fadeMs, stop: output?.play(sound, fadeMs) }
+      celebration = win
+      output?.musicLevel(presentation.audio.duckMusicDuringBigWin, fadeMs)
+      /** Created by AA-113. */
+      return function endCelebration(durationMs = 0) {
+        if (celebration !== win) return
+        celebration = undefined
+        win.stop?.(durationMs)
+        output?.musicLevel(panelLevel, durationMs)
+      }
+    },
+    /** Created by AA-078. Modified by AA-079, AA-113. */
+    musicLevel(level: number) {
+      panelLevel = level
+      if (!celebration) output?.musicLevel(level)
+    },
     // Callback created by AA-079.
     prepare: (sound: Sound) => output?.prepare(sound) ?? Promise.resolve(),
   }

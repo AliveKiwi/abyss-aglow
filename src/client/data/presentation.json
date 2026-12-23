@@ -220,6 +220,7 @@
     }
   },
   "audio": {
+    "effectsGain": 0.85,
     "musicFade": 600,
     "duckMusicDuringBigWin": 0.35,
     "duckMusicDuringFeatureIntro": 0.4,

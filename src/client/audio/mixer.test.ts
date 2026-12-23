@@ -1,6 +1,112 @@
 import { expect, test, vi } from 'vitest'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { connectMixer, filesFor } from './mixer'
+import { softenLoop } from './output'
+
+// Created by AA-113.
+test('a decoded loop meets at zero without shortening its beat or changing the middle', () => {
+  const samples = new Float32Array(480).fill(0.25)
+  samples.fill(-0.25, 240)
+  softenLoop(samples, 48_000)
+  expect(samples[0]).toBe(0)
+  expect(samples[1]).toBeGreaterThan(0)
+  expect(samples[1]).toBeLessThan(0.01)
+  expect(samples[48]).toBe(0.25)
+  expect(samples[431]).toBe(-0.25)
+  expect(samples[478]).toBeGreaterThan(-0.01)
+  expect(Math.abs(samples[479])).toBe(0)
+})
+
+/** Created by AA-113. */
+function watchMixer() {
+  const input = new EventTarget()
+  const output = {
+    play: vi.fn().mockReturnValue(vi.fn()), musicLevel: vi.fn(), prepare: vi.fn(),
+    setMuted: vi.fn(), setMusicMuted: vi.fn(),
+  }
+  // Callback created by AA-113.
+  const mixer = connectMixer(input, () => output)
+  /** Created by AA-113. */
+  function unlock() {
+    input.dispatchEvent(new Event('click'))
+  }
+  return { mixer, output, unlock }
+}
+
+// Created by AA-113.
+test('a restored total panel lowers the first audible frame and clears on the surface', () => {
+  const { mixer, output, unlock } = watchMixer()
+  mixer.music('mus_freespins_loop')
+  mixer.musicLevel(0.4)
+  expect(output.play).not.toHaveBeenCalled()
+  unlock()
+  expect(output.musicLevel).toHaveBeenCalledBefore(output.play)
+  expect(output.musicLevel).toHaveBeenCalledExactlyOnceWith(0.4, 0)
+  mixer.musicLevel(1)
+  mixer.music('mus_base_loop')
+  expect(output.musicLevel).toHaveBeenLastCalledWith(1)
+  expect(output.play).toHaveBeenLastCalledWith('mus_base_loop', 0)
+})
+
+// Created by AA-113.
+test.each([0, 450])('a Big Win ending in %i ms restores the scene once and leaves both mutes alone', fade => {
+  const { mixer, output, unlock } = watchMixer()
+  mixer.setMuted(true)
+  mixer.setMusicMuted(true)
+  unlock()
+  mixer.musicLevel(0.4)
+  mixer.musicLevel(1)
+  mixer.music('mus_freespins_loop')
+  const stopWin = vi.fn()
+  output.play.mockReturnValueOnce(stopWin)
+  const close = mixer.play('mus_bigwin_loop', 600)
+  close?.(fade)
+  close?.()
+  expect(stopWin).toHaveBeenCalledExactlyOnceWith(fade)
+  mixer.musicLevel(0.4)
+  mixer.musicLevel(1)
+  mixer.music('mus_base_loop')
+  expect(output.musicLevel.mock.calls).toEqual([
+    [0.4], [1], [0.35, 600], [1, fade], [0.4], [1],
+  ])
+  expect(output.setMuted.mock.calls).toEqual([[true]])
+  expect(output.setMusicMuted.mock.calls).toEqual([[true]])
+  mixer.setMuted(false)
+  expect(output.setMusicMuted.mock.calls).toEqual([[true]])
+})
+
+// Created by AA-113.
+test('a late close cannot release a newer title or override the panel underneath', () => {
+  const { mixer, output, unlock } = watchMixer()
+  unlock()
+  const first = mixer.play('mus_bigwin_loop', 600)
+  const current = mixer.play('mus_bigwin_loop', 600)
+  mixer.musicLevel(0.4)
+  first?.()
+  expect(output.musicLevel.mock.calls).toEqual([[0.35, 600], [0.35, 600]])
+  current?.()
+  expect(output.musicLevel).toHaveBeenLastCalledWith(0.4, 0)
+})
+
+// Created by AA-113.
+test('unlocking a saved Big Win starts only a still-visible celebration', () => {
+  const { mixer, output, unlock } = watchMixer()
+  mixer.music('mus_freespins_loop')
+  const close = mixer.play('mus_bigwin_loop', 600)
+  expect(output.play).not.toHaveBeenCalled()
+  unlock()
+  expect(output.musicLevel).toHaveBeenCalledExactlyOnceWith(0.35, 0)
+  expect(output.play).toHaveBeenLastCalledWith('mus_bigwin_loop', 600)
+  close?.()
+  expect(output.musicLevel).toHaveBeenLastCalledWith(1, 0)
+
+  const skipped = watchMixer()
+  skipped.mixer.play('mus_bigwin_loop', 600)?.()
+  skipped.mixer.musicLevel(0.4)
+  skipped.unlock()
+  expect(skipped.output.play).not.toHaveBeenCalledWith('mus_bigwin_loop', 600)
+  expect(skipped.output.musicLevel).toHaveBeenCalledExactlyOnceWith(0.4, 0)
+})
 
 // Created by AA-062. Modified by AA-078, AA-079, AA-080.
 test.each(['pointerup', 'keydown', 'click'])('first %s opens one mixer with two loops', event => {
