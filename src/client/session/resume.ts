@@ -1,5 +1,7 @@
+import type { InitReply } from '../../protocol/init'
 import type { SavedRound } from '../../protocol/round'
 import strings from '../data/strings.en.json' with { type: 'json' }
+import { planWin } from '../wins/present'
 
 /** Created by AA-104. */
 export function resumeRoute(round: SavedRound | null) {
@@ -8,6 +10,17 @@ export function resumeRoute(round: SavedRound | null) {
     return { stage: 'trigger', scene: 'base', round } as const
   }
   return { stage: round.complete ? 'outro' : 'freeSpins', scene: 'freeSpins', round } as const
+}
+
+/** Created by AA-105. */
+export function savedScreen({ round, settings }: InitReply) {
+  // Only the symbols and highlights belong to the last spin. Its payout is already in totalWin.
+  const last = round?.spins.at(-1)
+  return {
+    window: last?.window,
+    cells: round && last ? planWin(last, round, settings).cells : new Set<number>(),
+    win: round?.totalWin ?? 0,
+  }
 }
 
 /** Created by AA-104. */

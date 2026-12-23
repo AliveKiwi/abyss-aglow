@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { exampleSpin, setupSpinControls, withOneFreeSpinLeft } from '../../../tests/fixtures/spin-controls'
+import { createMotionClock } from '../motion/clock'
 
 // Created by AA-054.
 test.each([
@@ -76,9 +78,11 @@ test('the reply can correct a stale starting balance without changing what this 
   expect(game.changes.at(-1)).toBe('$1,238.50')
 })
 
-// Created by AA-054.
-test('reloading a feature shows its running total and remaining count and keeps the paid controls locked', () => {
-  const game = setupSpinControls(withOneFreeSpinLeft())
+// Created by AA-054. Modified by AA-105.
+test('reloading a feature shows its running total and remaining count and keeps the paid controls locked', async () => {
+  const entry = featureEntry(createMotionClock(), vi.fn())
+  const game = setupSpinControls(withOneFreeSpinLeft(), undefined, entry.view)
+  await entry.finish()
   expect(game.presentation.phase).toBe('featurePending')
   expect(game.win.textContent).toBe('$3.50')
   expect(game.message.textContent).toBe('DEEP DIVE · 1 FREE SPIN PENDING')

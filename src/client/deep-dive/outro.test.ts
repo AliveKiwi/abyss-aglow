@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { playFeatureTurn, startFeature } from '../../../tests/fixtures/saved-feature'
 import clips from '../data/audio.json' with { type: 'json' }
@@ -7,8 +8,8 @@ import { createPresentation } from '../round/present'
 import { createBigWin } from '../wins/big-win'
 import { createWinCounter } from '../wins/counter'
 
-/** Created by AA-086. */
-function finalSpin(total: number, scenario = 'free_no_win_no_wild') {
+/** Created by AA-086. Modified by AA-105. */
+async function finalSpin(total: number, scenario = 'free_no_win_no_wild') {
   const session = startFeature('base_trigger_3')
   const saved = session.round!
   for (let turn = 1; turn <= 9; turn++) playFeatureTurn(session, saved.id, 'free_no_win_no_wild')
@@ -23,19 +24,21 @@ function finalSpin(total: number, scenario = 'free_no_win_no_wild') {
   const outro = { open: vi.fn(), play, musicLevel: vi.fn() }
   const win = { textContent: '' }
   const request = vi.fn()
+  const entry = featureEntry(clock, play)
   const presenter = createPresentation({
     amount: { textContent: '' }, win, message: { textContent: '' }, paint: vi.fn(), highlight: vi.fn(),
-    transition: { clock, play, music: vi.fn(), prepare: vi.fn(), draw: vi.fn(), reels: { selectScene: vi.fn() } },
+    ...entry.view,
     counter: createWinCounter(clock, play), bigWin, outro,
   }, session, vi.fn(), request)
+  await entry.finish()
   clock.advance(450)
   const done = presenter.present({ ...reply, requestId: 'finish' })
   return { clock, play, win, presenter, request, done, bigWin, outro, button }
 }
 
-// Created by AA-086.
+// Created by AA-086. Modified by AA-105.
 test('1,995 cents goes straight to one summary with the actual ten spins played', async () => {
-  const game = finalSpin(1_995)
+  const game = await finalSpin(1_995)
   await game.done
   expect(game.bigWin).not.toHaveBeenCalled()
   expect(game.outro.open).toHaveBeenCalledExactlyOnceWith('TOTAL WIN', '$19.95', 'IN 10 FREE SPINS')
@@ -44,9 +47,9 @@ test('1,995 cents goes straight to one summary with the actual ten spins played'
   expect(game.presenter.begin(100)).toBe(false)
 })
 
-// Created by AA-086.
+// Created by AA-086. Modified by AA-105.
 test.each([2_000, 2_005])('the 200-cent trigger takes the round to %i cents before the panel opens', async total => {
-  const game = finalSpin(total)
+  const game = await finalSpin(total)
   expect(game.bigWin).toHaveBeenCalledExactlyOnceWith(total, 100, expect.any(Function))
   expect(game.outro.open).not.toHaveBeenCalled()
   game.clock.advance(4_000)
@@ -57,9 +60,9 @@ test.each([2_000, 2_005])('the 200-cent trigger takes the round to %i cents befo
   expect(game.request).toHaveBeenCalledOnce()
 })
 
-// Created by AA-086.
+// Created by AA-086. Modified by AA-105.
 test('a 1,086× last spin finishes its large count before a single round celebration', async () => {
-  const game = finalSpin(200, 'free_largest_screen')
+  const game = await finalSpin(200, 'free_largest_screen')
   game.clock.advance(1_599)
   expect(game.bigWin).not.toHaveBeenCalled()
   game.clock.advance(1)

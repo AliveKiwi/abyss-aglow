@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import { playFeatureTurn, startFeature, withOneFreeSpinLeft } from '../../../tests/fixtures/saved-feature'
@@ -7,7 +8,7 @@ import { createMotionClock } from '../motion/clock'
 import { createPresentation } from '../round/present'
 import { createWinCounter } from '../wins/counter'
 
-/** Created by AA-085. */
+/** Created by AA-085. Modified by AA-105. */
 async function setup(scenario: string, session = withOneFreeSpinLeft()) {
   const result = playFeatureTurn(structuredClone(session), session.round!.id, scenario)
   const reels = await setupWindow('freeSpins')
@@ -19,18 +20,20 @@ async function setup(scenario: string, session = withOneFreeSpinLeft()) {
   const request = vi.fn()
   const win = { textContent: '' }
   const message = { textContent: '', classList: { add: vi.fn(), remove: vi.fn() } }
+  const entry = featureEntry(clock, play, hud)
   const presenter = createPresentation({
     win, message, amount: { textContent: '$1,249.00' }, counter,
     paint: reels.paint, highlight: reels.highlights.show,
     // Callback created by AA-085.
     showLines: (lines, cells) => reels.lines.show(clock, lines, cells),
-    transition: { clock, play, hud, music: vi.fn(), prepare: vi.fn(), draw: vi.fn(), reels: { selectScene: vi.fn() } },
+    ...entry.view,
     trigger: { clock, play, highlights: reels.highlights },
     collect: {
       clock, play, cells: reels.cells, draw: vi.fn(), meter: { x: 192, y: 470 }, bump: vi.fn(), whenLanded: vi.fn(),
     },
   }, session, vi.fn(), request)
 
+  await entry.finish()
   clock.advance(450)
   if (session.round!.freeSpins!.remaining === 1) expect(message.textContent).toBe('LAST FREE SPIN')
   const done = presenter.present({ ...result, requestId: 'extra-spins' })

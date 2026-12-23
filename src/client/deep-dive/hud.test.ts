@@ -8,7 +8,7 @@ import { createPresentation } from '../round/present'
 import { createHudLayer } from './hud-view'
 import { changeScene } from './transition'
 
-/** Created by AA-080. */
+/** Created by AA-080. Modified by AA-105. */
 function setup(session = initReply) {
   const clock = createMotionClock()
   const play = vi.fn()
@@ -20,7 +20,7 @@ function setup(session = initReply) {
   }
   const presenter = createPresentation({
     win, amount: { textContent: '' }, message: { textContent: '' },
-    paint: vi.fn(), highlight: vi.fn(), transition,
+    paint: vi.fn(), highlight: vi.fn(), transition, welcome: vi.fn().mockResolvedValue(undefined),
     trigger: { clock, play, highlights: { show: vi.fn(), scaleWinners: vi.fn() } },
   }, session, vi.fn())
   return { clock, win, hud, transition, presenter }
@@ -49,8 +49,8 @@ test('the paid Angler leaves the meter at x1 with all 15 free spins still to pla
   expect(win.textContent).toBe('$10.00')
 })
 
-// Created by AA-080.
-test('a saved x123 shows nine played out of ten and keeps the whole round win', () => {
+// Created by AA-080. Modified by AA-105.
+test('a saved x123 shows nine played out of ten and keeps the whole round win', async () => {
   const session = withOneFreeSpinLeft()
   // A three-digit layout example. Keep the saved count and money intact.
   session.round!.freeSpins!.multiplier = 123
@@ -58,6 +58,8 @@ test('a saved x123 shows nine played out of ten and keeps the whole round win', 
   expect(hud.show).toHaveBeenCalledExactlyOnceWith({ multiplier: 'x123', count: '9/10' })
   expect(transition.reels.selectScene).toHaveBeenCalledExactlyOnceWith('freeSpins')
   expect(transition.play).not.toHaveBeenCalled()
+  expect(hud.betweenSpins).toHaveBeenLastCalledWith(false)
+  await Promise.resolve()
   expect(hud.betweenSpins).toHaveBeenLastCalledWith(true)
   expect(presenter.begin(100)).toBe(false)
   expect(win.textContent).toBe('$3.50')

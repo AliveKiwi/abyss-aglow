@@ -114,15 +114,23 @@ async function serveFeature(page: Page, session: ReturnType<typeof startFeature>
   return () => spins
 }
 
-// Created by AA-080. Modified by AA-081, AA-082, AA-088.
+/** Created by AA-105. */
+async function acceptWelcome(page: Page) {
+  const panel = page.getByRole('dialog', { name: 'WELCOME BACK' })
+  await panel.getByRole('button', { name: 'CONTINUE' }).tap()
+  await expect(panel).toBeHidden()
+}
+
+// Created by AA-080. Modified by AA-081, AA-082, AA-088, AA-105.
 test('a saved x123 fits both layouts with live Sound and Info and no paid input', async ({ page }) => {
   const session = withOneFreeSpinLeft()
   session.round!.freeSpins!.multiplier = 123
   const sounds = await watchTrigger(page)
   const spins = await serveFeature(page, session, 'free_no_win_no_wild')
-  // Callback created by AA-080. Modified by AA-081, AA-082, AA-088.
+  // Callback created by AA-080. Modified by AA-081, AA-082, AA-088, AA-105.
   await withFreshGame([], async url => {
     await page.goto(url)
+    await acceptWelcome(page)
     await checkHud(page, 'x123', '9/10', '$3.50')
     const info = page.getByRole('button', { name: 'Info' })
     const rules = page.getByRole('dialog')
@@ -173,9 +181,9 @@ test('a saved x123 fits both layouts with live Sound and Info and no paid input'
 
 const resumedAudio = ['mus_base_loop', 'fs_intro_dive', 'stop mus_base_loop', 'mus_freespins_loop']
 
-/** Created by AA-104. */
+/** Created by AA-104. Modified by AA-105. */
 async function continueFromTrigger(page: Page, sounds: () => Promise<string[]>) {
-  await page.getByRole('dialog', { name: 'WELCOME BACK' }).getByRole('button', { name: 'CONTINUE' }).tap()
+  await acceptWelcome(page)
   await expect(page.locator('#feature-intro')).toBeVisible()
   await expect.poll(sounds).toEqual(['mus_base_loop'])
   await page.clock.fastForward(4_000)
@@ -340,13 +348,14 @@ for (const { scenario, extra, total, win } of [
   { scenario: 'free_retrigger_4', extra: 15, total: 25, win: '$33.50' },
   { scenario: 'free_retrigger_5', extra: 25, total: 35, win: '$153.50' },
 ]) {
-  // Created by AA-085.
+  // Created by AA-085. Modified by AA-105.
   test(`+${extra} retrigger on spin ten pays first and keeps ×3 through a turn`, async ({ page }) => {
     const sounds = await watchTrigger(page, true)
     const spins = await serveFeature(page, withOneFreeSpinLeft(), scenario)
-    // Callback created by AA-085.
+    // Callback created by AA-085. Modified by AA-105.
     await withFreshGame([], async url => {
       await page.goto(url)
+      await acceptWelcome(page)
       await checkHud(page, 'x3', '9/10', '$3.50')
       const message = page.locator('#spin-message')
       const meter = page.locator('#lure-multiplier')
@@ -487,6 +496,93 @@ test('reloading a $2 trigger waits for Welcome Back and takes the first free spi
     await expect(balance).toHaveText('$1,248.00')
   }, sessions)
 })
+
+for (const { interruption, scenario, multiplier, total } of [
+  { interruption: 'mid-spin', scenario: 'free_three_wilds', multiplier: 'x4', total: '$3.00' },
+  { interruption: 'mid-collect', scenario: 'free_two_wilds_win', multiplier: 'x3', total: '$3.50' },
+]) {
+  // Created by AA-105.
+  test(`resuming after a ${interruption} reload keeps the settled result until Continue`, async ({ page }, info) => {
+    const sessions = createSessionStore()
+    const player = sessions.open('practice-a')
+    const trigger = startFeature('base_trigger_3')
+    player.balance = trigger.balance
+    player.round = trigger.round
+    const roundId = player.round!.id
+    const writes = trackBalance(player)
+    const sounds = await watchTrigger(page, true)
+    const paths: string[] = []
+    // Callback created by AA-105.
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname
+      if (path.startsWith('/api/')) paths.push(path)
+    })
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+    // Callback created by AA-105.
+    await withFreshGame([scenario, 'free_no_win_no_wild'], async url => {
+      await page.goto(url)
+      await continueFromTrigger(page, sounds)
+      const first = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(450)
+      const settled = await (await first).json()
+      expect(settled.spin.index).toBe(1)
+      expect(player.round?.spins.at(-1)).toEqual(settled.spin)
+      const meter = page.locator('#lure-multiplier')
+      const win = page.locator('#win-amount')
+      if (interruption === 'mid-collect') {
+        await page.clock.fastForward(2_600)
+        await page.clock.fastForward(512)
+        await rotate(page, 540, 960)
+        await page.clock.fastForward(272)
+        await expect(meter).toHaveText('x2')
+        await expect.poll(sounds).toEqual([
+          ...resumedAudio, 'multiplier_wisp', 'multiplier_wisp', 'multiplier_up_1',
+        ])
+      } else {
+        await page.clock.runFor(416)
+        await expect(page.getByRole('button', { name: 'STOP' })).toBeEnabled()
+        await expect(meter).toHaveText('x1')
+      }
+      await expect(win).toHaveText('$2.00')
+      await page.screenshot({ path: info.outputPath('interrupted.jpg'), quality: 90 })
+
+      await page.reload()
+      const welcome = page.getByRole('dialog', { name: 'WELCOME BACK' })
+      await expect(welcome).toBeVisible()
+      await page.clock.fastForward(60_000)
+      await page.clock.runFor(32)
+      await expect(welcome).toBeVisible()
+      await expect(page.locator('#feature-intro')).toBeHidden()
+      await expect(page.locator('#free-spins-count')).toHaveText('1/10')
+      await expect(meter).toHaveText(multiplier)
+      await expect(win).toHaveText(total)
+      await expect(page.locator('#balance-amount')).toHaveText('$1,249.00')
+      await expect(page.locator('#spin')).toBeDisabled()
+      await page.screenshot({ path: info.outputPath('welcome.jpg'), quality: 90 })
+      expect(paths).toEqual(['/api/init', '/api/freespin', '/api/init'])
+
+      await acceptWelcome(page)
+      await expect.poll(sounds).toEqual(['mus_freespins_loop'])
+      await page.clock.runFor(32)
+      await checkHud(page, multiplier, '1/10', total)
+      await page.screenshot({ path: info.outputPath('settled.jpg'), quality: 90 })
+      // Leave a full frame on either side of the delay. The motion clock tests pin 449/450 ms.
+      await page.clock.fastForward(368)
+      expect(player.round?.freeSpins?.played).toBe(1)
+      const second = page.waitForResponse('**/api/freespin')
+      await page.clock.fastForward(96)
+      const response = await second
+      expect(response.request().postDataJSON().roundId).toBe(roundId)
+      const reply = await response.json()
+      expect(reply.spin.index).toBe(2)
+      expect(reply.round.totalWin).toBe(settled.round.totalWin)
+      expect(reply.round.freeSpins.multiplier).toBe(settled.round.freeSpins.multiplier)
+      expect(paths).toEqual(['/api/init', '/api/freespin', '/api/init', '/api/freespin'])
+      expect(writes).toEqual([])
+    }, sessions)
+  })
+}
 
 for (const { id, count, win, award, portrait } of [
   { id: 'base_trigger_3', count: 3, win: '$2.00', award: 10, portrait: false },
@@ -655,7 +751,7 @@ for (const { id, count, win, award, portrait } of [
 }
 
 for (const format of ['ogg', 'm4a']) {
-  // Created by AA-086.
+  // Created by AA-086. Modified by AA-105.
   test(`one round celebration precedes the total panel with ${format} audio`, async ({ page }) => {
     const session = startFeature('base_trigger_3')
     for (let turn = 1; turn <= 9; turn++) playFeatureTurn(session, session.round!.id, 'free_no_win_no_wild')
@@ -663,12 +759,12 @@ for (const format of ['ogg', 'm4a']) {
     const spins = await serveFeature(page, session, 'free_largest_screen')
     // Callback created by AA-086.
     if (format === 'm4a') await page.route('**/fs_total_win.ogg', route => route.fulfill({ status: 404 }))
-    // Callback created by AA-086.
+    // Callback created by AA-086. Modified by AA-105.
     await withFreshGame([], async url => {
       await page.goto(url)
-      await checkHud(page, 'x1', '9/10', '$2.00')
       const clip = page.waitForResponse(new URL('/assets/audio/sfx/fs_total_win.' + format, url).href)
-      await page.keyboard.press('Tab')
+      await acceptWelcome(page)
+      await checkHud(page, 'x1', '9/10', '$2.00')
       expect((await clip).ok()).toBe(true)
       const last = page.waitForResponse('**/api/freespin')
       await page.clock.fastForward(450)
@@ -712,18 +808,18 @@ for (const { round, scenario, count, format } of [
   { round: 4, scenario: 'free_five_wilds_line', count: 3, format: 'ogg' },
   { round: 5, scenario: 'free_retrigger_5', count: 7, format: 'm4a' },
 ] as const) {
-  // Created by AA-087.
+  // Created by AA-087. Modified by AA-105.
   test(`capped round ${round} holds EPIC once before the summary`, async ({ page }) => {
     const sounds = await watchTrigger(page, true)
     const spins = await serveFeature(page, withCapPending(round), scenario)
     // Callback created by AA-087.
     if (format === 'm4a') await page.route('**/max_win.ogg', route => route.fulfill({ status: 404 }))
-    // Callback created by AA-087.
+    // Callback created by AA-087. Modified by AA-105.
     await withFreshGame([], async url => {
       await page.goto(url)
-      await expect(page.locator('#free-spins-count')).toHaveText((count - 1) + '/10')
       const clip = page.waitForResponse(new URL('/assets/audio/sfx/max_win.' + format, url).href)
-      await page.keyboard.press('Tab')
+      await acceptWelcome(page)
+      await expect(page.locator('#free-spins-count')).toHaveText((count - 1) + '/10')
       expect((await clip).ok()).toBe(true)
       const last = page.waitForResponse('**/api/freespin')
       await page.clock.fastForward(450)
@@ -759,7 +855,7 @@ for (const { round, scenario, count, format } of [
 }
 
 for (const format of ['ogg', 'm4a']) {
-  // Created by AA-088.
+  // Created by AA-088. Modified by AA-105.
   test(`the ${format} surface waits for one acknowledgement before returning to paid play`, async ({ page }) => {
     const session = withOneFreeSpinLeft()
     const roundId = session.round!.id
@@ -770,12 +866,12 @@ for (const format of ['ogg', 'm4a']) {
     await page.route('**/api/ack', route => { replies.push(route) })
     // Callback created by AA-088.
     if (format === 'm4a') await page.route('**/fs_outro_surface.ogg', route => route.fulfill({ status: 404 }))
-    // Callback created by AA-088.
+    // Callback created by AA-088. Modified by AA-105.
     await withFreshGame([], async url => {
       await page.goto(url)
-      await checkHud(page, 'x3', '9/10', '$3.50')
       const clip = page.waitForResponse(new URL('/assets/audio/sfx/fs_outro_surface.' + format, url).href)
-      await page.keyboard.press('Tab')
+      await acceptWelcome(page)
+      await checkHud(page, 'x3', '9/10', '$3.50')
       expect((await clip).ok()).toBe(true)
       await expect.poll(sounds).toContain('mus_freespins_loop')
       const last = page.waitForResponse('**/api/freespin')

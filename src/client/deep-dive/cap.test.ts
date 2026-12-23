@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import { playFeatureTurn, withCapPending } from '../../../tests/fixtures/saved-feature'
@@ -8,7 +9,7 @@ import { createMotionClock } from '../motion/clock'
 import { createPresentation } from '../round/present'
 import { createWinCounter } from '../wins/counter'
 
-// Created by AA-087.
+// Created by AA-087. Modified by AA-105.
 test.each([
   { round: 4, scenario: 'free_five_wilds_line', previous: '$3,058.50', count: 3, multiplier: 'x16' },
   { round: 5, scenario: 'free_retrigger_5', previous: '$4,495.75', count: 7, multiplier: 'x15' },
@@ -35,9 +36,10 @@ test.each([
     /** Created by AA-087. */
     set textContent(value: string) { messages.push(value) },
   }
+  const entry = featureEntry(clock, play, hud)
   const presenter = createPresentation({
     win, message, amount: { textContent: '' }, paint: reels.paint, highlight: reels.highlights.show,
-    transition: { clock, play, hud, music: vi.fn(), prepare: vi.fn(), draw: vi.fn(), reels: { selectScene: vi.fn() } },
+    ...entry.view,
     trigger: { clock, play, highlights: reels.highlights },
     collect: {
       clock, play, cells: reels.cells, draw: vi.fn(), meter: { x: 192, y: 470 }, bump: vi.fn(), whenLanded: vi.fn(),
@@ -46,6 +48,7 @@ test.each([
     showLines: (lines, cells) => reels.lines.show(clock, lines, cells),
     counter: createWinCounter(clock, play), bigWin, outro,
   }, session, vi.fn(), request)
+  await entry.finish()
   clock.advance(450)
   const done = presenter.present({ ...reply, requestId: 'cap' })
   if (round === 4) {

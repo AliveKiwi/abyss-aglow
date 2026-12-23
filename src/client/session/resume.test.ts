@@ -17,7 +17,7 @@ function button() {
   return Object.assign(new EventTarget(), { disabled: true, hidden: true, ariaLabel: '', dataset: {} })
 }
 
-/** Created by AA-104. */
+/** Created by AA-104. Modified by AA-105. */
 async function reopen(session = initReply) {
   const clock = createMotionClock()
   const stake = { textContent: '' }
@@ -52,6 +52,10 @@ async function reopen(session = initReply) {
   const view = {
     button: spin, keys, amount, win, message: { textContent: '' }, paint, highlight, welcome, intro, transition,
     trigger: { clock, play, highlights: { show: highlight, scaleWinners: vi.fn() } },
+    collect: {
+      clock, play, cells: [], meter: { x: 0, y: 0 }, draw: vi.fn(), bump: vi.fn(), whenLanded: vi.fn(),
+    },
+    counter: { count: vi.fn(), announce: vi.fn(), skip: vi.fn() },
   }
   const presentation = connectSpin(view, session, bet, request)
 
@@ -180,4 +184,102 @@ test('failed dive artwork leaves the original award locked with no new request',
   expect(game.amount.textContent).toBe('$1,248.00')
   expect(game.win.textContent).toBe('$4.00')
   expect(game.request).not.toHaveBeenCalled()
+})
+
+// Created by AA-105.
+test.each([
+  {
+    scenario: 'free_two_wilds_win', multiplier: 'x3', total: '$3.50',
+    window: [['A', 'TEN', 'SC'], ['WD', 'TEN', 'Q'], ['J', 'A', 'H4'], ['WD', 'K', 'TEN'], ['H2', 'J', 'A']],
+  },
+  {
+    scenario: 'free_three_wilds', multiplier: 'x4', total: '$3.00',
+    window: [['Q', 'J', 'H2'], ['WD', 'H2', 'K'], ['H4', 'J', 'H1'], ['WD', 'K', 'TEN'], ['A', 'WD', 'K']],
+  },
+])('resuming $scenario waits on the settled screen before asking for spin two', async ({
+  scenario, multiplier, total, window,
+}) => {
+  const saved = startFeature('base_trigger_3')
+  const roundId = saved.round!.id
+  playFeatureTurn(saved, roundId, scenario)
+  const game = await reopen(saved)
+
+  expect(game.selectScene).toHaveBeenCalledExactlyOnceWith('freeSpins')
+  expect(game.paint).toHaveBeenCalledExactlyOnceWith(window)
+  expect(game.hud.show).toHaveBeenCalledExactlyOnceWith({ count: '1/10', multiplier })
+  expect(game.win.textContent).toBe(total)
+  expect(game.stake.textContent).toBe('$1.00')
+  expect(game.amount.textContent).toBe('$1,249.00')
+  expect(game.welcome).toHaveBeenCalledOnce()
+  for (const control of [game.button, game.plus, game.minus]) expect(control.disabled).toBe(true)
+  game.keys.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Space' }))
+  await game.advance(60_000)
+  expect(game.request).not.toHaveBeenCalled()
+  expect(game.play).not.toHaveBeenCalled()
+  expect(game.intro.open).not.toHaveBeenCalled()
+
+  const next = playFeatureTurn(structuredClone(saved), roundId, 'free_no_win_no_wild')
+  // Callback created by AA-105.
+  game.request.mockImplementationOnce(async (_, init) => {
+    const { requestId } = JSON.parse(String(init?.body))
+    return Response.json({ ...next, requestId })
+  })
+  game.accept()
+  await game.advance(0)
+  await game.advance(449)
+  expect(game.paint).toHaveBeenCalledOnce()
+  expect(game.hud.show).toHaveBeenCalledOnce()
+  expect(game.request).not.toHaveBeenCalled()
+  expect(game.play).not.toHaveBeenCalled()
+  await game.advance(1)
+  expect(game.request).toHaveBeenCalledExactlyOnceWith('/api/freespin', expect.anything())
+  expect(JSON.parse(String(game.request.mock.calls[0][1]?.body))).toEqual({
+    sessionId: saved.sessionId, roundId, requestId: expect.any(String),
+  })
+  expect(game.paint).toHaveBeenLastCalledWith(next.spin.window)
+  expect(game.hud.show).toHaveBeenLastCalledWith({ count: '2/10', multiplier })
+  expect(game.win.textContent).toBe(total)
+  expect(game.welcome).toHaveBeenCalledOnce()
+})
+
+// Created by AA-105.
+test('a second reload keeps the retrigger and the Wilds in the total without collecting either again', async () => {
+  const saved = startFeature('base_trigger_3', 10)
+  const id = saved.round!.id
+  playFeatureTurn(saved, id, 'free_retrigger')
+  const last = playFeatureTurn(saved, id, 'free_two_wilds_win')
+  expect(last.spin.win).toBe(300)
+  expect(last.round.freeSpins).toMatchObject({ featureWin: 700, played: 2, awarded: 20, remaining: 18 })
+  const before = structuredClone(saved)
+
+  for (let reload = 0; reload < 2; reload++) {
+    const game = await reopen(saved)
+    await game.advance(60_000)
+    expect(game.welcome).toHaveBeenCalledOnce()
+    expect(game.stake.textContent).toBe('$2.00')
+    expect(game.amount.textContent).toBe('$1,248.00')
+    expect(game.paint).toHaveBeenCalledExactlyOnceWith(last.spin.window)
+    expect(game.highlight).toHaveBeenCalledExactlyOnceWith(new Set([0, 1, 7]))
+    expect(game.hud.show).toHaveBeenCalledExactlyOnceWith({ count: '2/20', multiplier: 'x3' })
+    expect(game.win.textContent).toBe('$11.00')
+    expect(game.collect.whenLanded).not.toHaveBeenCalled()
+    expect(game.collect.bump).not.toHaveBeenCalled()
+    expect(game.counter.count).not.toHaveBeenCalled()
+    expect(game.play).not.toHaveBeenCalled()
+    expect(game.request).not.toHaveBeenCalled()
+    expect(saved).toEqual(before)
+  }
+})
+
+// Created by AA-105.
+test('a quiet half-bet result keeps its Wild and money without restoring celebration frames', async () => {
+  const saved = startFeature('base_trigger_3')
+  saved.settings.celebrateWinsBelowBet = false
+  const last = playFeatureTurn(saved, saved.round!.id, 'free_half_bet')
+  expect(last.spin.win).toBe(50)
+  const game = await reopen(saved)
+  expect(game.paint).toHaveBeenCalledExactlyOnceWith(last.spin.window)
+  expect(game.hud.show).toHaveBeenCalledExactlyOnceWith({ count: '1/10', multiplier: 'x2' })
+  expect(game.win.textContent).toBe('$2.50')
+  expect(game.highlight).toHaveBeenCalledExactlyOnceWith(new Set())
 })

@@ -143,18 +143,20 @@ test.each(['INSUFFICIENT_FUNDS', 'INVALID_BET', 'ROUND_IN_PROGRESS', 'NO_ROUND_I
   },
 )
 
-// Created by AA-101.
+// Created by AA-101. Modified by AA-105.
 test('a lost final free spin and a lost acknowledgement each reuse their own ID', async () => {
   const saved = withOneFreeSpinLeft()
   const { request, bodies, session, writes } = dropFirstReply(saved)
   const clock = createMotionClock()
   const panel = Object.assign(new EventTarget(), { disabled: true, hidden: true })
   const game = setupSpinControls(saved, undefined, {
+    welcome: vi.fn().mockResolvedValue(undefined),
     transition: { clock, play: vi.fn(), draw: vi.fn(), music: vi.fn(), reels: { selectScene: vi.fn() }, prepare: vi.fn() },
     outro: { button: panel, open: vi.fn(), play: vi.fn(), musicLevel: vi.fn() },
   })
   game.request.mockImplementation(request)
 
+  await vi.advanceTimersByTimeAsync(0)
   clock.advance(450)
   await vi.advanceTimersByTimeAsync(250)
   expect(bodies).toEqual([bodies[0], bodies[0]])

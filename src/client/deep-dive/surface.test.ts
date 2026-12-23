@@ -8,7 +8,7 @@ import clips from '../data/audio.json' with { type: 'json' }
 import { createMotionClock } from '../motion/clock'
 import { connectSpin } from '../round/request'
 
-/** Created by AA-088. Modified by AA-102, AA-103. */
+/** Created by AA-088. Modified by AA-102, AA-103, AA-105. */
 async function setup(resume = false) {
   const session = withOneFreeSpinLeft()
   const roundId = session.round!.id
@@ -50,6 +50,7 @@ async function setup(resume = false) {
   const presentation = connectSpin({
     button, keys: new EventTarget(), amount, win: { textContent: '' }, message: { textContent: '' },
     paint: reels.paint, highlight: reels.highlights.show,
+    welcome: vi.fn().mockResolvedValue(undefined),
     transition: { clock, reels, hud, music, draw, prepare: vi.fn(), play },
     outro: {
       button: panel, play, musicLevel,
@@ -57,7 +58,10 @@ async function setup(resume = false) {
       open() { panel.hidden = false },
     },
   }, session, { lineBet: 5, totalBet: 100, setLocked: vi.fn(), restore: vi.fn() }, request)
-  if (!resume) clock.advance(450)
+  if (!resume) {
+    await Promise.resolve()
+    clock.advance(450)
+  }
   // Callback created by AA-088.
   await vi.waitFor(() => expect(panel.hidden).toBe(false))
 

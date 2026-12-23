@@ -1,7 +1,9 @@
 import qa from './qa-forcing.json' with { type: 'json' }
 
-/** Created by AA-081. Modified by AA-085. */
+/** Created by AA-081. Modified by AA-085, AA-105. */
 export function freeStops(id: string) {
+  // Keep the three Jacks from case 19 but remove the two extra Wilds on reels four and five.
+  if (id === 'free_half_bet') return [18, 10, 18, 11, 12]
   // The four-Scatter example from AA-035 fills the gap between the two named QA cases.
   if (id === 'free_retrigger_4') return [28, 11, 20, 6, 15]
   // AA-034 pays two lines and three Scatters after adding a Wild.

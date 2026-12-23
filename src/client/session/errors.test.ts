@@ -10,7 +10,7 @@ beforeEach(() => { vi.useFakeTimers() })
 // Callback created by AA-103.
 afterEach(() => { vi.useRealTimers() })
 
-/** Created by AA-103. */
+/** Created by AA-103. Modified by AA-105. */
 async function start(path: 'spin' | 'freespin' | 'ack') {
   const session = path === 'spin' ? initReply : withOneFreeSpinLeft()
   if (path === 'ack') playFeatureTurn(session, session.round!.id, 'free_no_win_no_wild')
@@ -21,6 +21,7 @@ async function start(path: 'spin' | 'freespin' | 'ack') {
   const panel = Object.assign(new EventTarget(), { disabled: true, hidden: true })
   const game = setupSpinControls(session, undefined, {
     autoplay,
+    welcome: vi.fn().mockResolvedValue(undefined),
     transition: {
       clock, hud, reels: { selectScene }, prepare: vi.fn().mockResolvedValue(true),
       draw: vi.fn(), music: vi.fn(), play: vi.fn(),

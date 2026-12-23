@@ -18,13 +18,13 @@ function watchRequests(page: Page) {
   return paths
 }
 
-// Created by AA-103.
+// Created by AA-103. Modified by AA-105.
 test('an out-of-date tab finds the saved dive and then learns it ended without placing a bet', async ({ page }, info) => {
   const sessions = createSessionStore()
   const player = sessions.open('practice-a')
   const paths = watchRequests(page)
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
-  // Callback created by AA-103.
+  // Callback created by AA-103. Modified by AA-105.
   await withFreshGame([], async url => {
     await page.goto(url)
     const spin = page.locator('#spin')
@@ -48,8 +48,12 @@ test('an out-of-date tab finds the saved dive and then learns it ended without p
     await expect(balance).toHaveText('$1,249.00')
     await expect(bet).toHaveText('$1.00')
     await expect(spin).toBeDisabled()
+    const welcome = page.getByRole('dialog', { name: 'WELCOME BACK' })
+    await expect(welcome).toBeVisible()
     await page.keyboard.press('Space')
-    await page.clock.runFor(416)
+    await page.clock.fastForward(10_000)
+    await welcome.getByRole('button', { name: 'CONTINUE' }).click()
+    await page.clock.runFor(32)
     expect(paths).toEqual(['/api/init', '/api/spin', '/api/init'])
     expect(writes).toEqual([])
     await page.screenshot({ path: info.outputPath('saved-dive.jpg'), quality: 88 })
