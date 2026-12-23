@@ -1,4 +1,5 @@
 import type { Phase } from '../round/present'
+import { symbolArt } from '../app/assets'
 import { bindButton } from './button'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
@@ -28,7 +29,7 @@ export function infoPages(bet: Parameters<typeof displayPays>[0]): Page[] {
   ]
 }
 
-/** Created by AA-093. */
+/** Created by AA-093. Modified by AA-114. */
 function drawTable(pays: NonNullable<Page['pays']>, format: (value: number) => string) {
   const table = document.createElement('table')
   const header = table.createTHead().insertRow()
@@ -41,7 +42,7 @@ function drawTable(pays: NonNullable<Page['pays']>, format: (value: number) => s
   for (const { id, asset, name } of math.symbols) {
     const row = body.insertRow()
     const image = new Image()
-    image.src = `/assets/art/symbols/${asset}.png`
+    image.src = symbolArt(asset)
     image.alt = name
     row.insertCell().append(image)
     for (const count of [2, 3, 4, 5]) {

@@ -5,12 +5,12 @@ import type { BigWinView } from '../wins/big-win'
 
 export type MaximumView = {
   clock: ReturnType<typeof createMotionClock>
-  layer: Promise<Pick<BigWinView, 'setTitle' | 'draw' | 'close'> | undefined>
+  load: () => Promise<Pick<BigWinView, 'setTitle' | 'draw' | 'close'> | undefined>
 }
 
-/** Created by AA-087. */
+/** Created by AA-087. Modified by AA-114. */
 export async function showMaximum(view: MaximumView, play: Play, amount: string) {
-  const layer = await view.layer
+  const layer = await view.load()
   const { sound, hold } = presentation.freeSpins.maxWin
   const stop = play(sound as Sound)
   layer?.setTitle('epic', 0)

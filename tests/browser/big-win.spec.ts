@@ -165,11 +165,11 @@ test('a 53× win finishes on MEGA and a 120× win continues to EPIC', async ({ p
   })
 })
 
-// Created by AA-075. Modified by AA-076.
+// Created by AA-075. Modified by AA-076, AA-114.
 test.describe('Big Win touch input', () => {
   test.use({ hasTouch: true })
 
-  // Created by AA-075. Modified by AA-076.
+  // Created by AA-075. Modified by AA-076, AA-114.
   test('two taps reveal EPIC and release the controls without buying a spin', async ({ page }) => {
     await watchMusic(page)
     /** Created by AA-075. */
@@ -188,12 +188,14 @@ test.describe('Big Win touch input', () => {
     page.on('request', request => {
       if (request.url().endsWith('/api/spin')) spins++
     })
-    // Callback created by AA-075. Modified by AA-076.
+    // Callback created by AA-075. Modified by AA-076, AA-114.
     await withFreshGame(['base_epic_120x', 'base_no_win'], async url => {
       const { spin, win, balance, message, land } = await setup(page, url)
       const bet = page.getByRole('button', { name: 'Increase bet' })
       const turbo = page.getByRole('button', { name: 'Turbo' })
       await land()
+      // The first title waits for its files. Start measuring the count when it appears.
+      await expect(page.locator('#big-win-skip')).toBeVisible()
       await page.clock.fastForward(2_000)
       await expect(message).toHaveText('BIG WIN')
       await expect(win).toHaveText('$25.00')
@@ -234,9 +236,9 @@ test.describe('Big Win touch input', () => {
   })
 })
 
-// Created by AA-095.
+// Created by AA-095. Modified by AA-114.
 test('reduced motion follows both preferences and still counts the full 20× win', async ({ page }) => {
-  // Callback created by AA-095.
+  // Callback created by AA-095. Modified by AA-114.
   await withFreshGame(['base_win_20x'], async url => {
     const { land, win, balance } = await setup(page, url)
     await page.locator('#menu').click()
@@ -251,6 +253,7 @@ test('reduced motion follows both preferences and still counts the full 20× win
     await choice.click()
     await page.keyboard.press('Escape')
     await land()
+    await expect(page.locator('#big-win-skip')).toBeVisible()
     await page.clock.fastForward(2000)
     await expect(win).toHaveText('$10.00')
     await page.clock.fastForward(2000)

@@ -1,4 +1,5 @@
 import type { BitmapFont, Sprite, Text } from 'pixi.js'
+import { loadOnce } from '../app/assets'
 import type { fitLayout } from '../app/layout'
 import layout from '../data/layout.json' with { type: 'json' }
 import motion from '../data/motion.json' with { type: 'json' }
@@ -9,7 +10,7 @@ const panel = '/assets/art/ui/panels/panel_popup.png'
 const pill = '/assets/art/ui/buttons/btn_pill_teal.png'
 const font = '/assets/art/fonts/abyss_gold.fnt'
 
-/** Created by AA-078. */
+/** Created by AA-078. Modified by AA-114. */
 export async function createIntroLayer(controls: HTMLElement) {
   const { Assets, BitmapText, Container, Sprite, Text, Texture } = await import('pixi.js')
   const button = controls.querySelector<HTMLButtonElement>('#feature-intro')!
@@ -55,7 +56,7 @@ export async function createIntroLayer(controls: HTMLElement) {
     return { count, caption }
   }
 
-  const ready = load()
+  const prepare = loadOnce(load)
 
   /** Created by AA-078. */
   function arrange({ orientation, stage }: ReturnType<typeof fitLayout>, screen: { width: number, height: number }) {
@@ -65,9 +66,9 @@ export async function createIntroLayer(controls: HTMLElement) {
     group.scale.set(stage.scale * scale)
   }
 
-  /** Created by AA-078. */
+  /** Created by AA-078. Modified by AA-114. */
   async function open(value: string, text: string) {
-    const { count, caption } = await ready
+    const { count, caption } = await prepare()
     count.text = value
     caption.text = text
     controls.style.setProperty('--control-opacity', String(1 - shade.alpha))
@@ -91,5 +92,5 @@ export async function createIntroLayer(controls: HTMLElement) {
     controls.style.removeProperty('--control-opacity')
   }
 
-  return { layer, arrange, view: { button, open, draw, close } }
+  return { layer, arrange, prepare, view: { button, open, draw, close } }
 }

@@ -51,7 +51,7 @@ studio handoff. Device safe-area insets come from the browser.
 
 ## Base artwork
 
-The [18 startup images](../public/assets/art/) are unmodified copies from
+The [base artwork](../public/assets/art/) comes from
 `art/` in the Abyss Aglow studio handoff. The studio used OpenAI image
 generation through Codex for the backgrounds, lettering and symbol art,
 then cleaned, resized and composed the images for this practice game.
@@ -60,8 +60,10 @@ The [browser's artwork list](../src/client/app/assets.ts) selects the two
 base backgrounds in WebP, the wide and stacked logos, the reel panel,
 the reel border, the [winning cell frame](../public/assets/art/reels/symbol_win_frame.png)
 and the 11 static symbols. Card 055 added the frame from
-`art/reels/symbol_win_frame.png`. The logos, reel pieces and symbols use
-PNG. Check the source terms before using the artwork outside this practice
+`art/reels/symbol_win_frame.png`. AA-114 encoded both logos, the reel panel
+and the eleven static symbols as WebP at quality 95, retaining the original
+dimensions and transparency. The border and winning frame still use PNG.
+Check the source terms before using the artwork outside this practice
 project.
 
 ## Bet controls
@@ -102,9 +104,10 @@ start uses design pixels, milliseconds and pixels per second.
 
 ## Reel blur
 
-The [eleven blurred symbols](../public/assets/art/symbols/blur/) are
-unchanged PNGs from `art/symbols/blur/` in the same studio handoff as
-the static art. AA-060 made the suggested blur threshold a numeric
+The [eleven blurred symbols](../public/assets/art/symbols/blur/) come
+from `art/symbols/blur/` in the same studio handoff as the static art.
+AA-114 encoded these PNGs as WebP with the same settings as the static symbols.
+AA-060 made the suggested blur threshold a numeric
 `reels.blurAbove` setting in the project copy of the presentation data.
 
 ## Sound

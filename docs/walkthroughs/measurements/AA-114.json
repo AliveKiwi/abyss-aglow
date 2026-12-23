@@ -1,0 +1,409 @@
+{
+  "initialCount": 65,
+  "responses": [
+    {
+      "name": "/",
+      "encodedBodySize": 1157
+    },
+    {
+      "name": "/assets/index-BdSp3W91.js",
+      "encodedBodySize": 34398
+    },
+    {
+      "name": "/assets/index-D21PNWC7.css",
+      "encodedBodySize": 3657
+    },
+    {
+      "name": "/api/init",
+      "encodedBodySize": 465
+    },
+    {
+      "name": "/assets/lib-JNRGxKDm.js",
+      "encodedBodySize": 18147
+    },
+    {
+      "name": "/assets/Geometry-DtemFoZM.js",
+      "encodedBodySize": 24309
+    },
+    {
+      "name": "/assets/getPo2TextureFromSource-BN84r-my.js",
+      "encodedBodySize": 8456
+    },
+    {
+      "name": "/assets/State-BXCKbmJo.js",
+      "encodedBodySize": 11853
+    },
+    {
+      "name": "/assets/Cache-D7uOEdpz.js",
+      "encodedBodySize": 568
+    },
+    {
+      "name": "/assets/canvasUtils-DMsFgSoX.js",
+      "encodedBodySize": 2090
+    },
+    {
+      "name": "/assets/browserAll-C8O0buth.js",
+      "encodedBodySize": 11383
+    },
+    {
+      "name": "/assets/init-D2LIK_ZT.js",
+      "encodedBodySize": 4795
+    },
+    {
+      "name": "/assets/Filter-B9_c2Lyh.js",
+      "encodedBodySize": 916
+    },
+    {
+      "name": "/assets/BatchableSprite-oFUmSBRQ.js",
+      "encodedBodySize": 2492
+    },
+    {
+      "name": "/assets/GraphicsContext-CtBiRHVU.js",
+      "encodedBodySize": 20834
+    },
+    {
+      "name": "/assets/GCManagedHash-DF1hQPJe.js",
+      "encodedBodySize": 6348
+    },
+    {
+      "name": "/assets/getTextureBatchBindGroup-DIFywKKJ.js",
+      "encodedBodySize": 342
+    },
+    {
+      "name": "/assets/Graphics-BNRxYo-l.js",
+      "encodedBodySize": 2566
+    },
+    {
+      "name": "/assets/RenderTargetSystem-BC5q-XHy.js",
+      "encodedBodySize": 14860
+    },
+    {
+      "name": "/assets/BitmapFontManager-D5vr4PJD.js",
+      "encodedBodySize": 10950
+    },
+    {
+      "name": "/assets/getTexelRangeBoxes-4VU_Xhm9.js",
+      "encodedBodySize": 3075
+    },
+    {
+      "name": "/assets/WebGLRenderer-Bm3X-1xo.js",
+      "encodedBodySize": 21222
+    },
+    {
+      "name": "/assets/CanvasRenderer-DxwmKM6s.js",
+      "encodedBodySize": 5843
+    },
+    {
+      "name": "/assets/WebGPURenderer-BZG-RXS4.js",
+      "encodedBodySize": 17813
+    },
+    {
+      "name": "/assets/BitmapFont-BD5CEht6.js",
+      "encodedBodySize": 622
+    },
+    {
+      "name": "/assets/art/symbols/sym_wild.webp",
+      "encodedBodySize": 96200
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_wild_blur.webp",
+      "encodedBodySize": 70848
+    },
+    {
+      "name": "/assets/art/symbols/sym_scatter.webp",
+      "encodedBodySize": 87168
+    },
+    {
+      "name": "/assets/art/symbols/sym_h1_octopus.webp",
+      "encodedBodySize": 105644
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_scatter_blur.webp",
+      "encodedBodySize": 58286
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_h1_octopus_blur.webp",
+      "encodedBodySize": 67188
+    },
+    {
+      "name": "/assets/art/symbols/sym_h2_jellyfish.webp",
+      "encodedBodySize": 94664
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_h2_jellyfish_blur.webp",
+      "encodedBodySize": 68870
+    },
+    {
+      "name": "/assets/art/reels/reel_anticipation_glow.png",
+      "encodedBodySize": 22997
+    },
+    {
+      "name": "/assets/art/reels/symbol_win_frame.png",
+      "encodedBodySize": 66020
+    },
+    {
+      "name": "/assets/art/reels/reel_frame.png",
+      "encodedBodySize": 35410
+    },
+    {
+      "name": "/assets/art/reels/reel_panel.webp",
+      "encodedBodySize": 18092
+    },
+    {
+      "name": "/assets/art/lettering/logo_stacked.webp",
+      "encodedBodySize": 169124
+    },
+    {
+      "name": "/assets/art/lettering/logo_wide.webp",
+      "encodedBodySize": 106186
+    },
+    {
+      "name": "/assets/art/backgrounds/bg_base_portrait.webp",
+      "encodedBodySize": 236194
+    },
+    {
+      "name": "/assets/art/backgrounds/bg_base_landscape.webp",
+      "encodedBodySize": 298786
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_l5_10_blur.webp",
+      "encodedBodySize": 52146
+    },
+    {
+      "name": "/assets/art/symbols/sym_l5_10.webp",
+      "encodedBodySize": 69706
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_l4_j_blur.webp",
+      "encodedBodySize": 32026
+    },
+    {
+      "name": "/assets/art/symbols/sym_l4_j.webp",
+      "encodedBodySize": 43502
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_l3_q_blur.webp",
+      "encodedBodySize": 46326
+    },
+    {
+      "name": "/assets/art/symbols/sym_l3_q.webp",
+      "encodedBodySize": 58454
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_l2_k_blur.webp",
+      "encodedBodySize": 44520
+    },
+    {
+      "name": "/assets/art/symbols/sym_l2_k.webp",
+      "encodedBodySize": 57858
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_h4_seahorse_blur.webp",
+      "encodedBodySize": 49434
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_l1_a_blur.webp",
+      "encodedBodySize": 39702
+    },
+    {
+      "name": "/assets/art/symbols/sym_l1_a.webp",
+      "encodedBodySize": 55152
+    },
+    {
+      "name": "/assets/art/symbols/sym_h4_seahorse.webp",
+      "encodedBodySize": 65664
+    },
+    {
+      "name": "/assets/art/symbols/sym_h3_turtle.webp",
+      "encodedBodySize": 73058
+    },
+    {
+      "name": "/assets/art/symbols/blur/sym_h3_turtle_blur.webp",
+      "encodedBodySize": 55252
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_minus.png",
+      "encodedBodySize": 1557
+    },
+    {
+      "name": "/assets/art/ui/buttons/btn_round.png",
+      "encodedBodySize": 26033
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_plus.png",
+      "encodedBodySize": 2381
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_auto.png",
+      "encodedBodySize": 8395
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_menu.png",
+      "encodedBodySize": 1459
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_turbo.png",
+      "encodedBodySize": 3258
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_spin.png",
+      "encodedBodySize": 15401
+    },
+    {
+      "name": "/assets/art/ui/buttons/btn_spin.png",
+      "encodedBodySize": 122554
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_sound_on.png",
+      "encodedBodySize": 5789
+    },
+    {
+      "name": "/assets/art/ui/icons/icon_info.png",
+      "encodedBodySize": 2605
+    },
+    {
+      "name": "/assets/audio/sfx/ui_spin.ogg",
+      "encodedBodySize": 14257
+    },
+    {
+      "name": "/assets/audio/sfx/reel_spin_loop.ogg",
+      "encodedBodySize": 63992
+    },
+    {
+      "name": "/assets/audio/sfx/reel_stop_1.ogg",
+      "encodedBodySize": 10640
+    },
+    {
+      "name": "/assets/audio/sfx/reel_stop_2.ogg",
+      "encodedBodySize": 10631
+    },
+    {
+      "name": "/assets/audio/sfx/reel_stop_3.ogg",
+      "encodedBodySize": 10757
+    },
+    {
+      "name": "/assets/audio/sfx/reel_stop_4.ogg",
+      "encodedBodySize": 10429
+    },
+    {
+      "name": "/assets/audio/sfx/reel_stop_5.ogg",
+      "encodedBodySize": 10470
+    },
+    {
+      "name": "/assets/audio/sfx/wild_land.ogg",
+      "encodedBodySize": 16746
+    },
+    {
+      "name": "/assets/audio/sfx/scatter_land_1.ogg",
+      "encodedBodySize": 18833
+    },
+    {
+      "name": "/assets/audio/sfx/scatter_land_2.ogg",
+      "encodedBodySize": 17274
+    },
+    {
+      "name": "/assets/audio/sfx/scatter_land_3.ogg",
+      "encodedBodySize": 16057
+    },
+    {
+      "name": "/assets/audio/sfx/scatter_land_4.ogg",
+      "encodedBodySize": 15623
+    },
+    {
+      "name": "/assets/audio/sfx/scatter_land_5.ogg",
+      "encodedBodySize": 14650
+    },
+    {
+      "name": "/assets/audio/sfx/reel_anticipation.ogg",
+      "encodedBodySize": 35205
+    },
+    {
+      "name": "/assets/audio/sfx/reel_stop_all.ogg",
+      "encodedBodySize": 15458
+    },
+    {
+      "name": "/assets/audio/sfx/payline_tick.ogg",
+      "encodedBodySize": 11059
+    },
+    {
+      "name": "/assets/audio/sfx/win_small.ogg",
+      "encodedBodySize": 16155
+    },
+    {
+      "name": "/assets/audio/sfx/win_medium.ogg",
+      "encodedBodySize": 30625
+    },
+    {
+      "name": "/assets/audio/sfx/win_large.ogg",
+      "encodedBodySize": 43103
+    },
+    {
+      "name": "/assets/audio/sfx/countup_loop.ogg",
+      "encodedBodySize": 59450
+    },
+    {
+      "name": "/assets/audio/sfx/countup_end.ogg",
+      "encodedBodySize": 20334
+    },
+    {
+      "name": "/assets/audio/sfx/fs_trigger.ogg",
+      "encodedBodySize": 32750
+    },
+    {
+      "name": "/assets/audio/sfx/fs_retrigger.ogg",
+      "encodedBodySize": 37136
+    },
+    {
+      "name": "/assets/audio/sfx/fs_total_win.ogg",
+      "encodedBodySize": 57415
+    },
+    {
+      "name": "/assets/audio/sfx/fs_outro_surface.ogg",
+      "encodedBodySize": 37077
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_wisp.ogg",
+      "encodedBodySize": 15711
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_1.ogg",
+      "encodedBodySize": 15821
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_2.ogg",
+      "encodedBodySize": 14680
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_3.ogg",
+      "encodedBodySize": 14164
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_4.ogg",
+      "encodedBodySize": 13706
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_5.ogg",
+      "encodedBodySize": 12928
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_6.ogg",
+      "encodedBodySize": 12361
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_7.ogg",
+      "encodedBodySize": 11261
+    },
+    {
+      "name": "/assets/audio/sfx/multiplier_up_8.ogg",
+      "encodedBodySize": 10795
+    },
+    {
+      "name": "/assets/audio/music/mus_base_loop.ogg",
+      "encodedBodySize": 1167162
+    },
+    {
+      "name": "/assets/audio/ambience/amb_underwater_loop.ogg",
+      "encodedBodySize": 284290
+    }
+  ]
+}

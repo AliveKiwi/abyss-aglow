@@ -88,7 +88,14 @@ Run the browser check separately from `npm run check`.
 npm run e2e
 ```
 
-This builds the game, starts a local preview and a test server, then closes
+To [check the initial download](docs/walkthroughs/AA-114.md) on its own, run
+`npm run e2e -- tests/browser/asset-budget.spec.ts`. The test reports the
+compressed bytes on a cold launch and again after enabling sound. Both totals
+must stay under 6,000,000 bytes. The per-request list is in
+`test-results/asset-budget-*/startup.json` until the next browser run.
+The optimized artwork ships in `public/assets/` and needs no conversion.
+
+The full suite builds the game, starts a local preview and a test server, then closes
 both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
 Space for a $0.50 Wild win. It checks the controls, amounts and
 [reel pictures](tests/browser/screens), then reloads and plays the pair

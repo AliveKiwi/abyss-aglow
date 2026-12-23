@@ -15,7 +15,7 @@
       "fit": "cover"
     },
     "logo": {
-      "file": "art/lettering/logo_wide.png",
+      "file": "art/lettering/logo_wide.webp",
       "center": [960, 78],
       "width": 600
     },
@@ -25,7 +25,7 @@
       "columns": 5,
       "rows": 3,
       "frameOffset": [-40, -40],
-      "panel": "art/reels/reel_panel.png",
+      "panel": "art/reels/reel_panel.webp",
       "frame": "art/reels/reel_frame.png"
     },
     "message": {
@@ -139,7 +139,7 @@
       "fit": "cover"
     },
     "logo": {
-      "file": "art/lettering/logo_stacked.png",
+      "file": "art/lettering/logo_stacked.webp",
       "center": [540, 200],
       "width": 520
     },
@@ -150,7 +150,7 @@
       "rows": 3,
       "frameOffset": [-36, -36],
       "frameScale": 0.9043,
-      "panel": "art/reels/reel_panel.png",
+      "panel": "art/reels/reel_panel.webp",
       "frame": "art/reels/reel_frame.png"
     },
     "message": {

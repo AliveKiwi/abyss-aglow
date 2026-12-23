@@ -1,6 +1,6 @@
 import clips from '../data/audio.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
-import { filesFor, type AudioOutput, type Sound } from './mixer'
+import { bigWinSounds, filesFor, type AudioOutput, type Sound } from './mixer'
 
 const minimumFadeMs = 8
 
@@ -16,7 +16,7 @@ export function softenLoop(samples: Float32Array, sampleRate: number) {
   }
 }
 
-/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080, AA-094, AA-107, AA-113. */
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080, AA-094, AA-107, AA-113, AA-114. */
 export function openAudio(): AudioOutput {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -89,9 +89,10 @@ export function openAudio(): AudioOutput {
     await bufferFor(id)
   }
 
-  // Decode impacts ahead of time. The dive prepares its own sound with the feature art.
+  // Prepare reel impacts on the first gesture. The dive and celebrations load their own cues.
   for (const id of Object.keys(clips) as Sound[]) {
-    if (clips[id].bus === 'sfx' && id !== 'fs_intro_dive') bufferFor(id)
+    if (id === 'fs_intro_dive' || id === 'max_win' || bigWinSounds.includes(id)) continue
+    if (clips[id].bus === 'sfx') bufferFor(id)
   }
 
   /** Created by AA-062. Modified by AA-065, AA-073, AA-078, AA-079, AA-113. */

@@ -1,8 +1,8 @@
-import { loadBaseArtwork } from './app/assets'
+import { loadBaseArtwork, loadOnce } from './app/assets'
 import { createPixiApp, mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
 import { connectVisibility } from './app/visibility'
-import { connectMixer } from './audio/mixer'
+import { bigWinSounds, connectMixer, type Sound } from './audio/mixer'
 import { openAudio } from './audio/output'
 import { createAutoplay } from './controls/autoplay'
 import { createBetControl } from './controls/bet'
@@ -43,7 +43,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107, AA-114.
 void showBalance(view, async report => {
   const session = loadSession(practiceSession)
 
@@ -79,13 +79,23 @@ void showBalance(view, async report => {
       () => createPixiApp(reels, clock, visibility, hud, overlay, intro, water))
     mounted = true
     // Keep the base game playable if a celebration image cannot load.
-    // Callback created by AA-087.
-    const winLayer = overlay.load(controls).catch(error => {
-      console.warn(error)
-      return undefined
+    // Callback created by AA-114.
+    const winLayer = loadOnce(() =>
+      // Callback created by AA-087.
+      overlay.load(controls).catch(error => {
+        console.warn(error)
+        return undefined
+      }))
+    /** Wait for the cues without letting a missing sound hide the prize. Created by AA-114. */
+    async function loadCelebration(sounds: readonly Sound[]) {
+      const [layer] = await Promise.all([winLayer(), Promise.allSettled(sounds.map(prepare))])
+      return layer
+    }
+    // Callback created by AA-073. Modified by AA-087, AA-114.
+    const bigWinReady = loadOnce(async () => {
+      const layer = await loadCelebration(bigWinSounds)
+      return layer && createBigWin(clock, play, layer)
     })
-    // Callback created by AA-073. Modified by AA-087.
-    const bigWinReady = winLayer.then(layer => layer && createBigWin(clock, play, layer))
     const bet = createBetControl({
       label: document.getElementById('bet-label')!,
       amount: document.getElementById('bet-amount')!,
@@ -118,9 +128,9 @@ void showBalance(view, async report => {
       paint: reels.paint,
       highlight: reels.highlights.show,
       counter: createWinCounter(clock, play),
-      /** Created by AA-073. Modified by AA-074. */
+      /** Created by AA-073. Modified by AA-074, AA-114. */
       async bigWin(amount, totalBet, show) {
-        const present = await bigWinReady
+        const present = await bigWinReady()
         if (present) await present(amount, totalBet, show)
         else show(amount)
       },
@@ -130,7 +140,12 @@ void showBalance(view, async report => {
       intro: { ...intro.view, musicLevel },
       outro: {
         button: document.querySelector<HTMLButtonElement>('#feature-outro')!,
-        play, musicLevel, maximum: { clock, layer: winLayer },
+        play, musicLevel,
+        maximum: {
+          clock,
+          // Callback created by AA-114.
+          load: () => loadCelebration(['max_win']),
+        },
         /** Created by AA-086. Modified by AA-088. */
         open(title, amount, caption) {
           document.getElementById('outro-title')!.textContent = title
@@ -141,11 +156,12 @@ void showBalance(view, async report => {
       },
       transition: {
         reels, clock, music, play, reduced, draw: water.draw, hud: hud.view,
-        /** Created by AA-079. Modified by AA-080, AA-082. */
+        /** Created by AA-079. Modified by AA-080, AA-082, AA-114. */
         async prepare() {
           try {
             await Promise.all([
-              water.load(), hud.load(), flight.load(), prepare('fs_intro_dive'), prepare('mus_freespins_loop'),
+              intro.prepare(), water.load(), hud.load(), flight.load(),
+              prepare('fs_intro_dive'), prepare('mus_freespins_loop'),
             ])
             return true
           } catch (error) {

@@ -16,7 +16,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
 | How does the game handle a lost reply, a refused bet, a stale session, a reload, a hidden tab or a screen rotation? | [101–109 · Recovery](AA-101.md) |
-| How do we check cue timing, all 24 named spins, phone layouts and the audio mix? | [110–113 · Device checks](AA-110.md) |
+| How do we check cue timing, all 24 named spins, phone layouts, the audio mix and download size? | [110–114 · Device checks](AA-110.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -294,6 +294,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-111 | [Cover every named spin automatically](AA-111.md) | All 24 spins matched their cues and amounts. Moving BIG from 20× to 20.25× broke only `base_win_20x` at cue 12. |
 | AA-112 | [Verify the first phone layout and comfort settings](AA-112.md) | The landscape menu hid Close and History crossed the safe edge. Both now fit. Reduce motion removed the coins and kept the $120 win. |
 | AA-113 | [Check the mix through a complete feature](AA-113.md) | Panels lowered scene music to 0.4 and Big Wins to 0.35. Both mute choices held. Only the base music and underwater ambience remained at idle. |
+| AA-114 | [Keep the first download under 6 MB](AA-114.md) | A cold launch used 2,763,070 bytes. With sound it used 4,962,075. The first free spin waited for the final lure image. |
 
 ## Find a card in Git
 

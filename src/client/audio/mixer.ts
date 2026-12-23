@@ -5,6 +5,9 @@ export type Sound = keyof typeof clips
 export type Stop = (fadeMs?: number) => void
 export type Play = (sound: Sound, fadeMs?: number) => Stop | undefined
 export type SceneTrack = 'mus_base_loop' | 'mus_freespins_loop'
+export const bigWinSounds: readonly Sound[] = [
+  'mus_bigwin_loop', 'bigwin_start', 'bigwin_tier_up', 'bigwin_end', 'coin_shower_loop',
+]
 export type AudioOutput = {
   play: Play
   musicLevel: (level: number, fadeMs?: number) => void

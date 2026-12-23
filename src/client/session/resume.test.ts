@@ -18,7 +18,7 @@ function button() {
   return Object.assign(new EventTarget(), { disabled: true, hidden: true, ariaLabel: '', dataset: {} })
 }
 
-/** Created by AA-104. Modified by AA-105, AA-106. */
+/** Created by AA-104. Modified by AA-105, AA-106, AA-114. */
 async function reopen(session = initReply) {
   const clock = createMotionClock()
   const stake = { textContent: '' }
@@ -60,7 +60,7 @@ async function reopen(session = initReply) {
   const layer = { button: button(), setTitle: vi.fn(recordBalance), draw: vi.fn(), close: vi.fn() }
   const outro = {
     button: button(), play, musicLevel: vi.fn(), open: vi.fn(recordBalance),
-    maximum: { clock, layer: Promise.resolve(layer) },
+    maximum: { clock, load: vi.fn().mockResolvedValue(layer) },
   }
   const view = {
     button: spin, keys, amount, win, message: { textContent: '' }, paint, highlight, welcome, intro, transition,

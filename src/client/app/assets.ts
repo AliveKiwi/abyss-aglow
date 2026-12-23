@@ -1,29 +1,35 @@
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
+import layout from '../data/layout.json' with { type: 'json' }
+
+/** Created by AA-114. */
+export function symbolArt(asset: string) {
+  return `/assets/art/symbols/${asset}.webp`
+}
 
 export const baseArtwork = {
-  // Callback created by AA-060.
-  ...Object.fromEntries(math.symbols.map(({ id, asset }) =>
-    [`${id}_blur`, `/assets/art/symbols/blur/${asset}_blur.png`])),
-  landscapeBackground: '/assets/art/backgrounds/bg_base_landscape.webp',
-  portraitBackground: '/assets/art/backgrounds/bg_base_portrait.webp',
-  wideLogo: '/assets/art/lettering/logo_wide.png',
-  stackedLogo: '/assets/art/lettering/logo_stacked.png',
-  panel: '/assets/art/reels/reel_panel.png',
-  frame: '/assets/art/reels/reel_frame.png',
+  // Callback created by AA-060. Modified by AA-114.
+  ...Object.fromEntries(math.symbols.flatMap(({ id, asset }) => [
+    [id, symbolArt(asset)],
+    [`${id}_blur`, symbolArt(`blur/${asset}_blur`)],
+  ])),
+  landscapeBackground: `/assets/${layout.landscape.background.file}.webp`,
+  portraitBackground: `/assets/${layout.portrait.background.file}.webp`,
+  wideLogo: `/assets/${layout.landscape.logo.file}`,
+  stackedLogo: `/assets/${layout.portrait.logo.file}`,
+  panel: `/assets/${layout.landscape.reels.panel}`,
+  frame: `/assets/${layout.landscape.reels.frame}`,
   winFrame: '/assets/art/reels/symbol_win_frame.png',
   anticipationGlow: '/assets/art/reels/reel_anticipation_glow.png',
-  WD: '/assets/art/symbols/sym_wild.png',
-  SC: '/assets/art/symbols/sym_scatter.png',
-  H1: '/assets/art/symbols/sym_h1_octopus.png',
-  H2: '/assets/art/symbols/sym_h2_jellyfish.png',
-  H3: '/assets/art/symbols/sym_h3_turtle.png',
-  H4: '/assets/art/symbols/sym_h4_seahorse.png',
-  A: '/assets/art/symbols/sym_l1_a.png',
-  K: '/assets/art/symbols/sym_l2_k.png',
-  Q: '/assets/art/symbols/sym_l3_q.png',
-  J: '/assets/art/symbols/sym_l4_j.png',
-  TEN: '/assets/art/symbols/sym_l5_10.png',
 } as const
+
+/** Start on first use and share the result across rounds. Created by AA-114. */
+export function loadOnce<T>(load: () => Promise<T>) {
+  let ready: Promise<T> | undefined
+  /** Created by AA-114. */
+  return function prepare() {
+    return ready ??= load()
+  }
+}
 
 /** Created by AA-049. */
 async function loadTextures(

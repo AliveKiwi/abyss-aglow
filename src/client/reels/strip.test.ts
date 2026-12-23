@@ -45,10 +45,10 @@ test('free strips wrap at their own length', async () => {
   expect(strip.sprites[1].texture.label).toBe(symbols[0])
 })
 
-// Created by AA-060.
+// Created by AA-060. Modified by AA-114.
 test('all eleven blurred pictures come from the local game', () => {
   for (const { id, asset } of math.symbols) {
-    const path = `/assets/art/symbols/blur/${asset}_blur.png`
+    const path = `/assets/art/symbols/blur/${asset}_blur.webp`
     expect(baseArtwork).toHaveProperty(`${id}_blur`, path)
     expect(hasPublicFile(path)).toBe(true)
   }

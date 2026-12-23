@@ -762,19 +762,21 @@ for (const { round, scenario, count, format } of [
   { round: 4, scenario: 'free_five_wilds_line', count: 3, format: 'ogg' },
   { round: 5, scenario: 'free_retrigger_5', count: 7, format: 'm4a' },
 ] as const) {
-  // Created by AA-087. Modified by AA-105.
+  // Created by AA-087. Modified by AA-105, AA-114.
   test(`capped round ${round} holds EPIC once before the summary`, async ({ page }) => {
     const sounds = await watchTrigger(page, true)
     const spins = await serveFeature(page, withCapPending(round), scenario)
     // Callback created by AA-087.
     if (format === 'm4a') await page.route('**/max_win.ogg', route => route.fulfill({ status: 404 }))
-    // Callback created by AA-087. Modified by AA-105.
+    let cue: Route | undefined
+    // Callback created by AA-114.
+    await page.route('**/max_win.' + format, route => { cue = route })
+    // Callback created by AA-087. Modified by AA-105, AA-114.
     await withFreshGame([], async url => {
       await page.goto(url)
-      const clip = page.waitForResponse(new URL('/assets/audio/sfx/max_win.' + format, url).href)
       await acceptWelcome(page)
       await expect(page.locator('#free-spins-count')).toHaveText((count - 1) + '/10')
-      expect((await clip).ok()).toBe(true)
+      expect(cue).toBeUndefined()
       const last = page.waitForResponse('**/api/freespin')
       await page.clock.fastForward(450)
       await (await last).finished()
@@ -788,6 +790,14 @@ for (const { round, scenario, count, format } of [
       await page.clock.fastForward(1_200)
       await page.clock.fastForward(1_600)
       await expect(page.locator('#win-amount')).toHaveText('$5,000.00')
+      // The three seconds of EPIC belong to the player, even if the cue is slow.
+      // Callback created by AA-114.
+      await expect.poll(() => Boolean(cue)).toBe(true)
+      await page.clock.fastForward(3_000)
+      await expect(summary).toBeHidden()
+      const clip = page.waitForResponse(new URL('/assets/audio/sfx/max_win.' + format, url).href)
+      await cue!.continue()
+      expect((await clip).ok()).toBe(true)
       await expect.poll(sounds).toContain('max_win')
       await expect(page.locator('#big-win-skip')).toBeHidden()
       await page.clock.fastForward(1_000)

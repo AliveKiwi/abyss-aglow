@@ -9,7 +9,7 @@ import { createMotionClock } from '../motion/clock'
 import { createPresentation } from '../round/present'
 import { createWinCounter } from '../wins/counter'
 
-// Created by AA-087. Modified by AA-105.
+// Created by AA-087. Modified by AA-105, AA-114.
 test.each([
   { round: 4, scenario: 'free_five_wilds_line', previous: '$3,058.50', count: 3, multiplier: 'x16' },
   { round: 5, scenario: 'free_retrigger_5', previous: '$4,495.75', count: 7, multiplier: 'x15' },
@@ -29,7 +29,8 @@ test.each([
   const bigWin = vi.fn()
   const hud = { show: vi.fn(), hide: vi.fn(), betweenSpins: vi.fn() }
   const layer = { setTitle: vi.fn(), draw: vi.fn(), close: vi.fn() }
-  const outro = { open: vi.fn(), play, musicLevel: vi.fn(), maximum: { clock, layer: Promise.resolve(layer) } }
+  const load = vi.fn().mockResolvedValue(layer)
+  const outro = { open: vi.fn(), play, musicLevel: vi.fn(), maximum: { clock, load } }
   const win = { textContent: '' }
   const messages: string[] = []
   const message = {
@@ -62,6 +63,7 @@ test.each([
   expect(messages.at(-1)).toBe('MAXIMUM WIN REACHED')
   expect(reels.highlights.winners.renderLayerChildren.length).toBeGreaterThanOrEqual(5)
   expect(win.textContent).toBe(previous)
+  expect(load).not.toHaveBeenCalled()
   clock.advance(1_200)
   await Promise.resolve()
   clock.advance(1_599)
@@ -71,6 +73,7 @@ test.each([
   await Promise.resolve()
   expect(win.textContent).toBe('$5,000.00')
   expect(play).toHaveBeenCalledWith('max_win')
+  expect(load).toHaveBeenCalledOnce()
   expect(layer.setTitle).toHaveBeenCalledExactlyOnceWith('epic', 0)
   expect(layer.draw).toHaveBeenLastCalledWith('$5,000.00', 0, 1)
   clock.advance(2_999)

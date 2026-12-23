@@ -1,6 +1,7 @@
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { RoundSummary } from '../../protocol/history'
 import type { InitReply } from '../../protocol/init'
+import { symbolArt } from '../app/assets'
 import type { Play } from '../audio/mixer'
 import strings from '../data/strings.en.json' with { type: 'json' }
 import { hudValues } from '../deep-dive/hud'
@@ -11,7 +12,7 @@ import { loadHistory, playReplay } from './history'
 
 const { ui } = strings
 
-/** Created by AA-100. Modified by AA-103. */
+/** Created by AA-100. Modified by AA-103, AA-114. */
 export function connectHistory(
   panel: HTMLDialogElement, clock: ReturnType<typeof createMotionClock>,
   { sessionId, currency, settings }: InitReply, play: Play, expire: () => void,
@@ -66,7 +67,7 @@ export function connectHistory(
     }
   }
 
-  /** Created by AA-100. Modified by AA-103. */
+  /** Created by AA-100. Modified by AA-103, AA-114. */
   async function read(roundId?: string) {
     const current = ++visit
     replay?.close()
@@ -91,14 +92,14 @@ export function connectHistory(
       panel.querySelector('#replay-bet')!.textContent = format(data.steps[0].round.totalBet)
       replay = playReplay(clock, data.steps, { currency, settings }, {
         win, message,
-        /** Created by AA-100. */
+        /** Created by AA-100. Modified by AA-114. */
         paint(window) {
           for (const [i, image] of images.entries()) {
             const id = window[i % math.grid.reels][Math.floor(i / math.grid.reels)]
             // Callback created by AA-100.
             const symbol = math.symbols.find(item => item.id === id)!
             image.alt = symbol.name
-            image.src = `/assets/art/symbols/${symbol.asset}.png`
+            image.src = symbolArt(symbol.asset)
           }
         },
         /** Created by AA-100. */
