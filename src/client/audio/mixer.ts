@@ -10,6 +10,7 @@ export type AudioOutput = {
   musicLevel: (level: number) => void
   prepare: (sound: Sound) => Promise<void>
   setMuted: (muted: boolean) => void
+  setPaused?: (paused: boolean) => void
   setMusicMuted?: (muted: boolean) => void
 }
 
@@ -18,9 +19,10 @@ export function filesFor(clip: typeof clips[Sound], ogg: boolean) {
   return ogg ? [clip.ogg, clip.m4a] : [clip.m4a]
 }
 
-/** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094. */
+/** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107. */
 export function connectMixer(input: EventTarget, open: () => AudioOutput) {
   let output: AudioOutput | undefined
+  let paused = false
   let masterMuted = false
   let musicMuted = false
   let stopMusic: Stop | undefined
@@ -35,12 +37,13 @@ export function connectMixer(input: EventTarget, open: () => AudioOutput) {
     stopMusic = output?.play(track, fadeMs)
   }
 
-  /** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094. */
+  /** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107. */
   function unlock() {
     if (output) return
     output = open()
     if (masterMuted) output.setMuted(true)
     if (musicMuted) output.setMusicMuted?.(true)
+    output.setPaused?.(paused)
     for (const event of gestures) input.removeEventListener(event, unlock, true)
     music(scene, presentation.audio.musicFade)
     output.play('amb_underwater_loop', 0)
@@ -49,6 +52,11 @@ export function connectMixer(input: EventTarget, open: () => AudioOutput) {
   for (const event of gestures) input.addEventListener(event, unlock, true)
   return {
     music,
+    /** Created by AA-107. */
+    setPaused(value: boolean) {
+      paused = value
+      output?.setPaused?.(value)
+    },
     // Callback created by AA-080. Modified by AA-094.
     setMuted(muted: boolean) {
       masterMuted = muted

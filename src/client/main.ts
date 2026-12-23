@@ -1,6 +1,7 @@
 import { loadBaseArtwork } from './app/assets'
 import { createPixiApp, mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
+import { connectVisibility } from './app/visibility'
 import { connectMixer } from './audio/mixer'
 import { openAudio } from './audio/output'
 import { createAutoplay } from './controls/autoplay'
@@ -31,8 +32,10 @@ import { createWinCounter } from './wins/counter'
 
 document.title = getGameTitle()
 const mixer = connectMixer(document, openAudio)
+const visibility = connectVisibility(document, mixer)
 const { play, musicLevel, music, prepare } = mixer
 const preferences = createPreferences(mixer)
+let mounted = false
 
 const view = {
   label: document.getElementById('balance-label')!,
@@ -40,7 +43,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107.
 void showBalance(view, async report => {
   const session = loadSession(practiceSession)
 
@@ -71,8 +74,10 @@ void showBalance(view, async report => {
         return { status: 'error', message: strings.errors.artwork }
       }
     }
-    // Callback created by AA-051. Modified by AA-059, AA-073, AA-078, AA-079, AA-080.
-    await mountStage(document.getElementById('stage')!, () => createPixiApp(reels, clock, hud, overlay, intro, water))
+    await mountStage(document.getElementById('stage')!,
+      // Callback created by AA-051. Modified by AA-059, AA-073, AA-078, AA-079, AA-080, AA-107.
+      () => createPixiApp(reels, clock, visibility, hud, overlay, intro, water))
+    mounted = true
     // Keep the base game playable if a celebration image cannot load.
     // Callback created by AA-087.
     const winLayer = overlay.load(controls).catch(error => {
@@ -96,6 +101,7 @@ void showBalance(view, async report => {
     connectPreferences(controls, preferences)
     const info = connectInfo(controls, bet, createMoneyFormatter(result.session.currency))
     const presentation = connectSpin({
+      visibility,
       autoplay: createAutoplay(clock, result.session.settings.autoplayAllowed, { root: controls, currency: result.session.currency }),
       menu: createMenu(menuButton, panel, info),
       turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
@@ -155,4 +161,8 @@ void showBalance(view, async report => {
     connectHistory(panel, clock, result.session, play, presentation.expire)
   }
   return result
+// A failed startup has no stage to release the visibility listener.
+// Callback created by AA-107.
+}).finally(() => {
+  if (!mounted) visibility.dispose()
 })

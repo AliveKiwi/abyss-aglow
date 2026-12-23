@@ -3,10 +3,10 @@ import { targetSize } from '../controls/button'
 import ui from '../data/ui.json' with { type: 'json' }
 import designs from '../data/layout.json' with { type: 'json' }
 import { createMotionClock } from '../motion/clock'
-import { connectMotionClock } from '../motion/ticker'
 import { createReelFrame } from '../reels/frame'
 import { createReelWindow, type ReelWindow } from '../reels/window'
 import { fitLayout } from './layout'
+import { connectVisibility } from './visibility'
 
 type StageHost = Pick<HTMLElement, 'append'>
 type StageApp = Pick<Application, 'canvas' | 'start' | 'destroy'>
@@ -51,9 +51,10 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078. */
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107. */
 export async function createPixiApp(
-  view?: ReelWindow, clock = createMotionClock(), ...overlays: Overlay[]
+  view?: ReelWindow, clock = createMotionClock(), visibility?: ReturnType<typeof connectVisibility>,
+  ...overlays: Overlay[]
 ) {
   const { Application, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
@@ -86,11 +87,12 @@ export async function createPixiApp(
 
   resize()
   app.renderer.on('resize', resize)
-  connectMotionClock(app, clock)
+  const page = visibility ?? connectVisibility(document)
+  page.attach(app, clock)
   return app
 }
 
-/** Created by AA-047. Modified by AA-048. */
+/** Created by AA-047. Modified by AA-048, AA-107. */
 export async function mountStage(host: StageHost, create: () => Promise<StageApp> = createPixiApp) {
   mounts.get(host)?.()
   let app: StageApp | undefined
@@ -108,7 +110,8 @@ export async function mountStage(host: StageHost, create: () => Promise<StageApp
     app = await create()
     if (mounts.get(host) === dispose) {
       host.append(app.canvas)
-      app.start()
+      // A stage mounted in a hidden tab starts when the page becomes visible.
+      if (!app.canvas.ownerDocument?.hidden) app.start()
     } else {
       dispose()
     }

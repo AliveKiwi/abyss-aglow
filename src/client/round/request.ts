@@ -1,6 +1,7 @@
 import { bindButton } from '../controls/button'
 import type { InitReply } from '../../protocol/init'
 import type { FreeSpinRequest, SpinReply, SpinRequest } from '../../protocol/spin'
+import type { connectVisibility } from '../app/visibility'
 import type { createBetControl } from '../controls/bet'
 import type { createMenu } from '../controls/menu'
 import type { createTurbo } from '../controls/turbo'
@@ -12,6 +13,7 @@ import { postRound } from '../session/retry'
 import { createPresentation, type Phase, type ResultView } from './present'
 
 export type SpinView = ResultView & {
+  visibility?: Pick<ReturnType<typeof connectVisibility>, 'hidden' | 'whenVisible'>
   menu?: ReturnType<typeof createMenu>
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel' | 'dataset'>
   keys: EventTarget
@@ -47,7 +49,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097, AA-102, AA-103. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097, AA-102, AA-103, AA-107. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -56,6 +58,7 @@ export function connectSpin(
 ) {
   let lastTap = -Infinity
   let pressedSkip = false
+  const { visibility } = view
   const canStop = !!view.motion && timings.reels.slamStop.enabled && session.settings.slamStopAllowed
 
   /** Created by AA-067. Modified by AA-071. */
@@ -78,9 +81,9 @@ export function connectSpin(
 
   const presentation = createPresentation(view, session, lock, requestTurn, request, bet.restore)
 
-  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-091, AA-096. */
+  /** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-091, AA-096, AA-107. */
   function spin(tap?: Event) {
-    if (view.menu?.open || view.autoplay?.open) return
+    if (visibility?.hidden || view.menu?.open || view.autoplay?.open) return
     // A press on Skip can end after the button has already changed back to Spin.
     const heldSkip = pressedSkip && tap && (tap as MouseEvent).detail > 0
     if (tap) pressedSkip = false
@@ -103,8 +106,9 @@ export function connectSpin(
     if (pay() && tap) lastTap = tap.timeStamp
   }
 
-  /** Created by AA-096. */
+  /** Created by AA-096. Modified by AA-107. */
   function pay() {
+    if (visibility?.hidden) return false
     const { lineBet, totalBet } = bet
     if (view.menu?.open || view.autoplay?.open || !presentation.begin(totalBet)) return false
     void requestTurn({ lineBet })
@@ -116,7 +120,7 @@ export function connectSpin(
     else view.autoplay?.update(presentation.phase)
   })
 
-  /** Created by AA-081. Modified by AA-102, AA-103. */
+  /** Created by AA-081. Modified by AA-102, AA-103, AA-107. */
   async function requestTurn(turn: Turn) {
     try {
       view.motion?.start({
@@ -125,10 +129,13 @@ export function connectSpin(
       })
       if (canStop) setAction('stop', false)
       const reply = await postSpin(session.sessionId, turn, request)
+      // finish() can land a late reel immediately, even with the ticker stopped.
+      if (visibility?.hidden && !await visibility.whenVisible()) return
       if (view.motion && !('error' in reply)) await view.motion.finish(reply.spin)
       view.motion?.cancel()
       await presentation.present(reply)
     } catch {
+      if (visibility?.hidden && !await visibility.whenVisible()) return
       view.motion?.cancel()
       presentation.fail()
     }

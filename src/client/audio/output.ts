@@ -2,7 +2,7 @@ import clips from '../data/audio.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import { filesFor, type AudioOutput, type Sound } from './mixer'
 
-/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080, AA-094. */
+/** Created by AA-062. Modified by AA-063, AA-065, AA-073, AA-078, AA-079, AA-080, AA-094, AA-107. */
 export function openAudio(): AudioOutput {
   const context = new AudioContext()
   const ogg = Boolean(new Audio().canPlayType('audio/ogg; codecs="vorbis"'))
@@ -26,14 +26,11 @@ export function openAudio(): AudioOutput {
     if (durationMs) gain.linearRampToValueAtTime(target, now + durationMs / 1000)
   }
 
-  /** Created by AA-062. */
-  function visibility() {
-    const update = document.hidden ? context.suspend() : context.resume()
+  /** Created by AA-062. Modified by AA-107. */
+  function setPaused(paused: boolean) {
+    const update = paused ? context.suspend() : context.resume()
     void update.catch(console.warn)
   }
-
-  document.addEventListener('visibilitychange', visibility)
-  visibility()
 
   /** Created by AA-062. */
   async function load(id: Sound) {
@@ -122,5 +119,5 @@ export function openAudio(): AudioOutput {
     buses.music.gain.setValueAtTime(muted ? 0 : 1, context.currentTime)
   }
 
-  return { play, musicLevel, prepare, setMuted, setMusicMuted }
+  return { play, musicLevel, prepare, setMuted, setMusicMuted, setPaused }
 }
