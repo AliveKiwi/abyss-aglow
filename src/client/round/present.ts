@@ -19,6 +19,7 @@ import type { ReelWindow } from '../reels/window'
 import { canRestore, sessionAction } from '../session/errors'
 import { loadSession, practiceSession } from '../session/load'
 import { createMoneyFormatter } from '../session/money'
+import { resumeRoute } from '../session/resume'
 import type { createBigWin } from '../wins/big-win'
 import type { BigWinTitle } from '../wins/big-win-tiers'
 import type { createWinCounter } from '../wins/counter'
@@ -38,6 +39,7 @@ export type ResultView = {
   counter?: ReturnType<typeof createWinCounter>
   bigWin?: ReturnType<typeof createBigWin>
   trigger?: TriggerView
+  welcome?: () => Promise<void>
   intro?: IntroView
   outro?: OutroView
   transition?: TransitionView
@@ -87,7 +89,7 @@ export function createResultDisplay(view: ResultDisplay, { currency, settings }:
   return { open, resultMessage, showWin, format }
 }
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102, AA-103. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102, AA-103, AA-104. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
   request: typeof fetch = fetch, restoreBet?: (lineBet?: number) => void,
@@ -183,7 +185,28 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-103. */
+  /** Created by AA-104. */
+  async function resumeTrigger(round: Round) {
+    const { welcome, intro, transition } = view
+    if (!welcome || !intro || !transition || !round.freeSpins) {
+      view.message.textContent = strings.errors.artwork
+      return enter('blocked')
+    }
+    enter('presenting')
+    try {
+      changeScene(transition, 'base')
+      await welcome()
+      const ready = transition.prepare()
+      await showIntro(transition.clock, intro, round.freeSpins.awarded)
+      if (!await ready) return fail(strings.errors.artwork)
+      await playTransition(transition, round.freeSpins)
+      readyForNextSpin(round, resultMessage(round, confirmed.win))
+    } catch {
+      fail(strings.errors.artwork)
+    }
+  }
+
+  /** Created by AA-103. Modified by AA-104. */
   function restore({ balance, round }: InitReply) {
     const latest = round?.spins.at(-1)
     confirmed = { balance, win: round?.totalWin ?? 0, cells: latest ? winningCells(latest) : new Set() }
@@ -193,9 +216,11 @@ export function createPresentation(
       view.paint(latest.window)
       view.highlight(confirmed.cells)
     }
-    if (!round) return enter('idle')
-    if (view.transition && round.freeSpins) changeScene(view.transition, round.freeSpins)
-    readyForNextSpin(round, resultMessage(round, confirmed.win))
+    const route = resumeRoute(round)
+    if (route.stage === 'idle') return enter('idle')
+    if (route.stage === 'trigger') return void resumeTrigger(route.round)
+    if (view.transition && route.round.freeSpins) changeScene(view.transition, route.round.freeSpins)
+    readyForNextSpin(route.round, resultMessage(route.round, confirmed.win))
   }
 
   /** Created by AA-103. */
@@ -203,7 +228,7 @@ export function createPresentation(
     fail(strings.errors.sessionExpired)
   }
 
-  /** Created by AA-103. */
+  /** Created by AA-103. Modified by AA-104. */
   async function refresh(rejected: Round | null) {
     // A saved free spin can advance to a summary. Neither step can refresh itself indefinitely.
     if (rejected) {
@@ -216,7 +241,9 @@ export function createPresentation(
     if (loaded.status === 'error') return fail(loaded.message)
     const saved = loaded.session
     if (!canRestore(session.sessionId, saved, rejected)) return fail()
-    if (saved.round && view.transition && !await view.transition.prepare()) return fail(strings.errors.artwork)
+    if (resumeRoute(saved.round).scene === 'freeSpins' && view.transition && !await view.transition.prepare()) {
+      return fail(strings.errors.artwork)
+    }
     restoreBet?.(saved.round?.lineBet)
     view.amount.textContent = format(saved.balance)
     view.message.textContent = ''

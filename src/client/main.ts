@@ -24,6 +24,7 @@ import { connectSpin } from './round/request'
 import { showBalance } from './session/balance'
 import { createMoneyFormatter } from './session/money'
 import { loadSession, practiceSession } from './session/load'
+import { createWelcome, resumeRoute } from './session/resume'
 import { createBigWin } from './wins/big-win'
 import { createBigWinLayer } from './wins/big-win-view'
 import { createWinCounter } from './wins/counter'
@@ -39,7 +40,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104.
 void showBalance(view, async report => {
   const session = loadSession(practiceSession)
 
@@ -62,8 +63,7 @@ void showBalance(view, async report => {
     const hud = await createHudLayer(clock, createHudControls(controls))
     const flight = await createLureFlight(hud.lures)
     const motion = createReelMotion(clock, reels, { play, reduced })
-    const saved = result.session.round
-    if (saved?.freeSpins) {
+    if (resumeRoute(result.session.round).scene === 'freeSpins') {
       try {
         await Promise.all([water.load(), hud.load(), flight.load()])
       } catch (error) {
@@ -120,6 +120,7 @@ void showBalance(view, async report => {
       },
       cycle: { clock, reels, play },
       trigger: { clock, play, highlights: reels.highlights },
+      welcome: createWelcome(controls.querySelector<HTMLDialogElement>('#welcome')!),
       intro: { ...intro.view, musicLevel },
       outro: {
         button: document.querySelector<HTMLButtonElement>('#feature-outro')!,

@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import { playFeatureTurn, startFeature } from '../../../tests/fixtures/saved-feature'
@@ -10,7 +11,7 @@ import { createReelMotion } from '../reels/start'
 import { connectSpin } from '../round/request'
 import { playCollect } from './collect'
 
-/** Created by AA-082. Modified by AA-083, AA-102, AA-103. */
+/** Created by AA-082. Modified by AA-083, AA-102, AA-103, AA-104. */
 async function setup(orientation: Orientation = 'landscape', scenario = 'free_wild_no_win', multiplier = 1) {
   const session = startFeature('base_trigger_4')
   session.round!.freeSpins!.multiplier = multiplier
@@ -43,12 +44,14 @@ async function setup(orientation: Orientation = 'landscape', scenario = 'free_wi
     const { requestId } = JSON.parse(String(init?.body))
     return Response.json({ ...result, requestId })
   })
+  const entry = featureEntry(clock, play, hud)
   const presentation = connectSpin({
     button, keys: new EventTarget(), motion, win, message: { textContent: '' }, amount: { textContent: '' },
     paint: reels.paint, highlight: reels.highlights.show, collect, showLines, bigWin,
     counter: { count, announce: vi.fn(), skip: vi.fn() },
-    transition: { clock, play, reels: { selectScene: vi.fn() }, hud, prepare: vi.fn(), draw: vi.fn(), music: vi.fn() },
+    ...entry.view,
   }, session, { lineBet: 5, totalBet: 100, setLocked: vi.fn(), restore: vi.fn() }, request)
+  await entry.finish()
   clock.advance(450)
   // Callback created by AA-082.
   await vi.waitFor(() => expect(finish).toHaveBeenCalledOnce())

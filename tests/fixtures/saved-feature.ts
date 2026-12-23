@@ -5,13 +5,13 @@ import { freeDraw } from './free-spin'
 import { initReply } from './init'
 import vectors from './test-vectors.json' with { type: 'json' }
 
-/** Created by AA-081. */
-export function startFeature(scenario: string) {
+/** Created by AA-081. Modified by AA-104. */
+export function startFeature(scenario: string, lineBet = 5) {
   const session = structuredClone(initReply)
   const stops = baseStops(scenario)
   let reel = 0
   // Callback created by AA-080.
-  const trigger = playPaidSpin(session, 5, () => stops[reel++])
+  const trigger = playPaidSpin(session, lineBet, () => stops[reel++])
   if ('error' in trigger) throw new Error(trigger.error.message)
   if (!session.round) throw new Error('Expected a free-spin award')
   return session

@@ -1,11 +1,12 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import { playFeatureTurn, startFeature } from '../../../tests/fixtures/saved-feature'
 import { createMotionClock } from '../motion/clock'
 import { createPresentation } from '../round/present'
 import { createWinCounter } from '../wins/counter'
 
-/** Created by AA-084. */
+/** Created by AA-084. Modified by AA-104. */
 async function setup(scenario: string, previous: string[] = []) {
   const session = startFeature('base_trigger_3')
   const id = session.round!.id
@@ -23,15 +24,17 @@ async function setup(scenario: string, previous: string[] = []) {
   const showLines = vi.spyOn(reels.lines, 'show')
   const bigWin = vi.fn()
   const request = vi.fn()
+  const entry = featureEntry(clock, play, hud)
   const presenter = createPresentation({
     win, message, amount, paint: reels.paint, highlight: reels.highlights.show, counter, bigWin,
     // Callback created by AA-084.
     showLines: (lines, cells) => reels.lines.show(clock, lines, cells),
-    transition: { clock, play, hud, music: vi.fn(), prepare: vi.fn(), draw: vi.fn(), reels: { selectScene: vi.fn() } },
+    ...entry.view,
     collect: {
       clock, play, cells: reels.cells, draw: vi.fn(), meter: { x: 192, y: 470 }, bump: vi.fn(), whenLanded: vi.fn(),
     },
   }, session, vi.fn(), request)
+  await entry.finish()
   clock.advance(450)
   expect(request).toHaveBeenCalledOnce()
   // Start at the end of all landing motions. The server already knows the result.

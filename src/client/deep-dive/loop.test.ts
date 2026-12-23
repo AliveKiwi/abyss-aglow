@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { featureEntry } from '../../../tests/fixtures/feature-entry'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import { playFeatureTurn, startFeature, withOneFreeSpinLeft } from '../../../tests/fixtures/saved-feature'
 import type { FreeSpinRequest } from '../../protocol/spin'
@@ -6,7 +7,7 @@ import { createMotionClock } from '../motion/clock'
 import { createReelMotion } from '../reels/start'
 import { connectSpin } from '../round/request'
 
-/** Created by AA-081. Modified by AA-102, AA-103. */
+/** Created by AA-081. Modified by AA-102, AA-103, AA-104. */
 async function setup(session = startFeature('base_trigger_4')) {
   const server = structuredClone(session)
   const clock = createMotionClock()
@@ -30,15 +31,15 @@ async function setup(session = startFeature('base_trigger_4')) {
     // Callback created by AA-081.
     return new Promise(resolve => { release = resolve })
   })
+  const entry = featureEntry(clock, play, hud)
   const presentation = connectSpin({
     button, keys, motion, win, message, amount, paint, highlight: reels.highlights.show,
-    transition: {
-      clock, play, reels: { selectScene: vi.fn() }, hud, prepare: vi.fn(), draw: vi.fn(), music: vi.fn(),
-    },
+    ...entry.view,
     cycle: { clock, reels, play },
     // Callback created by AA-081.
     showLines: (lines, winners) => reels.lines.show(clock, lines, winners),
   }, session, bet, request)
+  await entry.finish()
 
   /** Created by AA-081. */
   function sent(): FreeSpinRequest {
