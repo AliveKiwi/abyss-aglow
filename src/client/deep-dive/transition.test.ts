@@ -75,7 +75,7 @@ async function setup() {
 const base = ['landscapeBackground', 'base', ['TEN', 'TEN', 'A', 'WD', 'K'], 'mus_base_loop']
 const deep = ['freeLandscape', 'freeSpins', ['K', 'Q', 'TEN', 'A', 'WD'], 'mus_freespins_loop']
 
-// Created by AA-079.
+// Created by AA-079. Modified by AA-108.
 test('the last-reel trigger changes sea, five strips and music together under cover at 800 ms', async () => {
   const { ready, loaded, clock, draw, music, scene, checkResult, arrange, done, presenter } = await setup()
   loaded(true)
@@ -90,6 +90,10 @@ test('the last-reel trigger changes sea, five strips and music together under co
   expect(presenter.begin(100)).toBe(false)
   arrange('portrait')
   expect(scene()[0]).toBe('freePortrait')
+  draw.mockClear()
+  clock.reproject()
+  expect(draw).toHaveBeenCalledExactlyOnceWith(1, 800 / 1_800)
+  expect(music).toHaveBeenCalledOnce()
   clock.advance(999)
   expect(presenter.phase).toBe('presenting')
   clock.advance(1)

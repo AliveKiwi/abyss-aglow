@@ -189,3 +189,31 @@ test('the coin sound loops at the supplied level in both formats', () => {
   })
   for (const format of ['ogg', 'm4a'] as const) expect(hasPublicFile(clips.coin_shower_loop[format])).toBe(true)
 })
+
+// Created by AA-108.
+test('a turn repositions the same coins without changing their age or emitting more', () => {
+  const field = coinField(1_080)
+  const shower = startCoinShower(field, vi.fn())
+  shower.advanceTo(800, 'big')
+  const coins = live(field)
+  const { y, texture } = coins[0]
+  expect(coins[0].x).toBe(960)
+  field.width = 1_080
+  field.height = 1_920
+  shower.reproject()
+  expect(coins[0].x).toBe(540)
+  expect(coins[0].y).toBe(y)
+  expect(coins[0].texture).toBe(texture)
+  field.height = 300
+  shower.reproject()
+  expect(coins[0].visible).toBe(false)
+  field.height = 1_080
+  field.width = 1_920
+  shower.reproject()
+  expect(coins[0].visible).toBe(true)
+  expect(coins[0].x).toBe(960)
+  expect(field.create).toHaveBeenCalledTimes(coins.length)
+  shower.stop()
+  shower.reproject()
+  expect(field.layer.children).toHaveLength(0)
+})

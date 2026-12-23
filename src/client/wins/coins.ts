@@ -37,7 +37,7 @@ function visualRandom() {
   }
 }
 
-/** Created by AA-076. Modified by AA-095. */
+/** Created by AA-076. Modified by AA-095, AA-108. */
 export function startCoinShower(field: CoinField, play: Play) {
   const random = field.random ?? visualRandom()
   const active: Coin[] = []
@@ -58,7 +58,7 @@ export function startCoinShower(field: CoinField, play: Play) {
     return Math.max(0.12, Math.min(1, distance / 100))
   }
 
-  /** Created by AA-076. */
+  /** Created by AA-076. Modified by AA-108. */
   function draw(coin: Coin) {
     const age = (elapsed - coin.born) / 1000
     const x = coin.x * field.width + coin.drift * age
@@ -66,7 +66,6 @@ export function startCoinShower(field: CoinField, play: Play) {
     const { sprite, radius } = coin
     if (y - radius > field.height || x + radius < 0 || x - radius > field.width) {
       sprite.visible = false
-      spare.push(sprite)
       return false
     }
     const frame = (coin.frame + Math.floor(age * framesPerSecond)) % field.frames.length
@@ -78,7 +77,13 @@ export function startCoinShower(field: CoinField, play: Play) {
     return true
   }
 
-  /** Created by AA-076. Modified by AA-095. */
+  /** Created by AA-108. */
+  function reproject() {
+    // A turn can temporarily put a coin outside the viewport. Only a tick can recycle it.
+    for (const coin of active) draw(coin)
+  }
+
+  /** Created by AA-076. Modified by AA-095, AA-108. */
   function advanceTo(time: number, tier: BigWinTitle) {
     if (stopped || time <= elapsed) return
     if (field.reduced?.active) {
@@ -94,7 +99,9 @@ export function startCoinShower(field: CoinField, play: Play) {
     remainder = budget % 1000
     elapsed = time
     for (let i = active.length - 1; i >= 0; i--) {
-      if (!draw(active[i])) active.splice(i, 1)
+      if (draw(active[i])) continue
+      spare.push(active[i].sprite)
+      active.splice(i, 1)
     }
     // Spread births across a slow frame. Never replay an unlimited backlog.
     for (let i = Math.min(count, maxLive) - 1; i >= 0 && active.length < maxLive; i--) {
@@ -111,7 +118,7 @@ export function startCoinShower(field: CoinField, play: Play) {
       if (draw(coin)) {
         sprite.setSize(coin.radius * 2)
         active.push(coin)
-      }
+      } else spare.push(sprite)
     }
   }
 
@@ -125,5 +132,5 @@ export function startCoinShower(field: CoinField, play: Play) {
     active.length = spare.length = 0
   }
 
-  return { advanceTo, stop }
+  return { advanceTo, stop, reproject }
 }

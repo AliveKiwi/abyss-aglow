@@ -51,7 +51,7 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107. */
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107, AA-108. */
 export async function createPixiApp(
   view?: ReelWindow, clock = createMotionClock(), visibility?: ReturnType<typeof connectVisibility>,
   ...overlays: Overlay[]
@@ -66,7 +66,7 @@ export async function createPixiApp(
   for (const overlay of overlays) app.stage.addChild(overlay.layer)
   const arrangeFrame = await createReelFrame(background, game, reels)
 
-  /** Created by AA-048. Modified by AA-050, AA-051, AA-052, AA-073, AA-078. */
+  /** Created by AA-048. Modified by AA-050, AA-051, AA-052, AA-073, AA-078, AA-108. */
   function resize() {
     const style = getComputedStyle(document.documentElement)
     const layout = fitLayout(app.screen.width, app.screen.height, {
@@ -83,6 +83,7 @@ export async function createPixiApp(
     reels.arrange(layout.orientation)
     for (const overlay of overlays) overlay.arrange(layout, app.screen)
     positionControls(layout)
+    clock.reproject()
   }
 
   resize()

@@ -90,7 +90,7 @@ function planCollection(cells: CollectView['cells'], spin: CollectSpin) {
   return { flights, cues }
 }
 
-/** Created by AA-082. Modified by AA-083, AA-084. */
+/** Created by AA-082. Modified by AA-083, AA-084, AA-108. */
 export async function playCollect(view: CollectView, spin: CollectSpin, show: (multiplier: number) => void) {
   if (!spin.wildPositions.length) return
   const landing = view.whenLanded()
@@ -99,9 +99,25 @@ export async function playCollect(view: CollectView, spin: CollectSpin, show: (m
   const { flights, cues } = planCollection(view.cells, spin)
   let elapsed = 0
   let nextCue = 0
-  // Callback created by AA-082. Modified by AA-083, AA-084.
+
+  /** Created by AA-108. */
+  function drawFlights(previous = elapsed) {
+    for (const [index, { sprite, rotation, delay }] of flights.entries()) {
+      const age = elapsed - delay
+      if (age < 0 || previous >= delay + durationMs) continue
+      if (age < release) {
+        sprite.rotation = rotation - 0.09 * Math.sin(Math.PI * age / release)
+        continue
+      }
+      sprite.rotation = rotation
+      // Read both ends again when the phone turns, preserving the same elapsed time.
+      view.draw(age < durationMs ? flightFrame(lurePoint(sprite), view.meter, age) : null, index)
+    }
+  }
+
+  // Callback created by AA-082. Modified by AA-083, AA-084, AA-108.
   await new Promise<void>(resolve => {
-    // Callback created by AA-082. Modified by AA-083, AA-084.
+    // Callback created by AA-082. Modified by AA-083, AA-084, AA-108.
     const detach = view.clock.onFrame(delta => {
       const previous = elapsed
       elapsed += delta
@@ -116,18 +132,8 @@ export async function playCollect(view: CollectView, spin: CollectSpin, show: (m
           if (nextCue === cues.length) resolve()
         }
       }
-      for (const [index, { sprite, rotation, delay }] of flights.entries()) {
-        const age = elapsed - delay
-        if (age < 0 || previous >= delay + durationMs) continue
-        if (age < release) {
-          sprite.rotation = rotation - 0.09 * Math.sin(Math.PI * age / release)
-          continue
-        }
-        sprite.rotation = rotation
-        // Read both ends again when the phone turns, preserving the same elapsed time.
-        view.draw(age < durationMs ? flightFrame(lurePoint(sprite), view.meter, age) : null, index)
-      }
+      drawFlights(previous)
       if (elapsed >= flights.at(-1)!.delay + durationMs) detach()
-    })
+    }, drawFlights)
   })
 }

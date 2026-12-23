@@ -13,11 +13,11 @@ export type BigWinView = {
   close: () => void
 }
 
-/** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
+/** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-108. */
 export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: Play, view: BigWinView) {
   const { button } = view
 
-  /** Created by AA-073. Modified by AA-074, AA-075, AA-076. */
+  /** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-108. */
   return function showBigWin(
     amount: number, totalBet: number, show: (value: number, title?: BigWinTitle) => string,
   ) {
@@ -34,13 +34,13 @@ export function createBigWin(clock: ReturnType<typeof createMotionClock>, play: 
     const shower = coins && startCoinShower(coins, play)
     const cues: (Stop | undefined)[] = []
 
-    // Callback created by AA-073. Modified by AA-074, AA-075, AA-076.
+    // Callback created by AA-073. Modified by AA-074, AA-075, AA-076, AA-108.
     return new Promise<void>(resolve => {
       button.ariaLabel = strings.ui.skip
       button.hidden = false
       button.addEventListener('click', tap)
-      // Callback created by AA-075.
-      const detach = clock.onFrame(delta => drawAt(elapsed + delta))
+      // Callback created by AA-075. Modified by AA-108.
+      const detach = clock.onFrame(delta => drawAt(elapsed + delta), shower?.reproject)
 
       /** Created by AA-075. Modified by AA-076. */
       function tap() {

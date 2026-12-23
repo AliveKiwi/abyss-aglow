@@ -1,16 +1,18 @@
 import motions from '../data/motion.json' with { type: 'json' }
 
+type Step = (deltaMs: number) => void
+
 type Timing = {
   durationMs: number
   loop: boolean
   cues?: Record<string, number>
 }
 
-/** Created by AA-057. Modified by AA-059. */
+/** Created by AA-057. Modified by AA-059, AA-108. */
 export function createMotionClock() {
-  const active = new Set<(deltaMs: number) => void>()
+  const active = new Map<Step, (() => void) | undefined>()
 
-  /** Created by AA-057. */
+  /** Created by AA-057. Modified by AA-108. */
   function play<Group extends keyof typeof motions>(
     group: Group,
     name: keyof (typeof motions)[Group] & string,
@@ -41,7 +43,7 @@ export function createMotionClock() {
       }
     }
 
-    active.add(step)
+    active.set(step, undefined)
     return {
       cancel,
       /** Created by AA-057. */
@@ -53,21 +55,27 @@ export function createMotionClock() {
     }
   }
 
-  /** Created by AA-057. */
+  /** Created by AA-057. Modified by AA-108. */
   function advance(deltaMs: number) {
     if (!active.size || !Number.isFinite(deltaMs) || deltaMs <= 0) return
     // A cue can cancel a pending motion or start a new one for the next frame.
-    for (const step of [...active]) {
+    for (const step of [...active.keys()]) {
       if (active.has(step)) step(deltaMs)
     }
   }
 
-  /** Created by AA-059. */
-  function onFrame(step: (deltaMs: number) => void) {
-    active.add(step)
+  /** Created by AA-059. Modified by AA-108. */
+  function onFrame(step: Step, redraw?: () => void) {
+    active.set(step, redraw)
     // Callback created by AA-059.
     return () => { active.delete(step) }
   }
 
-  return { play, advance, onFrame }
+  /** Created by AA-108. */
+  function reproject() {
+    // A resize may render before the next tick. Only redraw the current pictures.
+    for (const redraw of active.values()) redraw?.()
+  }
+
+  return { play, advance, onFrame, reproject }
 }

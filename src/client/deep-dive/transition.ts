@@ -23,7 +23,7 @@ export function changeScene(view: TransitionView, next: 'base' | Feature) {
   else view.hud?.show(hudValues(next))
 }
 
-/** Created by AA-079. Modified by AA-080, AA-088, AA-095. */
+/** Created by AA-079. Modified by AA-080, AA-088, AA-095, AA-108. */
 export function playTransition(view: TransitionView, next: 'base' | Feature) {
   const returning = next === 'base'
   const direction = returning ? 'surface' : 'dive'
@@ -33,16 +33,25 @@ export function playTransition(view: TransitionView, next: 'base' | Feature) {
   const covered = reduced ? 150 : timing.cues.covered
   const stop = view.play(returning ? 'fs_outro_surface' : 'fs_intro_dive')
   let elapsed = 0
+  // A slow frame can hold the fully covered picture while the scene changes.
+  let drawnAt = 0
 
-  /** Created by AA-079. Modified by AA-080, AA-088, AA-095. */
+  /** Created by AA-108. */
+  function draw(at = drawnAt) {
+    drawnAt = at
+    const opacity = at < covered ? at / covered : (durationMs - at) / (durationMs - covered)
+    view.draw(opacity, reduced ? 0.5 : at / durationMs)
+  }
+
+  /** Created by AA-079. Modified by AA-080, AA-088, AA-095, AA-108. */
   function swap() {
-    view.draw(1, covered / durationMs)
+    draw(covered)
     changeScene(view, next)
   }
 
-  // Callback created by AA-079. Modified by AA-088, AA-095.
+  // Callback created by AA-079. Modified by AA-088, AA-095, AA-108.
   return new Promise<void>(resolve => {
-    // Callback created by AA-079. Modified by AA-088, AA-095.
+    // Callback created by AA-079. Modified by AA-088, AA-095, AA-108.
     const detach = view.clock.onFrame(delta => {
       const previous = elapsed
       elapsed = Math.min(durationMs, elapsed + delta)
@@ -50,12 +59,11 @@ export function playTransition(view: TransitionView, next: 'base' | Feature) {
         swap()
         if (elapsed < durationMs) return
       }
-      const opacity = elapsed < covered ? elapsed / covered : (durationMs - elapsed) / (durationMs - covered)
-      view.draw(opacity, reduced ? 0.5 : elapsed / durationMs)
+      draw(elapsed)
       if (elapsed < durationMs) return
       detach()
       if (returning) stop?.()
       resolve()
-    })
+    }, draw)
   })
 }

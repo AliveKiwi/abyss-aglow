@@ -3,10 +3,11 @@ import { createSessionStore } from '../../src/server/session/open'
 import { completeDive } from '../fixtures/deep-dive'
 import { playFeatureTurn, startFeature, withCapPending, withOneFreeSpinLeft } from '../fixtures/saved-feature'
 import { trackBalance } from '../fixtures/track-balance'
+import { watchTrigger } from './audio'
 import { rotate, withFreshGame } from './game'
 
 declare global {
-  interface Window { sceneAudio: string[], introLevels: number[] }
+  interface Window { introLevels: number[] }
 }
 
 test.use({ hasTouch: true })
@@ -29,53 +30,6 @@ async function watchIntroMusic(page: Page) {
   return function levels() {
     // Callback created by AA-078.
     return page.evaluate(() => window.introLevels)
-  }
-}
-
-/** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088. */
-async function watchTrigger(page: Page, includePayout = false) {
-  // Follow the real file through decoding. Preloading alone must not count as playing it.
-  // Callback created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088.
-  await page.addInitScript((payout: boolean) => {
-    window.sceneAudio = []
-    const files = new WeakMap<ArrayBuffer, string>()
-    const clips = new WeakMap<AudioBuffer, string>()
-    const read = Response.prototype.arrayBuffer
-    const decode = AudioContext.prototype.decodeAudioData
-    const start = AudioBufferSourceNode.prototype.start
-    const stop = AudioBufferSourceNode.prototype.stop
-    /** Created by AA-077. Modified by AA-079, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088. */
-    Response.prototype.arrayBuffer = async function () {
-      const bytes = await read.call(this)
-      const id = this.url.match(/\/(mus_base_loop|fs_trigger|fs_outro_surface|max_win|fs_total_win|fs_retrigger|fs_intro_dive|mus_freespins_loop|multiplier_wisp|multiplier_up_[1-8])\./)?.[1]
-        ?? (payout ? this.url.match(/\/(win_medium|win_large|countup_loop|countup_end|bigwin_start|bigwin_end)\./)?.[1] : undefined)
-      if (id) files.set(bytes, id)
-      return bytes
-    }
-    /** Created by AA-077. Modified by AA-079. */
-    AudioContext.prototype.decodeAudioData = async function (bytes, ...callbacks) {
-      const audio = await decode.call(this, bytes, ...callbacks)
-      const id = files.get(bytes)
-      if (id) clips.set(audio, id)
-      return audio
-    }
-    /** Created by AA-077. Modified by AA-079. */
-    AudioBufferSourceNode.prototype.start = function (...args) {
-      start.call(this, ...args)
-      const id = this.buffer && clips.get(this.buffer)
-      if (id) window.sceneAudio.push(id)
-    }
-    /** Created by AA-079. */
-    AudioBufferSourceNode.prototype.stop = function (...args) {
-      stop.call(this, ...args)
-      const id = this.buffer && clips.get(this.buffer)
-      if (id) window.sceneAudio.push('stop ' + id)
-    }
-  }, includePayout)
-  /** Created by AA-077. Modified by AA-079. */
-  return function sounds() {
-    // Callback created by AA-077. Modified by AA-079.
-    return page.evaluate(() => window.sceneAudio)
   }
 }
 

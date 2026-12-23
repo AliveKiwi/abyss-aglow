@@ -6,8 +6,8 @@ import { createSessionStore, type SessionStore } from '../../src/server/session/
 import { baseStops } from '../fixtures/base-stops'
 import { freeStops } from '../fixtures/free-spin'
 
-/** Created by AA-068. Modified by AA-075. */
-export async function rotate(page: Page, width: number, height: number) {
+/** Created by AA-068. Modified by AA-075, AA-108. */
+export async function rotate(page: Page, width: number, height: number, frame: 'first' | 'settled' = 'settled') {
   // Chromium delivers resize on its own schedule. Pixi then uses the next animation frame.
   // Callback created by AA-068.
   const resized = page.evaluate(() => {
@@ -16,7 +16,8 @@ export async function rotate(page: Page, width: number, height: number) {
   })
   await page.setViewportSize({ width, height })
   await resized
-  await page.clock.runFor(160)
+  if (frame === 'first') await page.clock.fastForward(16)
+  else await page.clock.runFor(160)
   await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
 }
 

@@ -8,12 +8,12 @@ const pitches = [
   'scatter_land_1', 'scatter_land_2', 'scatter_land_3', 'scatter_land_4', 'scatter_land_5',
 ] as const
 
-/** Created by AA-064. Modified by AA-068, AA-082. */
+/** Created by AA-064. Modified by AA-068, AA-082, AA-108. */
 export function createLandings(clock: ReturnType<typeof createMotionClock>, view: ReelWindow) {
   let count = 0
   const resets = new Set<() => void>()
 
-  /** Created by AA-064. Modified by AA-068. */
+  /** Created by AA-064. Modified by AA-068, AA-108. */
   function pulse(sprites: Sprite[], duration: number, age: number) {
     if (age >= duration) return
     // The settled sprite takes over when the moving strip is hidden.
@@ -22,10 +22,8 @@ export function createLandings(clock: ReturnType<typeof createMotionClock>, view
       sprite, base: sprite.scale.x, last: sprite.scale.x,
     }))
 
-    /** Created by AA-064. Modified by AA-068. */
-    function draw(delta: number) {
-      age += delta
-      if (age >= duration) return reset()
+    /** Created by AA-064. Modified by AA-068, AA-108. */
+    function draw() {
       const factor = 1 + 0.12 * Math.sin(Math.PI * age / duration)
       for (const target of targets) {
         const { sprite } = target
@@ -37,7 +35,13 @@ export function createLandings(clock: ReturnType<typeof createMotionClock>, view
       }
     }
 
-    const detach = clock.onFrame(draw)
+    // Callback created by AA-108.
+    const detach = clock.onFrame(delta => {
+      age += delta
+      if (age >= duration) return reset()
+      draw()
+    }, draw)
+
     /** Created by AA-064. Modified by AA-068. */
     function reset() {
       detach()
@@ -49,7 +53,7 @@ export function createLandings(clock: ReturnType<typeof createMotionClock>, view
     }
 
     resets.add(reset)
-    draw(0)
+    draw()
   }
 
   /** Created by AA-064. */
