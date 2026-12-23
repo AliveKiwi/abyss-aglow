@@ -7,7 +7,7 @@ import { placeBet, rejectBet } from './place-bet'
 import { settleRound } from './settle'
 import type { IntegerDraw } from './stops'
 
-/** Created by AA-025. Modified by AA-026, AA-031, AA-036, AA-041. */
+/** Created by AA-025. Modified by AA-026, AA-031, AA-036, AA-041, AA-102. */
 export function playPaidSpin(
   session: { balance: number, round?: SavedRound | null },
   lineBet: number,
@@ -17,7 +17,7 @@ export function playPaidSpin(
 
   // Keep the stake local until the rules have scored the stops.
   const bet = placeBet({ balance: session.balance }, lineBet, draw)
-  if ('error' in bet) return bet
+  if ('error' in bet) return { ...bet, balance: session.balance }
 
   const paid = resolvePaidSpin(bet.stops, gameData.reelSets.base)
   const { totalWin: winCredits, freeSpins } = startFreeSpins(paid, lineBet)

@@ -10,7 +10,7 @@ import { createReelMotion } from '../reels/start'
 import { connectSpin } from '../round/request'
 import { playCollect } from './collect'
 
-/** Created by AA-082. Modified by AA-083. */
+/** Created by AA-082. Modified by AA-083, AA-102. */
 async function setup(orientation: Orientation = 'landscape', scenario = 'free_wild_no_win', multiplier = 1) {
   const session = startFeature('base_trigger_4')
   session.round!.freeSpins!.multiplier = multiplier
@@ -48,7 +48,7 @@ async function setup(orientation: Orientation = 'landscape', scenario = 'free_wi
     paint: reels.paint, highlight: reels.highlights.show, collect, showLines, bigWin,
     counter: { count, announce: vi.fn(), skip: vi.fn() },
     transition: { clock, play, reels: { selectScene: vi.fn() }, hud, prepare: vi.fn(), draw: vi.fn(), music: vi.fn() },
-  }, session, { lineBet: 5, totalBet: 100, setLocked: vi.fn() }, request)
+  }, session, { lineBet: 5, totalBet: 100, setLocked: vi.fn(), resetToDefault: vi.fn() }, request)
   clock.advance(450)
   // Callback created by AA-082.
   await vi.waitFor(() => expect(finish).toHaveBeenCalledOnce())

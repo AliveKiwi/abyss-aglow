@@ -6,7 +6,7 @@ import { createMotionClock } from '../motion/clock'
 import { createReelMotion } from '../reels/start'
 import { connectSpin } from '../round/request'
 
-/** Created by AA-081. */
+/** Created by AA-081. Modified by AA-102. */
 async function setup(session = startFeature('base_trigger_4')) {
   const server = structuredClone(session)
   const clock = createMotionClock()
@@ -18,7 +18,7 @@ async function setup(session = startFeature('base_trigger_4')) {
   const hud = { show: vi.fn(), hide: vi.fn(), betweenSpins: vi.fn() }
   const button = Object.assign(new EventTarget(), { disabled: true, ariaLabel: '', dataset: {} })
   const keys = new EventTarget()
-  const bet = { lineBet: 5, totalBet: 100, setLocked: vi.fn() }
+  const bet = { lineBet: 5, totalBet: 100, setLocked: vi.fn(), resetToDefault: vi.fn() }
   const win = { textContent: '' }
   const message = { textContent: '' }
   const amount = { textContent: '$1,249.00' }

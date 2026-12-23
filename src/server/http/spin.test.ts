@@ -76,7 +76,7 @@ test('POST /spin keeps a 10-cent line bet in its own session while free spins re
   expect(other.balance).toBe(125_000)
 })
 
-// Created by AA-027.
+// Created by AA-027. Modified by AA-102.
 test.each([
   { lineBet: 6, balance: 125_000, code: 'INVALID_BET' },
   { lineBet: 5, balance: 99, code: 'INSUFFICIENT_FUNDS' },
@@ -94,6 +94,7 @@ test.each([
 
   expect(response.status).toBe(200)
   expect(await response.json()).toStrictEqual({
+    balance,
     error: { code, message: expect.stringMatching(/\S/), retryable: false },
   })
   expect(draw).not.toHaveBeenCalled()

@@ -23,6 +23,7 @@ import type { createWinCounter } from '../wins/counter'
 import { startLineCycle, type CycleView } from '../wins/cycle'
 import { winningCells } from '../wins/highlight'
 import { planWin } from '../wins/present'
+import { refusedBet } from './errors'
 
 export type ResultView = {
   autoplay?: ReturnType<typeof createAutoplay>
@@ -84,18 +85,21 @@ export function createResultDisplay(view: ResultDisplay, { currency, settings }:
   return { open, resultMessage, showWin, format }
 }
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
   request: typeof fetch = fetch,
 ) {
   const { open, resultMessage, showWin, format } = createResultDisplay(view, session)
-  let confirmedBalance = session.balance
-  let confirmedWin = session.round?.totalWin ?? 0
-  let beforeFreeSpin: Feature | null = null
   const latest = session.round?.spins.at(-1)
-  let confirmedCells = latest ? winningCells(latest) : new Set<number>()
-  let preview = confirmedBalance
+  // The settled sprites keep the window while the moving strips cover it.
+  let confirmed = {
+    balance: session.balance,
+    win: session.round?.totalWin ?? 0,
+    cells: latest ? winningCells(latest) : new Set<number>(),
+  }
+  let preview = confirmed.balance
+  let beforeFreeSpin: Feature | null = null
   let phase: Phase
   let cancelCycle: (() => void) | undefined
 
@@ -106,18 +110,18 @@ export function createPresentation(
     view.transition?.hud?.betweenSpins(phase === 'featurePending')
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-069. */
+  /** Created by AA-054. Modified by AA-055, AA-069, AA-102. */
   function begin(totalBet: number) {
     if (phase !== 'idle') return false
     cancelCycle?.()
     cancelCycle = undefined
-    if (confirmedBalance < totalBet) {
-      view.highlight(confirmedCells)
+    if (confirmed.balance < totalBet) {
+      view.highlight(confirmed.cells)
       view.message.textContent = strings.errors.insufficientFunds
       return false
     }
     enter('requesting')
-    preview = confirmedBalance - totalBet
+    preview = confirmed.balance - totalBet
     view.amount.textContent = format(preview)
     view.win.textContent = format(0)
     view.highlight(new Set())
@@ -125,19 +129,18 @@ export function createPresentation(
     return true
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-081, AA-097. */
+  /** Created by AA-054. Modified by AA-055, AA-081, AA-097, AA-102. */
   function fail(message = strings.errors.spinUnconfirmed, next: 'idle' | 'blocked' = 'blocked') {
     view.autoplay?.stop()
-    // The server may have charged the stake even if its answer never arrived.
-    view.amount.textContent = format(confirmedBalance)
-    view.win.textContent = format(confirmedWin)
-    view.highlight(confirmedCells)
+    view.amount.textContent = format(confirmed.balance)
+    view.win.textContent = format(confirmed.win)
+    view.highlight(confirmed.cells)
     if (beforeFreeSpin) view.transition?.hud?.show(hudValues(beforeFreeSpin))
     view.message.textContent = message
     enter(next)
   }
 
-  /** Created by AA-088. Modified by AA-096, AA-098. */
+  /** Created by AA-088. Modified by AA-096, AA-098, AA-102. */
   async function finishFeature(round: Round, outro: OutroView) {
     try {
       const stopTotal = await showOutro(outro, round, format, view.bigWin)
@@ -147,11 +150,10 @@ export function createPresentation(
       outro.musicLevel(1)
       const balance = await acknowledgeRound(request, session.sessionId, round.id)
       await playTransition(view.transition, 'base')
-      confirmedBalance = balance
+      confirmed = { balance, win: confirmed.win, cells: new Set() }
       const amount = format(balance)
       if (view.amount.textContent !== amount) view.amount.textContent = amount
-      confirmedCells = new Set()
-      view.highlight(confirmedCells)
+      view.highlight(confirmed.cells)
       view.autoplay?.settled(round.totalWin, balance)
       enter('idle')
     } catch {
@@ -179,17 +181,17 @@ export function createPresentation(
     })
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100. */
-  async function present(result: SpinReply) {
+  /** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102. */
+  async function present(result: SpinReply, resetBet?: () => void) {
     if (phase !== 'requesting') return
     if ('error' in result) {
-      if (beforeFreeSpin && result.error.code !== 'SESSION_EXPIRED') return fail()
-      switch (result.error.code) {
-        case 'INSUFFICIENT_FUNDS': return fail(strings.errors.insufficientFunds, 'idle')
-        case 'INVALID_BET': return fail(strings.errors.generic, 'idle')
-        case 'SESSION_EXPIRED': return fail(strings.errors.sessionExpired)
-        default: return fail()
-      }
+      if (result.error.code === 'SESSION_EXPIRED') return fail(strings.errors.sessionExpired)
+      if (beforeFreeSpin) return fail()
+      const refusal = refusedBet(result, confirmed.balance)
+      if (!refusal) return fail()
+      confirmed.balance = refusal.balance
+      if (refusal.resetBet) resetBet?.()
+      return fail(refusal.message, 'idle')
     }
 
     enter('presenting')
@@ -218,15 +220,13 @@ export function createPresentation(
       if (ordinary) view.counter?.announce(ordinary)
       await view.showLines(spin.lineWins, cells)
     }
-    confirmedCells = cells
-    confirmedBalance = balance
+    confirmed = { balance, cells, win: spin.type === 'free' ? round.totalWin : spin.win }
     if (spin.type === 'free') {
       beforeFreeSpin = null
-      confirmedWin = round.totalWin
       if (payout && ordinary && view.counter) {
         enter('counting')
         await view.counter.count(payout.target, ordinary, showWin, payout.start)
-      } else showWin(confirmedWin)
+      } else showWin(confirmed.win)
       // A capped round ends here even when all five Scatters are visible.
       if (!round.capped && spin.freeSpinsAwarded > 0 && round.freeSpins) {
         view.transition?.hud?.show(hudValues(round.freeSpins))
@@ -237,7 +237,6 @@ export function createPresentation(
       }
       return readyForNextSpin(round, message)
     }
-    confirmedWin = spin.win
     if (balance !== preview) view.amount.textContent = format(balance)
     if (big && view.bigWin) {
       view.message.textContent = ''
@@ -279,16 +278,16 @@ export function createPresentation(
     }
   }
 
-  view.win.textContent = format(confirmedWin)
+  view.win.textContent = format(confirmed.win)
   if (latest) {
     view.paint(latest.window)
-    view.highlight(confirmedCells)
+    view.highlight(confirmed.cells)
   }
   if (session.round) {
     if (view.transition && session.round.freeSpins) {
       changeScene(view.transition, session.round.freeSpins)
     }
-    readyForNextSpin(session.round, resultMessage(session.round, confirmedWin))
+    readyForNextSpin(session.round, resultMessage(session.round, confirmed.win))
   } else enter('idle')
   return {
     /** Created by AA-054. */

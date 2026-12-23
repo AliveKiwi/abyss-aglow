@@ -20,12 +20,15 @@ type RoundError = {
   retryable: true
 }
 
+/** Refused paid bets include the unchanged balance. Older saved errors may omit it. */
+export type SpinFailure = { error: RoundError, balance?: number }
+
 export type SpinReply = {
   requestId: string
   balance: number
   round: Round
   spin: PaidSpin | FreeSpin
-} | { error: RoundError }
+} | SpinFailure
 
 export type AckReply = { requestId: string, balance: number } | { error: RoundError }
 /** A retry returns the original reply for this session and request ID. */

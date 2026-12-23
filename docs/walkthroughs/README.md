@@ -15,7 +15,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
-| What if the server charged for a spin but the reply never arrived? | [101 · Recovery](AA-101.md) |
+| What happens when a spin reply goes missing or the server refuses the bet? | [101–102 · Recovery](AA-101.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -276,6 +276,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-101 | [Retry the same request after a lost reply](AA-101.md) | Two identical sends drew five reel stops and cost $1 once. Losing all four replies stopped autoplay. Reloading confirmed $1,249.00. |
+| AA-102 | [Restore the prior screen on a refused bet](AA-102.md) | Both refusals brought back the same 15 symbols and 50¢ win. Insufficient funds kept the $2 selection with $1.50 available. Only an invalid bet reset to $1. |
 
 ## Find a card in Git
 
