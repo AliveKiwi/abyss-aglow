@@ -6,6 +6,23 @@ import { createSessionStore, type SessionStore } from '../../src/server/session/
 import { baseStops } from '../fixtures/base-stops'
 import { freeStops } from '../fixtures/free-spin'
 
+/** Apply the limits before navigating in a fresh Chromium context. Created by AA-115. */
+export async function coldFast4G(page: Page) {
+  const profile = { name: 'Fast 4G', downloadMbps: 9, uploadMbps: 1.5, latencyMs: 60 }
+  const network = await page.context().newCDPSession(page)
+  await network.send('Network.enable')
+  await network.send('Network.setCacheDisabled', { cacheDisabled: true })
+  // Chromium uses bytes per second. An empty pattern covers every URL, including the artwork.
+  await network.send('Network.emulateNetworkConditionsByRule', {
+    matchedNetworkConditions: [{
+      urlPattern: '', connectionType: 'cellular4g', latency: profile.latencyMs,
+      downloadThroughput: profile.downloadMbps * 1_000_000 / 8,
+      uploadThroughput: profile.uploadMbps * 1_000_000 / 8,
+    }],
+  })
+  return profile
+}
+
 /** Created by AA-068. Modified by AA-075, AA-108. */
 export async function rotate(page: Page, width: number, height: number, frame: 'first' | 'settled' = 'settled') {
   // Chromium delivers resize on its own schedule. Pixi then uses the next animation frame.

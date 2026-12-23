@@ -1,0 +1,31 @@
+{
+  "device": {
+    "emulated": "Pixel 5",
+    "viewport": {
+      "width": 393,
+      "height": 727
+    },
+    "deviceScaleFactor": 2.75
+  },
+  "browser": "Chromium 159.0.8154.6",
+  "cpu": "Host, unthrottled",
+  "cache": "Fresh context, HTTP cache disabled",
+  "network": {
+    "name": "Fast 4G",
+    "downloadMbps": 9,
+    "uploadMbps": 1.5,
+    "latencyMs": 60
+  },
+  "start": "Navigation start",
+  "end": "First frame with an enabled Spin target at its center",
+  "limitMs": 6000,
+  "spinMs": 2870.1,
+  "prerequisitesMs": {
+    "sessionReply": 304.2,
+    "spinIcon": 181.2,
+    "spinFace": 295.8,
+    "artworkReady": 2804.8
+  },
+  "balance": "$1,250.00",
+  "stake": "$1.00"
+}

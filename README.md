@@ -95,6 +95,14 @@ must stay under 6,000,000 bytes. The per-request list is in
 `test-results/asset-budget-*/startup.json` until the next browser run.
 The optimized artwork ships in `public/assets/` and needs no conversion.
 
+To [time the first usable Spin](docs/walkthroughs/AA-115.md), run
+`npm run e2e -- tests/browser/startup.spec.ts` on its own. Chromium emulates
+a Pixel 5 with an empty cache, 9 Mbps down, 1.5 Mbps up and 60 ms latency.
+The clock starts at navigation. Spin must be visible and enabled in under
+6,000 ms with its images, the session and the reels ready. A trial tap
+checks the button without placing a bet. The run writes device details and
+timings to `test-results/startup-*/startup.json`.
+
 The full suite builds the game, starts a local preview and a test server, then closes
 both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
 Space for a $0.50 Wild win. It checks the controls, amounts and
