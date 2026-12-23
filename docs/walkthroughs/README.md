@@ -17,7 +17,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
 | How does the game handle a lost reply, a refused bet, a stale session, a reload, a hidden tab or a screen rotation? | [101–109 · Recovery](AA-101.md) |
 | How do we check cues, all 24 named spins, phone layouts, audio, download size, startup time, texture memory and frame rate? | [110–117 · Device checks](AA-110.md) |
-| How do we compare the picture and sound for all 24 landscape cases? | [119 · Landscape review](AA-119.md) |
+| How do the same 24 cases look and sound when the screen turns? | [119 · Landscape](AA-119.md) · [120 · Portrait](AA-120.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -300,6 +300,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-116 | [Measure the phone texture budget](AA-116.md) | Live WebGL textures peaked at 73,753,704 bytes during EPIC. All the falling coins shared one 786,432-byte image. |
 | AA-117 | [Profile a full screen of winners](AA-117.md) | The Redmi took 50.1 ms for one winning frame. Preparing 12 hidden lines during the spin kept all 15 symbols pulsing within budget in both final portrait runs. |
 | AA-119 | [Review all 24 cases in landscape](AA-119.md) | All 24 cases passed in Chromium. Five extra plays checked quiet wins, skipping, Stop, turning the screen and the $5,000 cap. |
+| AA-120 | [Review all 24 cases in portrait](AA-120.md) | Two Wilds raised the meter to ×3 before WIN reached $3.50, even through a turn. All 24 cases passed and all eight controls responded at both phone widths. |
 
 ## Find a card in Git
 
