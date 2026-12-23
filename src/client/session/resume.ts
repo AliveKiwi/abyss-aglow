@@ -12,11 +12,12 @@ export function resumeRoute(round: SavedRound | null) {
   return { stage: round.complete ? 'outro' : 'freeSpins', scene: 'freeSpins', round } as const
 }
 
-/** Created by AA-105. */
-export function savedScreen({ round, settings }: InitReply) {
+/** Created by AA-105. Modified by AA-106. */
+export function savedScreen({ balance, round, settings }: InitReply) {
   // Only the symbols and highlights belong to the last spin. Its payout is already in totalWin.
   const last = round?.spins.at(-1)
   return {
+    balance,
     window: last?.window,
     cells: round && last ? planWin(last, round, settings).cells : new Set<number>(),
     win: round?.totalWin ?? 0,

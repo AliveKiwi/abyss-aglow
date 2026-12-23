@@ -24,11 +24,11 @@ export function playFeatureTurn(session: typeof initReply, roundId: string, scen
   return result
 }
 
-/** Created by AA-054. Modified by AA-080, AA-081. */
-export function withOneFreeSpinLeft() {
+/** Created by AA-054. Modified by AA-080, AA-081, AA-106. */
+export function withOneFreeSpinLeft(firstSpin = 'free_two_wilds_win') {
   const session = startFeature('base_trigger_3')
   for (let turn = 1; turn <= 9; turn++) {
-    playFeatureTurn(session, session.round!.id, turn === 1 ? 'free_two_wilds_win' : 'free_no_win_no_wild')
+    playFeatureTurn(session, session.round!.id, turn === 1 ? firstSpin : 'free_no_win_no_wild')
   }
   return session
 }

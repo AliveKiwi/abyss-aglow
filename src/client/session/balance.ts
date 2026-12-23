@@ -8,7 +8,13 @@ type BalanceView = {
   progress: Pick<HTMLProgressElement, 'value' | 'hidden'>
 }
 
-/** Created by AA-012. Modified by AA-049. */
+/** Created by AA-106. */
+export function updateBalance(amount: BalanceView['amount'], text: string) {
+  // Recovery may have displayed the settled balance before the loader returns.
+  if (amount.textContent !== text) amount.textContent = text
+}
+
+/** Created by AA-012. Modified by AA-049, AA-106. */
 export async function showBalance(
   view: BalanceView,
   load: (report: (percent: number) => void) => Promise<LoadResult>,
@@ -43,5 +49,5 @@ export async function showBalance(
   }
 
   view.label.textContent = strings.ui.balance
-  view.amount.textContent = amount
+  updateBalance(view.amount, amount)
 }

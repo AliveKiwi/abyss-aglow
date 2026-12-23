@@ -16,6 +16,7 @@ import { acknowledgeRound } from '../deep-dive/surface'
 import { changeScene, playTransition, type TransitionView } from '../deep-dive/transition'
 import { playTrigger, type TriggerView } from '../deep-dive/trigger'
 import type { ReelWindow } from '../reels/window'
+import { updateBalance } from '../session/balance'
 import { canRestore, sessionAction } from '../session/errors'
 import { loadSession, practiceSession } from '../session/load'
 import { createMoneyFormatter } from '../session/money'
@@ -88,7 +89,7 @@ export function createResultDisplay(view: ResultDisplay, { currency, settings }:
   return { open, resultMessage, showWin, format }
 }
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102, AA-103, AA-104, AA-105. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102, AA-103, AA-104, AA-105, AA-106. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
   request: typeof fetch = fetch, restoreBet?: (lineBet?: number) => void,
@@ -141,8 +142,8 @@ export function createPresentation(
     enter(next)
   }
 
-  /** Created by AA-088. Modified by AA-096, AA-098, AA-102, AA-103. */
-  async function finishFeature(round: Round, outro: OutroView) {
+  /** Created by AA-088. Modified by AA-096, AA-098, AA-102, AA-103, AA-106. */
+  async function finishFeature(round: Round, outro: OutroView, settledBalance: number) {
     try {
       const stopTotal = await showOutro(outro, round, format, view.bigWin)
       if (!outro.button || !view.transition || !round.freeSpins) return
@@ -151,26 +152,26 @@ export function createPresentation(
       outro.musicLevel(1)
       const reply = await acknowledgeRound(request, session.sessionId, round.id)
       if ('error' in reply) return await handleFailure(reply, round)
-      const { balance } = reply
+      // The final spin already paid. Acknowledgement only closes the saved round.
+      if (reply.balance !== settledBalance) return fail()
       await playTransition(view.transition, 'base')
-      confirmed = { balance, win: confirmed.win, cells: new Set() }
-      const amount = format(balance)
-      if (view.amount.textContent !== amount) view.amount.textContent = amount
+      confirmed = { balance: settledBalance, win: round.totalWin, cells: new Set() }
+      updateBalance(view.amount, format(settledBalance))
       view.highlight(confirmed.cells)
-      view.autoplay?.settled(round.totalWin, balance)
+      view.autoplay?.settled(round.totalWin, settledBalance)
       enter('idle')
     } catch {
       fail()
     }
   }
 
-  /** Created by AA-081. Modified by AA-086, AA-088, AA-103. */
+  /** Created by AA-081. Modified by AA-086, AA-088, AA-103, AA-106. */
   function readyForNextSpin(round: Round, message: string) {
     view.message.textContent = message
     // A finished feature still owns the controls until the result is acknowledged.
     if (round.complete) {
       enter('featureComplete')
-      if (view.outro) return finishFeature(round, view.outro)
+      if (view.outro) return finishFeature(round, view.outro, confirmed.balance)
       return
     }
     enter('featurePending')
@@ -207,10 +208,10 @@ export function createPresentation(
     }
   }
 
-  /** Created by AA-103. Modified by AA-104, AA-105. */
+  /** Created by AA-103. Modified by AA-104, AA-105, AA-106. */
   function restore(saved: InitReply) {
-    const { window, cells, win } = savedScreen(saved)
-    confirmed = { balance: saved.balance, win, cells }
+    const { window, balance, cells, win } = savedScreen(saved)
+    confirmed = { balance, win, cells }
     beforeFreeSpin = null
     view.win.textContent = format(win)
     if (window) {
@@ -223,7 +224,10 @@ export function createPresentation(
     if (view.transition && round.freeSpins) {
       changeScene(view.transition, route.scene === 'base' ? 'base' : round.freeSpins)
     }
-    if (route.stage === 'outro') return readyForNextSpin(round, resultMessage(round, win))
+    if (route.stage === 'outro') {
+      updateBalance(view.amount, format(balance))
+      return readyForNextSpin(round, resultMessage(round, win))
+    }
     void resumeFeature(round, route.stage)
   }
 
@@ -232,7 +236,7 @@ export function createPresentation(
     fail(strings.errors.sessionExpired)
   }
 
-  /** Created by AA-103. Modified by AA-104. */
+  /** Created by AA-103. Modified by AA-104, AA-106. */
   async function refresh(rejected: Round | null) {
     // A saved free spin can advance to a summary. Neither step can refresh itself indefinitely.
     if (rejected) {
@@ -249,7 +253,7 @@ export function createPresentation(
       return fail(strings.errors.artwork)
     }
     restoreBet?.(saved.round?.lineBet)
-    view.amount.textContent = format(saved.balance)
+    updateBalance(view.amount, format(saved.balance))
     view.message.textContent = ''
     if (!saved.round) {
       if (view.transition) changeScene(view.transition, 'base')

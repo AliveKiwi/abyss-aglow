@@ -15,7 +15,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
-| How does the game handle a lost reply, a refused bet, a stale session or a reload? | [101–105 · Recovery](AA-101.md) |
+| How does the game handle a lost reply, a refused bet, a stale session or a reload? | [101–106 · Recovery](AA-101.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -280,6 +280,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-103 | [Handle a stale session or mismatched round](AA-103.md) | A stale tab recovered 9/10 free spins, then read the settled $1,252.50 balance without another stake. An expired session waited for the player to reload. |
 | AA-104 | [Resume from the triggering screen](AA-104.md) | At 0/10 the three Scatters stayed on screen for a full minute. Continue opened the 10-spin invitation. The server charged $2 once. |
 | AA-105 | [Resume mid-spin or mid-collect](AA-105.md) | A reload at ×2 restored the saved ×3 and $3.50. Welcome Back waited for a tap before spin 2 on the same round. |
+| AA-106 | [Recover the last spin and outro](AA-106.md) | Reloading the last spin and TOTAL WIN showed the same $3.50. The server paid once and dismissal left $1,252.50 ready for the next bet. |
 
 ## Find a card in Git
 
