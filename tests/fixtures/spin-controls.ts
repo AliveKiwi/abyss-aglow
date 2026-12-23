@@ -26,11 +26,11 @@ export function exampleFinalFreeSpin() {
   return result
 }
 
-/** Created by AA-053. Modified by AA-054, AA-055, AA-067, AA-091, AA-102. */
+/** Created by AA-053. Modified by AA-054, AA-055, AA-067, AA-091, AA-102, AA-103. */
 export function setupSpinControls(session = initReply, motion?: ReturnType<typeof createReelMotion>, options: Partial<SpinView> = {}) {
   const button = Object.assign(new EventTarget(), { disabled: true, ariaLabel: '', dataset: {} })
   const keys = new EventTarget()
-  const bet = { lineBet: 5, totalBet: 100, setLocked: vi.fn(), resetToDefault: vi.fn() }
+  const bet = { lineBet: 5, totalBet: 100, setLocked: vi.fn(), restore: vi.fn() }
   const win = { textContent: '' }
   const message = { textContent: '' }
   const changes: string[] = []

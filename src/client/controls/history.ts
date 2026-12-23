@@ -5,14 +5,16 @@ import timings from '../data/presentation.json' with { type: 'json' }
 import strings from '../data/strings.en.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import { createResultDisplay, type ResultDisplay } from '../round/present'
+import { sessionAction } from '../session/errors'
 
-/** Created by AA-100. */
-export async function loadHistory(body: HistoryRequest, request: typeof fetch = fetch): Promise<HistoryResult> {
+/** Created by AA-100. Modified by AA-103. */
+export async function loadHistory(body: HistoryRequest, request: typeof fetch = fetch): Promise<HistoryResult | { expired: true }> {
   const response = await request('/api/history', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   })
   if (!response.ok) throw new Error('History unavailable')
   const result = await response.json()
+  if (sessionAction(result?.error?.code) === 'expired') return { expired: true }
   if (body.roundId) {
     const steps: ReplayStep[] = result.steps
     if (!Array.isArray(steps) || !steps.at(-1)?.round.complete) throw new Error('Missing completed round')

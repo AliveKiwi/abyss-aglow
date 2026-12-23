@@ -51,6 +51,7 @@
   "messages": {
     "idle": ["GOOD LUCK!", "3 SCATTERS START THE DEEP DIVE", "EVERY WILD GROWS THE LURE MULTIPLIER IN FREE SPINS"],
     "spinning": "GOOD LUCK!",
+    "checkingRound": "Checking your round…",
     "lineWin": "LINE {line} PAYS {amount}",
     "scatterWin": "{count} SCATTERS PAY {amount}",
     "totalWin": "YOU WON {amount}",

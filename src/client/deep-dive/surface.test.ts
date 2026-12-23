@@ -8,7 +8,7 @@ import clips from '../data/audio.json' with { type: 'json' }
 import { createMotionClock } from '../motion/clock'
 import { connectSpin } from '../round/request'
 
-/** Created by AA-088. Modified by AA-102. */
+/** Created by AA-088. Modified by AA-102, AA-103. */
 async function setup(resume = false) {
   const session = withOneFreeSpinLeft()
   const roundId = session.round!.id
@@ -56,7 +56,7 @@ async function setup(resume = false) {
       /** Created by AA-088. */
       open() { panel.hidden = false },
     },
-  }, session, { lineBet: 5, totalBet: 100, setLocked: vi.fn(), resetToDefault: vi.fn() }, request)
+  }, session, { lineBet: 5, totalBet: 100, setLocked: vi.fn(), restore: vi.fn() }, request)
   if (!resume) clock.advance(450)
   // Callback created by AA-088.
   await vi.waitFor(() => expect(panel.hidden).toBe(false))

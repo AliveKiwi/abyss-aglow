@@ -1,4 +1,3 @@
-import gameData from '../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { loadBaseArtwork } from './app/assets'
 import { createPixiApp, mountStage } from './app/stage'
 import { getGameTitle } from './app/title'
@@ -24,7 +23,7 @@ import { createReelWindow } from './reels/window'
 import { connectSpin } from './round/request'
 import { showBalance } from './session/balance'
 import { createMoneyFormatter } from './session/money'
-import { loadSession } from './session/load'
+import { loadSession, practiceSession } from './session/load'
 import { createBigWin } from './wins/big-win'
 import { createBigWinLayer } from './wins/big-win-view'
 import { createWinCounter } from './wins/counter'
@@ -40,13 +39,9 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103.
 void showBalance(view, async report => {
-  const session = loadSession({
-    sessionToken: 'practice-a',
-    gameId: gameData.game.id,
-    clientVersion: '1.0.0',
-  })
+  const session = loadSession(practiceSession)
 
   try {
     await loadBaseArtwork(report)
@@ -99,9 +94,8 @@ void showBalance(view, async report => {
     document.getElementById('menu-title')!.textContent = strings.ui.menu
     document.getElementById('menu-close')!.textContent = strings.ui.close
     connectPreferences(controls, preferences)
-    connectHistory(panel, clock, result.session, play)
     const info = connectInfo(controls, bet, createMoneyFormatter(result.session.currency))
-    connectSpin({
+    const presentation = connectSpin({
       autoplay: createAutoplay(clock, result.session.settings.autoplayAllowed, { root: controls, currency: result.session.currency }),
       menu: createMenu(menuButton, panel, info),
       turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
@@ -157,6 +151,7 @@ void showBalance(view, async report => {
       // Callback created by AA-068.
       showLines: (lines, winners) => reels.lines.show(clock, lines, winners),
     }, result.session, bet)
+    connectHistory(panel, clock, result.session, play, presentation.expire)
   }
   return result
 })

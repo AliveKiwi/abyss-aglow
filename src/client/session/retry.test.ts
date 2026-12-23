@@ -127,14 +127,17 @@ test.each([
   },
 )
 
-// Created by AA-101.
+// Created by AA-101. Modified by AA-103.
 test.each(['INSUFFICIENT_FUNDS', 'INVALID_BET', 'ROUND_IN_PROGRESS', 'NO_ROUND_IN_PROGRESS', 'SESSION_EXPIRED'])(
-  '%s goes straight to the existing error handler', async code => {
+  '%s reaches its handler without retrying the paid spin', async code => {
     const game = setupSpinControls()
     game.space()
     game.answer({ error: { code, message: 'Refused', retryable: false } })
     await vi.runAllTimersAsync()
-    expect(game.request).toHaveBeenCalledTimes(1)
+    const mismatch = code === 'ROUND_IN_PROGRESS' || code === 'NO_ROUND_IN_PROGRESS'
+    // Callback created by AA-103.
+    const paths = game.request.mock.calls.map(([url]) => url)
+    expect(paths).toEqual(mismatch ? ['/api/spin', '/api/init'] : ['/api/spin'])
     expect(game.presentation.phase).not.toBe('requesting')
     expect(game.paint).not.toHaveBeenCalled()
   },

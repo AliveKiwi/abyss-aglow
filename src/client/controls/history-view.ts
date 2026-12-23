@@ -11,10 +11,10 @@ import { loadHistory, playReplay } from './history'
 
 const { ui } = strings
 
-/** Created by AA-100. */
+/** Created by AA-100. Modified by AA-103. */
 export function connectHistory(
   panel: HTMLDialogElement, clock: ReturnType<typeof createMotionClock>,
-  { sessionId, currency, settings }: InitReply, play: Play,
+  { sessionId, currency, settings }: InitReply, play: Play, expire: () => void,
 ) {
   const format = createMoneyFormatter(currency)
   const menu = panel.querySelector<HTMLElement>('#menu-content')!
@@ -66,7 +66,7 @@ export function connectHistory(
     }
   }
 
-  /** Created by AA-100. */
+  /** Created by AA-100. Modified by AA-103. */
   async function read(roundId?: string) {
     const current = ++visit
     replay?.close()
@@ -78,6 +78,10 @@ export function connectHistory(
     try {
       const data = await loadHistory({ sessionId, roundId })
       if (current !== visit || !panel.open) return
+      if ('expired' in data) {
+        panel.close()
+        return expire()
+      }
       if ('rounds' in data) return showList(data.rounds)
       title.textContent = ui.replay
       list.hidden = true
