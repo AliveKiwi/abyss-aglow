@@ -3,7 +3,7 @@
 #options:has(#history:not([hidden])) {
   width: min(42rem, 96vw);
   padding: clamp(0.7rem, 2.2vmin, 1.4rem);
-  max-height: 96dvh;
+  --panel-height: 96dvh;
   border: 2px solid #f5ce77;
   border-radius: 1.4rem;
   background: linear-gradient(#0b3856, #041329 78%);
