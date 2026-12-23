@@ -16,7 +16,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
 | How does the game handle a lost reply, a refused bet, a stale session, a reload, a hidden tab or a screen rotation? | [101–109 · Recovery](AA-101.md) |
-| How can we check what the player sees and hears when a frame runs late? | [110 · Device checks](AA-110.md) |
+| How can we check what the player sees and hears on slow frames and across all 24 named spins? | [110–111 · Device checks](AA-110.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -291,6 +291,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | Card | Walkthrough | What the test revealed |
 |---|---|---|
 | AA-110 | [Record the order of visual and audio cues](AA-110.md) | Both 16 ms and 360 ms frames kept ×2 and ×3 ahead of the $1.50 win. Swapping the final chime and the equation failed at cue 11. |
+| AA-111 | [Cover every named spin automatically](AA-111.md) | All 24 spins matched their cues and amounts. Moving BIG from 20× to 20.25× broke only `base_win_20x` at cue 12. |
 
 ## Find a card in Git
 
