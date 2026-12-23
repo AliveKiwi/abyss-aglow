@@ -15,7 +15,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does the browser explain winning lines and let players watch or skip a Big Win? | [068–076 · Wins](AA-068.md) |
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
-| How does the game handle a lost reply, a refused bet, a stale session, a reload, a hidden tab or a screen rotation? | [101–108 · Recovery](AA-101.md) |
+| How does the game handle a lost reply, a refused bet, a stale session, a reload, a hidden tab or a screen rotation? | [101–109 · Recovery](AA-101.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -283,6 +283,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-106 | [Recover the last spin and outro](AA-106.md) | Reloading the last spin and TOTAL WIN showed the same $3.50. The server paid once and dismissal left $1,252.50 ready for the next bet. |
 | AA-107 | [Pause a hidden tab without losing a win](AA-107.md) | A delayed 50¢ win waited for the player. A second switch at 25¢ preserved the count and the speaker stayed muted. |
 | AA-108 | [Keep the round intact on rotation](AA-108.md) | The first upright frame showed both lures on course. WIN reached $3.50, and watching or skipping MEGA paid the same $53 once. |
+| AA-109 | [Verify all five reload points in a browser](AA-109.md) | Five interrupted rounds matched the uninterrupted one across all 15 symbols, the ×6 meter, $15 total and $1,264 balance. |
 
 ## Find a card in Git
 

@@ -21,9 +21,9 @@ export async function rotate(page: Page, width: number, height: number, frame: '
   await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
 }
 
-/** Created by AA-056. Modified by AA-081, AA-100. */
-export async function withFreshGame(
-  scenarios: string[], play: (url: string) => Promise<void>, recorded?: SessionStore,
+/** Created by AA-056. Modified by AA-081, AA-100, AA-109. */
+export async function withFreshGame<T>(
+  scenarios: string[], play: (url: string) => Promise<T>, recorded?: SessionStore,
 ) {
   // Callback created by AA-081.
   const stops = scenarios.flatMap(id => id.startsWith('free_') ? freeStops(id) : baseStops(id))
@@ -56,7 +56,7 @@ export async function withFreshGame(
   try {
     const url = site.resolvedUrls?.local[0]
     if (!url) throw new Error('No local preview URL')
-    await play(url)
+    return await play(url)
   } finally {
     await site.close()
   }
