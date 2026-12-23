@@ -90,6 +90,95 @@ test('seven outlined paths cross the grid but only the seven paying pictures sta
   await done
 })
 
+// Created by AA-117.
+test('a full win builds its paths behind the moving reels and reveals the same strokes after landing', async () => {
+  const { view, clock } = await setup()
+  const motion = createReelMotion(clock, view)
+  const { spin } = exampleSpin('base_all_cells_win')
+  const build = vi.fn()
+  view.lines.onPrepared(build)
+  motion.start()
+  const landed = motion.finish(spin)
+  const layer = view.lines.layer
+  expect(layer.visible).toBe(false)
+  expect(strokes(view)).toHaveLength(0)
+  clock.advance(69)
+  expect(strokes(view)).toHaveLength(0)
+  clock.advance(1)
+  expect(strokes(view)).toHaveLength(0)
+  clock.advance(16)
+  expect(strokes(view)).toHaveLength(2)
+  for (let frame = 1; frame < 12; frame++) clock.advance(16)
+  expect(build).not.toHaveBeenCalled()
+  clock.advance(238)
+  expect(strokes(view)).toHaveLength(24)
+  expect(build).toHaveBeenCalledOnce()
+  expect(layer.visible).toBe(false)
+  const first = layer.context.instructions[0]
+  clock.advance(1_790)
+  await landed
+  motion.cancel()
+  view.paint(spin.window)
+  const done = view.lines.show(clock, spin.lineWins, winningCells(spin))
+  expect(layer.visible).toBe(true)
+  expect(layer.context.instructions[0]).toBe(first)
+  expect(build).toHaveBeenCalledOnce()
+  clock.advance(1_200)
+  await done
+  expect(strokes(view)).toHaveLength(0)
+})
+
+// Created by AA-117.
+test('a bad line fails in the request before it can interrupt a reel tick', async () => {
+  const { view, clock } = await setup()
+  const motion = createReelMotion(clock, view)
+  const { spin } = exampleSpin('base_all_cells_win')
+  spin.lineWins[0].line = 21
+  motion.start()
+  // Callback created by AA-117.
+  expect(() => motion.finish(spin)).toThrow('payline')
+  motion.cancel()
+  expect(strokes(view)).toHaveLength(0)
+})
+
+// Created by AA-117.
+test('a turn during preparation redraws hidden paths and a fast stop finishes the new layout', async () => {
+  const { view, clock } = await setup()
+  const { spin } = exampleSpin('base_all_cells_win')
+  view.lines.prepare(spin.lineWins)
+  view.lines.prepareNext()
+  view.lines.prepareNext()
+  expect(strokes(view)).toHaveLength(2)
+  view.arrange('portrait')
+  expect(view.lines.layer.visible).toBe(false)
+  view.lines.prepareNext()
+  const done = view.lines.show(clock, spin.lineWins, winningCells(spin))
+  expect(strokes(view)).toHaveLength(24)
+  expect(centres(strokes(view)[1].points, [124, 332, 540, 748, 956]))
+    .toEqual([124, 902, 332, 902, 540, 902, 748, 902, 956, 902])
+  clock.advance(1_200)
+  await done
+})
+
+// Created by AA-117.
+test('all twelve outlined lines share the sprite batch while the original fifteen winners pulse', async () => {
+  const { view, clock, play } = await setup()
+  const originals = [...view.sprites]
+  const scale = originals[0].scale.x
+  const done = play('base_all_cells_win')
+  clock.advance(700)
+  expect(strokes(view)).toHaveLength(24)
+  expect(view.lines.layer.context.batchMode).toBe('batch')
+  for (const sprite of originals) {
+    expect(sprite.parentRenderLayer).toBe(view.highlights.winners)
+    expect(sprite.scale.x).toBeCloseTo(scale * 1.09)
+  }
+  clock.advance(500)
+  await done
+  expect(strokes(view)).toHaveLength(0)
+  for (const sprite of originals) expect(sprite.scale.x).toBe(scale)
+})
+
 // Created by AA-068.
 test('the group lasts 1200 ms on the motion clock and the next loss has no hold or tint', async () => {
   const { view, clock, presentation, win, play } = await setup()

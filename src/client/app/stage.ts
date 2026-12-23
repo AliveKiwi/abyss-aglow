@@ -51,15 +51,19 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107, AA-108. */
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107, AA-108, AA-117. */
 export async function createPixiApp(
   view?: ReelWindow, clock = createMotionClock(), visibility?: ReturnType<typeof connectVisibility>,
   ...overlays: Overlay[]
 ) {
-  const { Application, Container } = await import('pixi.js')
+  const { Application, Assets, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
   const app = new Application()
   await app.init({ autoStart: false, backgroundAlpha: 0, resizeTo: window })
+  // The first win can light all 15 cells. Upload their shared gold frame before play.
+  app.renderer.texture.initSource(Assets.get('winFrame').source)
+  // Callback created by AA-117.
+  reels.lines.onPrepared(() => app.renderer.graphicsContext.updateGpuContext(reels.lines.layer.context))
   const background = new Container({ label: 'background' })
   const game = new Container({ label: 'game' })
   app.stage.addChild(background, game)

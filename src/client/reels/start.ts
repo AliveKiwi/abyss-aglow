@@ -27,7 +27,7 @@ export function startAt(reel: number, elapsedMs: number, quick = false) {
   return { distance: accelerating + cruising - (quick ? 0 : windUp.distance), speed: current }
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095, AA-117. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
@@ -47,9 +47,11 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095, AA-117. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
+    // Keep the first reel's start free of payline work.
+    if (landings && deltaMs > 0 && elapsed >= presentation.reels.startStagger) view.lines.prepareNext()
     for (const [i, strip] of strips.entries()) {
       const landing = landings?.[i]
       // A very early Stop can reach reels still waiting for their staggered start.
@@ -136,9 +138,10 @@ export function createReelMotion(
     frame(0)
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-065, AA-066, AA-067. */
-  function finish(spin: ReelResult) {
+  /** Created by AA-059. Modified by AA-061, AA-065, AA-066, AA-067, AA-117. */
+  function finish(spin: ReelResult & { lineWins?: readonly { line: number }[] }) {
     landings = planStops(spin, elapsed, view.set, pace)
+    if (spin.lineWins) view.lines.prepare(spin.lineWins)
     if (slammed) slamRemaining(landings, elapsed, pace.minSpinTimeMs)
     // Callback created by AA-061.
     return new Promise<void>(resolve => {

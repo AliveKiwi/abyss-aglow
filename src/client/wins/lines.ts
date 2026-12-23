@@ -9,6 +9,8 @@ const { paylineColors, paylineStyle } = layout
 const { dimNonWinning, showAllLines } = presentation.win
 const fadeInMs = 120
 
+type Lines = readonly { line: number }[]
+
 /** Created by AA-068. */
 function pathPoints(route: Sprite[], routes: Sprite[][]) {
   const points = [route[0].x, route[0].y]
@@ -33,26 +35,60 @@ function pathPoints(route: Sprite[], routes: Sprite[][]) {
   return points
 }
 
-/** Created by AA-068. Modified by AA-069. */
+/** Created by AA-068. Modified by AA-069, AA-117. */
 export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (elapsedMs: number) => void) {
   const { Color, Graphics } = await import('pixi.js')
   const layer = new Graphics({ label: 'paylines' })
+  // Keep even a full screen of outlined paths in Pixi's existing sprite batch.
+  layer.context.batchMode = 'batch'
+  // Reels keep the same sprites on rotation. Read their current positions when drawing.
+  // Callback created by AA-068. Modified by AA-117.
+  const paths = math.paylines.map(rows => rows.map(
+    // Callback created by AA-068.
+    (row, reel) => cells[row * math.grid.reels + reel].sprite))
   const [red, green, blue] = new Color(dimNonWinning.tint).toUint8RgbArray()
   let active: { lines: PaidSpin['lineWins'], finish?: () => void } | undefined
+  let prepared: Lines | undefined
+  let pending: Generator<void> | undefined
+  let build: (() => void) | undefined
 
-  /** Created by AA-068. */
-  function arrange() {
-    if (!active) return
+  /** Created by AA-117. */
+  function onPrepared(callback: () => void) {
+    build = callback
+  }
+
+  /** Pause after layout and after each pair of strokes. Created by AA-117. */
+  function* draw(lines: Lines) {
     layer.clear()
-    // Callback created by AA-068.
-    const routes = active.lines.map(({ line }) => math.paylines[line - 1].map(
-      // Callback created by AA-068.
-      (row, reel) => cells[row * math.grid.reels + reel].sprite))
-    for (const [i, { line }] of active.lines.entries()) {
+    // Callback created by AA-117.
+    const routes = lines.map(({ line }) => paths[line - 1])
+    yield
+    for (const [i, { line }] of lines.entries()) {
       const points = pathPoints(routes[i], routes)
       layer.poly(points, false).stroke({ color: paylineStyle.outline, width: paylineStyle.outlineWidth })
       layer.poly(points, false).stroke({ color: paylineColors[line - 1], width: paylineStyle.width })
+      yield
     }
+    // Convert the finished strokes to triangles before the first visible frame.
+    if (!active && lines.length) build?.()
+  }
+
+  /** Created by AA-117. */
+  function prepareNext() {
+    if (pending?.next().done) pending = undefined
+  }
+
+  /** A late reply or rotation can leave work for the reveal. Created by AA-117. */
+  function finishPaths() {
+    while (pending) prepareNext()
+  }
+
+  /** Created by AA-068. Modified by AA-117. */
+  function arrange() {
+    const lines = active?.lines ?? prepared
+    if (!lines) return
+    pending = draw(lines)
+    if (active) finishPaths()
   }
 
   /** Created by AA-068. Modified by AA-069. */
@@ -65,7 +101,27 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
     layer.clear()
   }
 
-  /** Created by AA-069. */
+  /** Build confirmed paths while the reels are still moving. Created by AA-117. */
+  function prepare(lines: Lines) {
+    if (!lines.length && !prepared) return
+    // Reject invalid replies here, while the request can still catch the error.
+    for (const { line } of lines) {
+      if (!Number.isInteger(line) || !paths[line - 1]) throw new Error('Unknown winning payline')
+    }
+    layer.visible = false
+    prepared = lines
+    pending = draw(lines)
+  }
+
+  /** A replay or line cycle can supply a different group without a spin. Created by AA-117. */
+  function reveal(lines: PaidSpin['lineWins']) {
+    if (prepared === lines) finishPaths()
+    else arrange()
+    prepared = undefined
+    layer.visible = true
+  }
+
+  /** Created by AA-069. Modified by AA-117. */
   function focus(lines: PaidSpin['lineWins'], winners: ReadonlySet<number>) {
     clear()
     active = { lines }
@@ -73,10 +129,10 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
     for (const [index, { sprite }] of cells.entries()) {
       if (!winners.has(index)) sprite.tint = dimNonWinning.tint
     }
-    arrange()
+    reveal(lines)
   }
 
-  /** Created by AA-068. Modified by AA-069. */
+  /** Created by AA-068. Modified by AA-069, AA-117. */
   function show(
     clock: ReturnType<typeof createMotionClock>,
     lines: PaidSpin['lineWins'],
@@ -104,7 +160,7 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
       for (const { sprite } of others) sprite.tint = tint
     }
 
-    // Callback created by AA-068. Modified by AA-069.
+    // Callback created by AA-068. Modified by AA-069, AA-117.
     return new Promise<void>(resolve => {
       const detach = clock.onFrame(step)
       active = {
@@ -115,9 +171,9 @@ export async function createLines(cells: readonly { sprite: Sprite }[], pulse: (
           resolve()
         },
       }
-      arrange()
+      reveal(lines)
     })
   }
 
-  return { layer, show, focus, arrange, clear }
+  return { layer, onPrepared, prepare, prepareNext, show, focus, arrange, clear }
 }

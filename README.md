@@ -111,6 +111,20 @@ The browser test records unique image paths and WebGL texture allocations
 separately. Each must stay below 128,000,000 bytes. The three portrait
 screenshots and `textures.json` are in `test-results/texture-budget-*/`.
 
+To [profile all 15 winning symbols](docs/walkthroughs/AA-117.md), run
+`npm run e2e -- tests/browser/render-budget.spec.ts` on its own. This uses
+real time and the host GPU for desktop Chromium and Pixel 5 emulation.
+Each `test-results/render-budget-*/render.json` records the renderer,
+frame times and WebGL draw calls for idle, spinning and the full win.
+Keep the machine free of other graphics tests during the run.
+
+For a physical Android run, put `adb` from Android SDK Platform Tools on
+your PATH. Connect one USB phone, authorize debugging, open Chrome in
+portrait and keep the phone awake. Run
+`AA_ANDROID=1 npm run e2e -- tests/browser/render-budget.spec.ts --grep "USB Android"`.
+The test opens a tab for the local game, then closes it and removes its
+temporary USB port mappings.
+
 The full suite builds the game, starts a local preview and a test server, then closes
 both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
 Space for a $0.50 Wild win. It checks the controls, amounts and
