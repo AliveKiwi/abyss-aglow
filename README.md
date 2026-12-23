@@ -103,6 +103,14 @@ The clock starts at navigation. Spin must be visible and enabled in under
 checks the button without placing a bet. The run writes device details and
 timings to `test-results/startup-*/startup.json`.
 
+To [check the phone texture budget](docs/walkthroughs/AA-116.md), run
+`npm test -- tools/texture-budget.test.ts` for the byte counter and all
+shipped images. Then run `npm run e2e -- tests/browser/texture-budget.spec.ts`
+to follow the base game, Deep Dive and the coin shower on an emulated Pixel 5.
+The browser test records unique image paths and WebGL texture allocations
+separately. Each must stay below 128,000,000 bytes. The three portrait
+screenshots and `textures.json` are in `test-results/texture-budget-*/`.
+
 The full suite builds the game, starts a local preview and a test server, then closes
 both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
 Space for a $0.50 Wild win. It checks the controls, amounts and

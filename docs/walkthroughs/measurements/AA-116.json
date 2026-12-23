@@ -1,0 +1,394 @@
+{
+  "device": {
+    "emulated": "Pixel 5",
+    "viewport": {
+      "width": 393,
+      "height": 727
+    },
+    "deviceScaleFactor": 2.75
+  },
+  "browser": "Chromium 159.0.8154.6",
+  "format": "RGBA8",
+  "limitBytes": 128000000,
+  "peakWebGLBytes": 73753704,
+  "scenes": [
+    {
+      "name": "base",
+      "files": {
+        "count": 43,
+        "bytes": 54811280,
+        "peakBytes": 54811280
+      },
+      "gpu": {
+        "count": 25,
+        "bytes": 36642152,
+        "peakBytes": 36642152
+      },
+      "paths": [
+        "/assets/art/backgrounds/bg_base_landscape.webp",
+        "/assets/art/backgrounds/bg_base_portrait.webp",
+        "/assets/art/lettering/logo_stacked.webp",
+        "/assets/art/lettering/logo_wide.webp",
+        "/assets/art/reels/reel_anticipation_glow.png",
+        "/assets/art/reels/reel_frame.png",
+        "/assets/art/reels/reel_panel.webp",
+        "/assets/art/reels/symbol_win_frame.png",
+        "/assets/art/symbols/blur/sym_h1_octopus_blur.webp",
+        "/assets/art/symbols/blur/sym_h2_jellyfish_blur.webp",
+        "/assets/art/symbols/blur/sym_h3_turtle_blur.webp",
+        "/assets/art/symbols/blur/sym_h4_seahorse_blur.webp",
+        "/assets/art/symbols/blur/sym_l1_a_blur.webp",
+        "/assets/art/symbols/blur/sym_l2_k_blur.webp",
+        "/assets/art/symbols/blur/sym_l3_q_blur.webp",
+        "/assets/art/symbols/blur/sym_l4_j_blur.webp",
+        "/assets/art/symbols/blur/sym_l5_10_blur.webp",
+        "/assets/art/symbols/blur/sym_scatter_blur.webp",
+        "/assets/art/symbols/blur/sym_wild_blur.webp",
+        "/assets/art/symbols/sym_h1_octopus.webp",
+        "/assets/art/symbols/sym_h2_jellyfish.webp",
+        "/assets/art/symbols/sym_h3_turtle.webp",
+        "/assets/art/symbols/sym_h4_seahorse.webp",
+        "/assets/art/symbols/sym_l1_a.webp",
+        "/assets/art/symbols/sym_l2_k.webp",
+        "/assets/art/symbols/sym_l3_q.webp",
+        "/assets/art/symbols/sym_l4_j.webp",
+        "/assets/art/symbols/sym_l5_10.webp",
+        "/assets/art/symbols/sym_scatter.webp",
+        "/assets/art/symbols/sym_wild.webp",
+        "/assets/art/ui/buttons/btn_round.png",
+        "/assets/art/ui/buttons/btn_round_disabled.png",
+        "/assets/art/ui/buttons/btn_spin.png",
+        "/assets/art/ui/buttons/btn_spin_pressed.png",
+        "/assets/art/ui/icons/icon_auto.png",
+        "/assets/art/ui/icons/icon_info.png",
+        "/assets/art/ui/icons/icon_menu.png",
+        "/assets/art/ui/icons/icon_minus.png",
+        "/assets/art/ui/icons/icon_plus.png",
+        "/assets/art/ui/icons/icon_sound_on.png",
+        "/assets/art/ui/icons/icon_spin.png",
+        "/assets/art/ui/icons/icon_stop_large.png",
+        "/assets/art/ui/icons/icon_turbo.png"
+      ],
+      "changes": [
+        {
+          "id": "1",
+          "width": 1,
+          "height": 1
+        },
+        {
+          "id": "2",
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "id": "3",
+          "width": 800,
+          "height": 457
+        },
+        {
+          "id": "4",
+          "width": 1150,
+          "height": 690
+        },
+        {
+          "id": "5",
+          "width": 1,
+          "height": 1
+        },
+        {
+          "id": "6",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "7",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "8",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "9",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "10",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "11",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "12",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "13",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "14",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "15",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "16",
+          "width": 1230,
+          "height": 770
+        },
+        {
+          "id": "17",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "18",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "19",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "20",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "21",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "22",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "23",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "24",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "25",
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "name": "dive",
+      "files": {
+        "count": 58,
+        "bytes": 87397968,
+        "peakBytes": 87397968
+      },
+      "gpu": {
+        "count": 46,
+        "bytes": 64866920,
+        "peakBytes": 64866920
+      },
+      "paths": [
+        "/assets/art/backgrounds/bg_freespins_landscape.webp",
+        "/assets/art/backgrounds/bg_freespins_portrait.webp",
+        "/assets/art/fonts/abyss_aqua.png",
+        "/assets/art/fonts/abyss_gold.png",
+        "/assets/art/fx/fx_bubble.png",
+        "/assets/art/fx/fx_glow.png",
+        "/assets/art/fx/fx_lure_orb.png",
+        "/assets/art/fx/fx_ray.png",
+        "/assets/art/fx/fx_wisp.png",
+        "/assets/art/lettering/title_free_spins.png",
+        "/assets/art/props/lure_meter.png",
+        "/assets/art/ui/buttons/btn_pill_teal.png",
+        "/assets/art/ui/buttons/btn_spin_disabled.png",
+        "/assets/art/ui/panels/panel_popup.png",
+        "/assets/art/ui/panels/plate_counter.png"
+      ],
+      "changes": [
+        {
+          "id": "26",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "27",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "28",
+          "width": 580,
+          "height": 580
+        },
+        {
+          "id": "29",
+          "width": 512,
+          "height": 64
+        },
+        {
+          "id": "30",
+          "width": 256,
+          "height": 64
+        },
+        {
+          "id": "31",
+          "width": 1440,
+          "height": 960
+        },
+        {
+          "id": "32",
+          "width": 1200,
+          "height": 407
+        },
+        {
+          "id": "33",
+          "width": 1024,
+          "height": 512
+        },
+        {
+          "id": "34",
+          "width": 672,
+          "height": 224
+        },
+        {
+          "id": "35",
+          "width": 393,
+          "height": 64
+        },
+        {
+          "id": "36",
+          "width": 256,
+          "height": 64
+        },
+        {
+          "id": "37",
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "id": "38",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "39",
+          "width": 680,
+          "height": 340
+        },
+        {
+          "id": "40",
+          "width": 1024,
+          "height": 512
+        },
+        {
+          "id": "41",
+          "width": 256,
+          "height": 256
+        },
+        {
+          "id": "42",
+          "width": 64,
+          "height": 512
+        },
+        {
+          "id": "43",
+          "width": 96,
+          "height": 96
+        },
+        {
+          "id": "44",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "id": "45",
+          "width": 256,
+          "height": 128
+        },
+        {
+          "id": "46",
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "name": "bigWin",
+      "files": {
+        "count": 64,
+        "bytes": 98464848,
+        "peakBytes": 98464848
+      },
+      "gpu": {
+        "count": 49,
+        "bytes": 73753704,
+        "peakBytes": 73753704
+      },
+      "paths": [
+        "/assets/animation/coin_spin.png",
+        "/assets/art/fx/fx_sunburst.png",
+        "/assets/art/lettering/title_big_win.png",
+        "/assets/art/lettering/title_epic_win.png",
+        "/assets/art/lettering/title_mega_win.png",
+        "/assets/art/ui/icons/icon_skip.png"
+      ],
+      "changes": [
+        {
+          "id": "47",
+          "width": 512,
+          "height": 384
+        },
+        {
+          "id": "48",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "id": "49",
+          "width": 1400,
+          "height": 359
+        },
+        {
+          "id": "50",
+          "width": 1400,
+          "height": 283
+        },
+        {
+          "id": "8",
+          "released": true
+        },
+        {
+          "id": "7",
+          "released": true
+        },
+        {
+          "id": "51",
+          "width": 1400,
+          "height": 430
+        }
+      ]
+    }
+  ]
+}
