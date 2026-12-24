@@ -25,6 +25,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Why can two reports with 24 passes each still block release? | [125 · Check the release evidence](AA-125.md) |
 | Can I unpack the game elsewhere and play a spin without the project folder? | [126 · Package the practice game](AA-126.md) |
 | Does tapping Stop change the prize or charge another stake? | [127 · Play the candidate for 20 minutes](AA-127.md) |
+| Can a new reviewer play a round and tell what still blocks release? | [128 · Hand off the practice game](AA-128.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -320,6 +321,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-125 | [Block release when evidence is missing](AA-125.md) | One empty portrait verdict left 47 of 48 passes. The two saved sets of 24 passes belonged to earlier builds, and the candidate still needed a phone soak. |
 | AA-126 | [Package a reproducible practice build](AA-126.md) | Two builds produced identical archives. The unpacked game served all 183 browser files, settled real spins on desktop and an emulated Pixel 5, and refused to start with a damaged bonus title. |
 | AA-127 | [Play the candidate for 20 minutes](AA-127.md) | All 321 rounds matched the server, including 40 free spins. Stop preserved a $4.50 prize. The console stayed clean. Release still needs evidence for this build. |
+| AA-128 | [Write the handoff for your future self](AA-128.md) | A clean clone and the unpacked game both played. Three 50¢ lines explained a $1.50 win. The [release record](../release.md) separates the current checks from the two older layout reviews and missing phone run. |
 
 ## Find a card in Git
 

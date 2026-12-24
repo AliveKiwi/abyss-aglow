@@ -1,77 +1,193 @@
 # Abyss Aglow
 
-This practice game loads a session from a local Node server. The browser
-shows the simulated balance and lets you choose a stake and play a spin.
-When a round needs attention, it shows the latest symbols and the original
-stake. The browser and the example below use the same `practice-a` token.
+A five-reel browser slot with 20 paylines and a free-spin bonus called Deep Dive.
+**Practice only.** The balance is simulated. There are no deposits, withdrawals
+or real-money prizes. The local Node server chooses each result, scores it
+and stores the balance. The browser draws the reels and explains the payout.
 
-## Learn how the slot works
+[Set up](#set-up) · [Run locally](#run-locally) · [Try one round](#try-one-round) ·
+[Play the package](#package-the-practice-game) · [Release status](docs/release.md) ·
+[Credits and licences](docs/credits.md) · [Walkthroughs](docs/walkthroughs/README.md)
 
-Start with the [walkthroughs](docs/walkthroughs/README.md) to follow a
-player from opening the page to understanding a spin. If you already have
-the balance on screen, [work through one spin by hand](docs/walkthroughs/README.md#follow-one-spin)
-and continue with [the cost of a spin](docs/walkthroughs/AA-013.md).
-The browser shows the balance. In code, the server can
-[check the stake](docs/walkthroughs/AA-024.md) before it
-[draws five stops](docs/walkthroughs/AA-023.md). The rules can
-[score those stops](docs/walkthroughs/AA-022.md). The server can
-[pay a finished round](docs/walkthroughs/AA-025.md) or
-[keep a round open](docs/walkthroughs/AA-026.md) when free spins remain.
-You can [send a paid spin over HTTP](docs/walkthroughs/AA-027.md) and
-[retry it after a lost reply](docs/walkthroughs/AA-028.md).
-In tests, the rules can [play a quiet free spin](docs/walkthroughs/AA-032.md),
-[raise the multiplier on a loss](docs/walkthroughs/AA-033.md),
-[apply it to the current win](docs/walkthroughs/AA-034.md) and
-[keep it when scatters add more turns](docs/walkthroughs/AA-035.md).
-The rules [track free-spin winnings and the whole round separately](docs/walkthroughs/AA-036.md).
-At the [round payout limit](docs/walkthroughs/AA-037.md), Deep Dive ends
-and the last spin pays only the amount that still fits. The result
-[keeps the scatter positions and awards no extra turns](docs/walkthroughs/AA-038.md).
-The tests [replay six complete rounds](docs/walkthroughs/AA-039.md) from
-the paid spin through the last free spin.
-The server can [play the next free spin](docs/walkthroughs/AA-040.md)
-at the saved bet and [pay the whole round once](docs/walkthroughs/AA-041.md)
-when the turns run out or the win reaches the limit. A client can
-[dismiss the finished result](docs/walkthroughs/AA-042.md) without changing
-the balance. The server [keeps the session across restarts](docs/walkthroughs/AA-043.md)
-and [saves each reply with its balance change](docs/walkthroughs/AA-044.md).
-It can [read back every spin of a recorded round](docs/walkthroughs/AA-045.md)
-even after the player closes the summary.
-The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
-20 free spins, a lost final reply, a server restart and dismissal.
-The browser [opens one PixiJS canvas](docs/walkthroughs/AA-047.md)
-behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048.md)
-on resize. It [loads the base artwork](docs/walkthroughs/AA-049.md),
-[draws the reel frame](docs/walkthroughs/AA-050.md) and
-[places all 15 returned symbols](docs/walkthroughs/AA-051.md).
-You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md),
-[send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md),
-[see the win alongside the balance](docs/walkthroughs/AA-054.md)
-and [spot the winning symbols](docs/walkthroughs/AA-055.md).
-You can [replay a loss and an Angler win in Chromium](docs/walkthroughs/AA-056.md)
-and compare both sets of reels with the expected pictures.
-Then [step the browser's motion clock by hand](docs/walkthroughs/AA-057.md#5-replay-the-release)
-to see why a slow frame still sends one signal to release the Angler's orb.
+<a id="setup"></a>
 
 ## Set up
 
-Use Node.js 26 with npm. The project was tested with Node.js 26.13.0 and
-npm 11.20.0. Run these commands from the repository root after cloning.
-No studio files or separate assets are required.
+Start in the root of a full Git clone, beside [package.json](package.json).
+These commands were [tested on Linux](docs/release.md#review-environment).
+
+- Use Node.js 26 with npm and a browser with WebGL, such as Chromium.
+  Allow local HTTP connections. Installation may download packages from npm.
+- Use a POSIX shell, Git and GNU tar for the checks and packaging.
+  Keep the Git history so the packager can find the last game change.
+  The extraction example uses `mktemp` to create an empty directory.
+- For automated browser checks, install Playwright’s Chromium with
+  `npm run browser:install` after setup. On a Linux machine that also needs
+  browser system libraries, use `npm run browser:install -- --with-deps`.
+
+The [math](src/game-data/abyss-aglow.math.json), [art and audio](public/assets/)
+and [test cases](tests/fixtures/) ship in Git. No account, credentials,
+external game service or separate asset download is needed.
 
 ```sh
 npm ci
 npm run check
 ```
 
+`npm ci` installs the versions in [package-lock.json](package-lock.json).
+`npm run check` runs the boot test, Vitest, TypeScript and the production
+build. To repeat the tests or build separately, use `npm test` or
+`npm run build`. The resulting `dist/` contains browser files. You still
+need the game server to play.
+
+## Run locally
+
+Open two terminals in the project root. Leave the first one running while
+you start the second.
+
+| Terminal | Run | What to expect |
+|---|---|---|
+| 1 | `npm run server` | The local API listens on `127.0.0.1:3000`. It can be quiet on startup. |
+| 2 | `npm run dev` | Vite prints the address of the game, usually <http://localhost:5173/>. |
+
+Open the **Vite address** in one tab. Vite forwards requests under `/api/`
+to the server. If startup stalls, open `/api/health` at the Vite address.
+Expect `{"ok":true}`. If terminal 1 reports `EADDRINUSE`, another process
+already has port 3000. Stop any other copy of the game you started, restart
+the server and reload.
+
+## Try one round
+
+1. On a new save, look for **BALANCE $1,250.00** and **TOTAL BET $1.00**.
+   Press **+** to see $2.00 and **−** to return to $1.00. Neither costs credits.
+2. Click **Spin**. While the reels move, click **Stop** to land them sooner.
+   Both clicks together buy one spin. If three or more Scatters start Deep
+   Dive, let the free spins and total panel finish.
+3. Compare the settled balance with the starting balance minus one stake
+   plus **WIN**. A 50¢ prize would leave $1,249.50. A loss leaves $1,249.00.
+   The outcome is random. A bonus counts as part of the same round.
+4. Open **Menu → History**, choose the newest round and compare its bet and
+   win. Close with Escape and reload. The balance should be unchanged.
+
+**Why can the line message and WIN differ?** In [this packaged spin](docs/walkthroughs/images/AA-128-lines.jpg),
+line 4 paid 50¢. Lines 7 and 18 also paid 50¢ each. WIN showed all three
+prizes, so the balance became **$1,250.00 − $1.00 + $1.50 = $1,250.50**.
+
+The server keeps the session in `saves/abyss-aglow.sqlite`. Returning players
+may see a saved balance or an unfinished round. Keep saves local. To try a
+fresh session without losing progress, use a new extraction of the package.
+Stop both servers with **Ctrl+C** before starting the package on port 3000.
+
+[See a settled $1 loss](docs/walkthroughs/images/AA-128-practice.jpg) ·
+[Reproduce a loss in a test](#reproduce-a-known-screen-in-tests) ·
+[Trace a spin by hand](docs/walkthroughs/README.md#follow-one-spin)
+
+## Folder map
+
+| Question | Start here |
+|---|---|
+| What draws the reels and plays the sounds? | [Browser](src/client/) and [assets](public/assets/) |
+| Who charges the stake and saves the result? | [Server](src/server/) and [request and reply types](src/protocol/) |
+| What pays and how much? | [Rules](src/rules/) and [game data](src/game-data/) |
+| How do I reproduce a result? | [Tests and fixtures](tests/) and [simulation and packaging tools](tools/) |
+| What has been reviewed? | [Evidence](docs/qa/), [release notes](docs/release.md) and [lessons](docs/walkthroughs/) |
+
+Jump to [browser checks](#play-known-spins-in-chromium),
+[the game rules in code](#learn-how-the-slot-works),
+[reels and bonuses](#reels-wins-and-deep-dive) or
+[the local API](#local-server-and-saved-rounds).
+
+## Package the practice game
+
+From the repository root after setup, build the **committed** game. The
+[packager](tools/package-release.ts) uses Git history to find the last
+game change, installs locked dependencies in a temporary copy and writes
+`releases/abyss-aglow-<build>.tar.gz`. Documentation commits leave the build
+ID unchanged. Local edits and saves stay out. Building a package does not
+approve it for release.
+
+```sh
+(
+  set -e
+  npm run package:release
+  build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
+  play=$(mktemp -d)
+  printf 'Unpacking in %s\n' "$play"
+  tar -xzf "releases/abyss-aglow-$build.tar.gz" -C "$play"
+  cd "$play/abyss-aglow-$build"
+  node start.mjs --check
+  node start.mjs
+)
+```
+
+The temporary copy lives outside the checkout. Check the printed build ID,
+then open the printed URL, usually <http://127.0.0.1:3000/>. Look for
+**Practice · Simulated credits** and [try one round](#try-one-round).
+The package runs its own server and browser files with Node.js 26. It
+needs no npm install or project folder. Its `saves/` stays inside the
+extraction. Ctrl+C stops the server. The included README covers USB play.
+
+To check the archive automatically, run these from the repository root
+after packaging. The [smoke tests](docs/walkthroughs/AA-126.md) use separate
+fresh extractions for desktop Chromium and Pixel 5 touch emulation.
+
+```sh
+npm run browser:install
+npm run smoke:release
+```
+
+To include a physical Android phone, put `adb` on your PATH, connect one
+authorized USB device with Chrome open and run `AA_ANDROID=1 npm run smoke:release`.
+To check a specific archive, set `AA_PACKAGE` to its path.
+
+## Check a release candidate
+
+Check the [release decision and open items](docs/release.md) before sharing a build.
+Run the following from a clean clone after setup. Give the checker the same
+short Git ID used by the packager. Tag and manual jobs use this command after
+saving the simulation result.
+
+```sh
+build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
+npm run check:release -- "$build"
+```
+
+Read the build ID beside the verdict count. The command exits 1 for
+missing, failing or older evidence. Omitting the ID prints the usage
+instructions and skips the review.
+
+<details>
+<summary>How to record and repeat a release review</summary>
+
+The [release check](docs/walkthroughs/AA-125.md) reads local files only.
+Keep the heading and `Game build` line in the [landscape](docs/qa/landscape.md)
+and [portrait](docs/qa/portrait.md) reports. Each results table needs one
+numbered row marked `Passed` for each of the [24 IDs](tests/fixtures/qa-forcing.json).
+Repeat the reviews on each new build before updating the reports.
+
+Record the other checks in [release.json](docs/qa/release.json). Each entry
+needs the same `build`, a `verdict` of `Passed` and a short `summary` of the
+run or a link to its measurements. Keep large profiles outside Git.
+
+| Entry | What to record |
+|---|---|
+| `recovery` | Include trigger, mid-spin, mid-collect, last spin and outro in `checkpoints`. |
+| `paytable` | Give at least three different valid `lineBets` in cents per line. |
+| `soak` | Identify the reference phone in the summary. Record at least 1,000 `paidSpins` and the booleans `frameRatePassed`, `heapPassed` and `balanceMatched`. All three must be true. |
+| `simulation` | Copy `rounds` and the unrounded fraction `rtp` from the simulation report. The same limits apply below. |
+
+To repeat the recovery and paytable checks after installing Chromium, run
+the [six focused checks](docs/release.md#repeat-the-checks).
+The release command needs all 48 verdicts and all four supporting checks
+to pass on the candidate.
+
+</details>
+
 ## Before each commit
 
-Run `npm run check`. It runs the boot test, the Vitest suite (including
-import boundaries), strict TypeScript checks for the source, tools,
-acceptance tests and browser tests, then the Vite production build.
-It stops at the first failed step. The HTTP tests use temporary loopback
-ports. Storage tests use isolated databases in memory or in temporary
-folders. Both development servers can stay stopped.
+Run `npm run check` with access to local ports. The HTTP tests start
+temporary servers and storage tests use isolated databases. Both development
+servers can stay stopped. Browser tests have their own [instructions](#play-known-spins-in-chromium).
 
 ## Run the clean build checks
 
@@ -96,71 +212,6 @@ separately. It exports the Git index (the files staged for commit) to five
 temporary directories in turn and checks that each deliberate fault stops
 the job for the expected reason. Stage local changes first to include them.
 
-## Check a release candidate
-
-Run this from a clean checkout with the dependencies installed. Use the
-short Git ID of the build under test. Committing only the reports afterwards
-leaves the build ID unchanged. Tag and manual jobs use the same command after
-saving the simulation result.
-
-```sh
-build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
-npm run check:release -- "$build"
-```
-
-The [release check](docs/walkthroughs/AA-125.md) reads local files only.
-Keep the heading and `Game build` line in the [landscape](docs/qa/landscape.md)
-and [portrait](docs/qa/portrait.md) reports. Each results table needs one
-numbered row marked `Passed` for each of the [24 IDs](tests/fixtures/qa-forcing.json).
-Repeat the reviews on each new build before updating the reports.
-
-Record the other checks in [release.json](docs/qa/release.json). Each entry
-needs the same `build`, a `verdict` of `Passed` and a short `summary` of the
-run or a link to its measurements. Keep large profiles outside Git.
-
-| Entry | What to record |
-|---|---|
-| `recovery` | Include trigger, mid-spin, mid-collect, last spin and outro in `checkpoints`. |
-| `paytable` | Give at least three different valid `lineBets` in cents per line. |
-| `soak` | Identify the reference phone in the summary. Record at least 1,000 `paidSpins` and the booleans `frameRatePassed`, `heapPassed` and `balanceMatched`. All three must be true. |
-| `simulation` | Copy `rounds` and the unrounded fraction `rtp` from the simulation report. The same limits apply below. |
-
-To repeat the recovery and paytable checks in Chromium, run
-`npm run e2e -- tests/browser/reload.spec.ts tests/browser/controls.spec.ts --grep 'reload matches|paytable matches' --workers=1 --timeout=90000`.
-The release command names outstanding issues and exits with status 1 until
-all 48 verdicts and all four supporting checks pass on the candidate.
-
-## Package the practice game
-
-Use Node.js 26, npm, Git and GNU tar. After `npm ci`, run these commands
-from the repository root.
-
-```sh
-npm run package:release
-npm run browser:install
-npm run smoke:release
-```
-
-The [packager](tools/package-release.ts) exports the same Git revision
-used by the release check and runs `npm ci` in a temporary copy. Local
-edits, saves and previous builds stay out of the archive. Find the result
-in `releases/abyss-aglow-<build>.tar.gz`. Keep the archive out of Git.
-Packaging a candidate for review leaves the release decision to
-[`check:release`](docs/walkthroughs/AA-125.md).
-
-Extract the archive in a writable folder. With Node.js 26 installed, open
-a terminal in the extracted folder and run `node start.mjs --check`, then
-`node start.mjs`. Open the printed address, usually <http://127.0.0.1:3000>.
-Use one tab at a time. The game uses simulated credits and keeps the
-session under `saves/` in that folder. Press Ctrl+C to stop the server.
-The included README explains how to connect a phone over USB.
-
-The [smoke test](docs/walkthroughs/AA-126.md) launches fresh copies for
-desktop Chromium and Pixel 5 touch emulation. To include a physical Android
-phone, put `adb` on your PATH, connect one authorized USB device with
-Chrome open and run `AA_ANDROID=1 npm run smoke:release`. To check a
-specific archive, set `AA_PACKAGE` to its path.
-
 ## Check the return over 100 million rounds
 
 Run `npm run simulate` separately from `npm run check`. It uses the game
@@ -182,7 +233,7 @@ After `npm ci`, install the browser for the project's version of Playwright.
 Repeat this step when the Playwright version changes.
 
 ```sh
-npx playwright install chromium
+npm run browser:install
 ```
 
 Run the browser check separately from `npm run check`.
@@ -190,6 +241,9 @@ Run the browser check separately from `npm run check`.
 ```sh
 npm run e2e
 ```
+
+<details>
+<summary>Individual tests, device setup and the outcomes to expect</summary>
 
 To [check the initial download](docs/walkthroughs/AA-114.md) on its own, run
 `npm run e2e -- tests/browser/asset-budget.spec.ts`. The test reports the
@@ -277,21 +331,66 @@ Run just this sequence with the following command.
 npm run e2e -- tests/browser/deep-dive.spec.ts --grep 'a complete Deep Dive'
 ```
 
-## Run locally
+</details>
 
-Start the API in one terminal.
+## Learn how the slot works
 
-```sh
-npm run server
-```
+<details>
+<summary>Follow the stake from the browser through the server and rules</summary>
 
-Start Vite in a second terminal.
+Start with the [walkthroughs](docs/walkthroughs/README.md) to follow a
+player from opening the page to understanding a spin. If you already have
+the balance on screen, [work through one spin by hand](docs/walkthroughs/README.md#follow-one-spin)
+and continue with [the cost of a spin](docs/walkthroughs/AA-013.md).
+The browser shows the balance. In code, the server can
+[check the stake](docs/walkthroughs/AA-024.md) before it
+[draws five stops](docs/walkthroughs/AA-023.md). The rules can
+[score those stops](docs/walkthroughs/AA-022.md). The server can
+[pay a finished round](docs/walkthroughs/AA-025.md) or
+[keep a round open](docs/walkthroughs/AA-026.md) when free spins remain.
+You can [send a paid spin over HTTP](docs/walkthroughs/AA-027.md) and
+[retry it after a lost reply](docs/walkthroughs/AA-028.md).
+In tests, the rules can [play a quiet free spin](docs/walkthroughs/AA-032.md),
+[raise the multiplier on a loss](docs/walkthroughs/AA-033.md),
+[apply it to the current win](docs/walkthroughs/AA-034.md) and
+[keep it when scatters add more turns](docs/walkthroughs/AA-035.md).
+The rules [track free-spin winnings and the whole round separately](docs/walkthroughs/AA-036.md).
+At the [round payout limit](docs/walkthroughs/AA-037.md), Deep Dive ends
+and the last spin pays only the amount that still fits. The result
+[keeps the scatter positions and awards no extra turns](docs/walkthroughs/AA-038.md).
+The tests [replay six complete rounds](docs/walkthroughs/AA-039.md) from
+the paid spin through the last free spin.
+The server can [play the next free spin](docs/walkthroughs/AA-040.md)
+at the saved bet and [pay the whole round once](docs/walkthroughs/AA-041.md)
+when the turns run out or the win reaches the limit. A client can
+[dismiss the finished result](docs/walkthroughs/AA-042.md) without changing
+the balance. The server [keeps the session across restarts](docs/walkthroughs/AA-043.md)
+and [saves each reply with its balance change](docs/walkthroughs/AA-044.md).
+It can [read back every spin of a recorded round](docs/walkthroughs/AA-045.md)
+even after the player closes the summary.
+The [full HTTP test](docs/walkthroughs/AA-046.md) follows a player through
+20 free spins, a lost final reply, a server restart and dismissal.
+The browser [opens one PixiJS canvas](docs/walkthroughs/AA-047.md)
+behind the balance and [fits the game to the safe area](docs/walkthroughs/AA-048.md)
+on resize. It [loads the base artwork](docs/walkthroughs/AA-049.md),
+[draws the reel frame](docs/walkthroughs/AA-050.md) and
+[places all 15 returned symbols](docs/walkthroughs/AA-051.md).
+You can [choose a bet with plus and minus](docs/walkthroughs/AA-052.md),
+[send one spin by tapping or pressing Space](docs/walkthroughs/AA-053.md),
+[see the win alongside the balance](docs/walkthroughs/AA-054.md)
+and [spot the winning symbols](docs/walkthroughs/AA-055.md).
+You can [replay a loss and an Angler win in Chromium](docs/walkthroughs/AA-056.md)
+and compare both sets of reels with the expected pictures.
+Then [step the browser's motion clock by hand](docs/walkthroughs/AA-057.md#5-replay-the-release)
+to see why a slow frame still sends one signal to release the Angler's orb.
 
-```sh
-npm run dev
-```
+</details>
 
-Open the local URL printed by Vite, usually <http://localhost:5173/>.
+## Reels, wins and Deep Dive
+
+<details>
+<summary>Controls, timing, prizes, free spins and recovery</summary>
+
 The progress bar counts the base pictures as they load. Once they're
 ready, the page shows **STARTING GAME…** until the session and canvas
 are ready. A new session shows **$1,250.00** under **BALANCE** and
@@ -448,11 +547,20 @@ and the same three Bathyspheres stay on reels 1, 3 and 5.
 Try the [display restart exercise](docs/walkthroughs/AA-047.md#5-restart-the-display-in-the-browser)
 or [simulate a phone cutout](docs/walkthroughs/AA-048.md#5-try-the-same-phone-without-insets).
 
-Append `/api/health` to the origin to check the connection to the API.
+</details>
+
+## Local server and saved rounds
+
+<details>
+<summary>Inspect a session, retry a request and read a saved result</summary>
+
+With [both development servers running](#run-locally), append
+`/api/health` to the Vite address to check the connection to the API.
 You should see `{"ok":true}`. The API itself listens on
 <http://127.0.0.1:3000/health>.
 
-To open a practice session, send this request from a third terminal.
+For this optional example, use curl in a third terminal. The browser and
+this request share the fixed local demo identifier `practice-a`.
 Use the port printed by Vite if it differs from 5173.
 
 ```sh
@@ -461,7 +569,7 @@ curl -fsS http://localhost:5173/api/init \
   -d '{"sessionToken":"practice-a","gameId":"abyss-aglow","clientVersion":"1.0.0"}'
 ```
 
-The first reply includes a session ID, a balance of 125,000 minor units,
+The first reply on a new save includes a session ID, a balance of 125,000 cents,
 the game settings and `round: null`. Repeat the request to retrieve the
 same session's current balance and any open or unacknowledged round.
 Changing the token opens a separate session.
@@ -520,6 +628,8 @@ on card 045 or later. The lookup is local to the server.
 [Try a replay with 20 free spins](docs/walkthroughs/AA-045.md#5-replay-the-round-from-storage-alone).
 
 Press Ctrl+C in each terminal to stop the servers.
+
+</details>
 
 ## Reproduce a known screen in tests
 
