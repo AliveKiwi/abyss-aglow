@@ -26,6 +26,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Can I unpack the game elsewhere and play a spin without the project folder? | [126 · Package the practice game](AA-126.md) |
 | Does tapping Stop change the prize or charge another stake? | [127 · Play the candidate for 20 minutes](AA-127.md) |
 | Can a new reviewer play a round and tell what still blocks release? | [128 · Hand off the practice game](AA-128.md) |
+| Where can the game run while the developer’s computer is off? | [129 · Hosting on Cloudflare Free](AA-129.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -322,6 +323,12 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-126 | [Package a reproducible practice build](AA-126.md) | Two builds produced identical archives. The unpacked game served all 183 browser files, settled real spins on desktop and an emulated Pixel 5, and refused to start with a damaged bonus title. |
 | AA-127 | [Play the candidate for 20 minutes](AA-127.md) | All 321 rounds matched the server, including 40 free spins. Stop preserved a $4.50 prize. The console stayed clean. Release still needs evidence for this build. |
 | AA-128 | [Write the handoff for your future self](AA-128.md) | A clean clone and the unpacked game both played. Three 50¢ lines explained a $1.50 win. The [release record](../release.md) separates the current checks from the two older layout reviews and missing phone run. |
+
+## Milestone 15 — Hosting
+
+| Card | Walkthrough | What the review revealed |
+|---|---|---|
+| AA-129 | [Choose a host for abyss.alivekiwi.com](AA-129.md) | The page loaded from static files but could not open a session. A local Cloudflare Worker trial kept $1,249.50 and one saved reply through a restart and retry. [Hosting plan](../hosting.md) |
 
 ## Find a card in Git
 
