@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { createSessionStore } from '../../src/server/session/open'
 import { trackBalance } from '../fixtures/track-balance'
+import { test } from './assets'
 import { withFreshGame } from './game'
 
 for (const lost of [1, 4]) {

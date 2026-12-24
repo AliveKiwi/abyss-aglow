@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './assets'
 import { withFreshGame } from './game'
 
 // The 1920 × 1080 stage is shown at half size. Include only the five reels.

@@ -1,7 +1,8 @@
 import { writeFile } from 'node:fs/promises'
-import { expect, test, type Request, type Route } from '@playwright/test'
+import { expect, type Request, type Route } from '@playwright/test'
 import { baseArtwork } from '../../src/client/app/assets'
 import { checkStartup, startupLimit } from '../../tools/asset-budget'
+import { test } from './assets'
 import { watchTrigger } from './audio'
 import { withFreshGame } from './game'
 

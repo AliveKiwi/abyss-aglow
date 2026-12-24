@@ -73,6 +73,29 @@ It stops at the first failed step. The HTTP tests use temporary loopback
 ports. Storage tests use isolated databases in memory or in temporary
 folders. Both development servers can stay stopped.
 
+## Run the clean build checks
+
+From a fresh clone with Node.js 26 and a POSIX shell, run
+`sh tools/ci/check.sh` or `npm run check:ci`. This replaces `node_modules/`
+using `npm ci`, runs `npm run check`, installs Chromium with
+`npm run browser:install` and runs `npm run e2e:short` against that build.
+The tests include 60 math examples and 24 named presentation scenarios.
+Five browser cases cover startup, the first bonus, a loss and a win across
+a reload, and two lost-reply cases. A failed asset request fails the job
+even if the game can display fallback text.
+
+The [GitHub Actions workflow](.github/workflows/check.yml) runs the short
+job on pushes, pull requests and manual runs. It passes `--with-deps` to
+Playwright on Ubuntu. For a release candidate, push a tag or choose **Run
+workflow** on the candidate revision. The simulation job waits for the short
+job, then starts from a separate checkout. Both jobs must pass. Download
+`simulation.json` from the run's `simulation-<commit SHA>` artifact.
+
+To [test the job itself](docs/walkthroughs/AA-124.md), run `npm run test:ci`
+separately. It exports the Git index (the files staged for commit) to five
+temporary directories in turn and checks that each deliberate fault stops
+the job for the expected reason. Stage local changes first to include them.
+
 ## Check the return over 100 million rounds
 
 Run `npm run simulate` separately from `npm run check`. It uses the game

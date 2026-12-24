@@ -21,6 +21,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How much did the game pay back when two bets produced twelve spins? | [121 · Release](AA-121.md) |
 | Can the total return look right when the prizes are split incorrectly? | [122 · Check 100 million rounds](AA-122.md) |
 | What happens if the browser asks for ten free spins? | [123 · Check the release package](AA-123.md) |
+| How can a bonus still open when its title picture is missing? | [124 · Run the checks on a clean build](AA-124.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -312,6 +313,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-121 | [Summarise returns from complete rounds](AA-121.md) | The last free spin raised the payout from 55 to 85 credits. Both paid spins together cost 40 credits. Two 1,000-round runs with the same seed matched in every field. |
 | AA-122 | [Enforce the 100-million-round acceptance band](AA-122.md) | The full run returned 96.08335425%. Shifting 20 million credits between two prizes in a test left the total unchanged and flagged both parts. |
 | AA-123 | [Verify the packaged game rejects test inputs](AA-123.md) | The server refused chosen stops before drawing or taking a cent. Vite copied all five planted files until the build selected only the game's media and font licence. |
+| AA-124 | [Run the checks on a clean build](AA-124.md) | Fallback text let Deep Dive open after its title disappeared from the build. Watching asset requests caught the missing picture. All 60 math examples and 24 scenarios passed in a clean copy. |
 
 ## Find a card in Git
 
