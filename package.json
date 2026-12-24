@@ -12,6 +12,7 @@
     "browser:install": "playwright install chromium",
     "e2e:short": "playwright test tests/browser/asset-budget.spec.ts tests/browser/first-spin.spec.ts tests/browser/retry.spec.ts --forbid-only --workers=1 --max-failures=1 --timeout=90000 --reporter=list",
     "check:ci": "sh tools/ci/check.sh",
+    "check:release": "node --import tsx tools/check-release.ts",
     "test:ci": "node --test tools/ci/failures.test.mjs",
     "check": "node --test tests/boot.test.mjs && npm test && npm run build"
   },

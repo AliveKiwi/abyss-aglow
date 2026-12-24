@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
@@ -36,3 +38,7 @@ jobs:
           name: simulation-${{ github.sha }}
           path: simulation.json
           if-no-files-found: error
+      - name: Check the evidence for the last build before documentation updates
+        run: |
+          build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
+          npm run check:release -- "$build"

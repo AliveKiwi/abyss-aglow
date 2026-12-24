@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import math from '../../src/game-data/abyss-aglow.math.json' with { type: 'json' }
 import { withFreshGame } from './game'
 
 // Created by AA-090.
@@ -96,6 +97,42 @@ test('both orientations can read all rules, swipe and reopen with the new bet', 
     }
     expect(calls).toBe(0)
     await expect(page.locator('#balance-amount')).toHaveText('$1,250.00')
+  })
+})
+
+// Created by AA-125.
+test('the displayed paytable matches every award at three bets', async ({ page }) => {
+  const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+  const rates: Record<string, Record<number, number>> = { ...math.paytable, [math.scatter.symbol]: math.scatter.pays }
+  // Callback created by AA-125.
+  await withFreshGame([], async url => {
+    await page.goto(url)
+    await expect(page.locator('#spin')).toBeEnabled()
+    const { defaultLineBetIndex, lineBetLevels, lines } = math.bet
+    let current = defaultLineBetIndex
+    for (const index of [0, defaultLineBetIndex, lineBetLevels.length - 1]) {
+      while (current !== index) {
+        await page.locator(current < index ? '#bet-plus' : '#bet-minus').click()
+        current += Math.sign(index - current)
+      }
+      const lineBet = lineBetLevels[index]
+      await expect(page.locator('#bet-amount')).toHaveText(dollars.format(lineBet * lines / 100))
+      await page.locator('#info').click()
+      const rows = page.locator('#feature-info tbody tr')
+      await expect(rows).toHaveCount(math.symbols.length)
+      for (const [i, { id, name }] of math.symbols.entries()) {
+        const row = rows.nth(i)
+        await expect(row.locator('img')).toHaveAttribute('alt', name)
+        const unit = id === math.scatter.symbol ? lineBet * lines : lineBet
+        const amounts = []
+        for (const count of [2, 3, 4, 5]) {
+          const rate = rates[id][count]
+          amounts.push(rate === undefined ? '–' : dollars.format(rate * unit / 100))
+        }
+        await expect(row.locator('td:not(:first-child)')).toHaveText(amounts)
+      }
+      await page.keyboard.press('Escape')
+    }
   })
 })
 

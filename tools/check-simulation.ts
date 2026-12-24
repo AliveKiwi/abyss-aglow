@@ -14,10 +14,17 @@ function compare(actual: number, target: number) {
   return { actual: Number(actual.toFixed(8)), target, difference: Number((actual - target).toFixed(8)) }
 }
 
-/** Created by AA-122. */
+/** Created by AA-125. */
+export function checkReturn(rounds: unknown, rtp: unknown) {
+  return {
+    samplePassed: rounds === requiredRounds,
+    returnPassed: typeof rtp === 'number' && rtp >= minRtp && rtp <= maxRtp,
+  }
+}
+
+/** Created by AA-122. Modified by AA-125. */
 export function checkSimulation(report: Report) {
-  const samplePassed = report.rounds === requiredRounds
-  const returnPassed = report.rtp >= minRtp && report.rtp <= maxRtp
+  const { samplePassed, returnPassed } = checkReturn(report.rounds, report.rtp)
   const percentages = {
     rtp: compare(report.rtp * 100, 96.06),
     baseLineRtp: compare(report.baseLineRtp * 100, 61.77),

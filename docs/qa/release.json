@@ -1,0 +1,21 @@
+{
+  "recovery": {
+    "build": "bfb0f5e",
+    "verdict": "Passed",
+    "checkpoints": ["trigger", "mid-spin", "mid-collect", "last spin", "outro"],
+    "summary": "Chromium matched the uninterrupted Deep Dive at all five reload points, including the final reels, ×6 multiplier, $15.00 win and $1,264.00 balance."
+  },
+  "paytable": {
+    "build": "bfb0f5e",
+    "verdict": "Passed",
+    "lineBets": [1, 5, 500],
+    "summary": "Chromium displayed all 132 expected prize cells, including dashes, for 11 symbols at total bets of $0.20, $1.00 and $100.00."
+  },
+  "simulation": {
+    "build": "bfb0f5e",
+    "verdict": "Passed",
+    "rounds": 100000000,
+    "rtp": 0.9608335425,
+    "summary": "Seed 20261219 reproduced docs/walkthroughs/measurements/AA-122.json byte for byte. The sample size and return passed with no components flagged for review."
+  }
+}

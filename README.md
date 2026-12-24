@@ -96,6 +96,40 @@ separately. It exports the Git index (the files staged for commit) to five
 temporary directories in turn and checks that each deliberate fault stops
 the job for the expected reason. Stage local changes first to include them.
 
+## Check a release candidate
+
+Run this from a clean checkout with the dependencies installed. Use the
+short Git ID of the build under test. Committing only the reports afterwards
+leaves the build ID unchanged. Tag and manual jobs use the same command after
+saving the simulation result.
+
+```sh
+build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
+npm run check:release -- "$build"
+```
+
+The [release check](docs/walkthroughs/AA-125.md) reads local files only.
+Keep the heading and `Game build` line in the [landscape](docs/qa/landscape.md)
+and [portrait](docs/qa/portrait.md) reports. Each results table needs one
+numbered row marked `Passed` for each of the [24 IDs](tests/fixtures/qa-forcing.json).
+Repeat the reviews on each new build before updating the reports.
+
+Record the other checks in [release.json](docs/qa/release.json). Each entry
+needs the same `build`, a `verdict` of `Passed` and a short `summary` of the
+run or a link to its measurements. Keep large profiles outside Git.
+
+| Entry | What to record |
+|---|---|
+| `recovery` | Include trigger, mid-spin, mid-collect, last spin and outro in `checkpoints`. |
+| `paytable` | Give at least three different valid `lineBets` in cents per line. |
+| `soak` | Identify the reference phone in the summary. Record at least 1,000 `paidSpins` and the booleans `frameRatePassed`, `heapPassed` and `balanceMatched`. All three must be true. |
+| `simulation` | Copy `rounds` and the unrounded fraction `rtp` from the simulation report. The same limits apply below. |
+
+To repeat the recovery and paytable checks in Chromium, run
+`npm run e2e -- tests/browser/reload.spec.ts tests/browser/controls.spec.ts --grep 'reload matches|paytable matches' --workers=1 --timeout=90000`.
+The release command names outstanding issues and exits with status 1 until
+all 48 verdicts and all four supporting checks pass on the candidate.
+
 ## Check the return over 100 million rounds
 
 Run `npm run simulate` separately from `npm run check`. It uses the game
