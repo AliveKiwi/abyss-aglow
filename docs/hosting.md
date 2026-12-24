@@ -9,8 +9,9 @@ once the hosted version is running.
 
 **[Release on hold](release.md#open-checks).** No Worker or DNS entry was
 created in this review. The [practice archive](../README.md#package-the-practice-game)
-still runs locally on Node.js 26. It shares the `practice-a` session and
-stores saves beside the executable. Keep it local.
+includes a local Node.js 26 launcher and a separate Worker entry point.
+The default launcher shares the `practice-a` session and keeps saves beside
+the executable. Keep that mode local.
 
 ## What gets deployed
 
@@ -27,14 +28,15 @@ Browser → HTTPS on abyss.alivekiwi.com
 |---|---|
 | Browser | Publish only the verified archive's `client/` as [Static Assets](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/). It includes the practice label. Keep server code, tests, saves and source files out of that directory. |
 | Requests | Send `/api/*` to the Worker first. Handle `GET /api/health` without opening a save. Route `init`, `spin`, `freespin`, `history` and `ack` to the verified guest. Never cache replies containing player data. |
-| Game | Reuse the [rules](../src/rules/) and [round operations](../src/server/rounds/). The Worker needs a Fetch request handler in place of the [Node listener](../tools/start-practice.mjs). The server still chooses the reel stops. |
+| Game | The [Worker](../src/server/worker.ts) and [Node listener](../tools/start-practice.mjs) use the same [rules](../src/rules/) and [round operations](../src/server/rounds/). The server chooses the reel stops. |
 | Save | Bind a Durable Object class with `new_sqlite_classes`. Give each server-issued guest identity one stable object in that environment. Keep a guest's balance, unfinished round, history and retry replies together. |
 
 Cloudflare runs game code when a request arrives. The runtime can
 [discard an idle object's memory](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/).
-Open the same object's SQLite storage on return. Replace the Node-specific
-[transaction](../src/server/storage/transaction.ts) with
-[`storage.transactionSync`](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/).
+Open the same object's SQLite storage on return. The shared
+[transaction](../src/server/storage/transaction.ts) uses
+[`storage.transactionSync`](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#transactionsync)
+in the object and an explicit SQLite transaction in Node.
 For each action, look up the request ID first. If new, save the balance,
 round, history entry and reply together before answering. If repeated,
 return the saved reply. Keep the object identity and its storage binding
@@ -52,8 +54,8 @@ Keep the local demo on the default mode and its own store.
 
 [AA-131](walkthroughs/AA-131.md) checks the browser's `Origin` on every
 hosted game POST, including startup. The local HTTP preview preserves the
-original `Host` and port. The Worker will need to compare against its
-expected HTTPS origin. Ignore untrusted forwarding headers. Missing or
+original `Host` and port. The Worker and the packaged hosted listener
+compare against `AA_ORIGIN`. Ignore untrusted forwarding headers. Missing or
 different origins receive HTTP 403 before the server opens a session.
 
 For spin, free spin, acknowledgement and history, the guest cookie must
@@ -99,12 +101,67 @@ metadata use a shared fallback. Never derive the address from the JSON body.
 Keep this test server private. The counters live in one running instance and
 reset on restart. They cannot enforce an account-wide quota across Workers.
 Check traffic and storage use in private preview before public deployment.
-The Durable Object storage adapter is still pending.
 
 ```sh
 npm test -- src/server/http/limits.test.ts src/client/session/retry.test.ts
 npm run e2e -- tests/browser/hosted-session.spec.ts --workers=1
 ```
+
+### Keep a guest through an update
+
+[AA-133](walkthroughs/AA-133.md) adds two ways to rehearse a release swap.
+Both require the original guest cookie. Clearing it starts a new guest.
+The two runtimes use separate data. Neither copies a local practice balance
+to the hosted game.
+
+**Cloudflare Workers Free.** The archive's [Wrangler configuration](../tools/wrangler.jsonc)
+binds `SAVES` to `GameSave` with a [SQLite migration](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/).
+The Worker uses a digest of the server-issued cookie to
+[find the same object](https://developers.cloudflare.com/durable-objects/api/namespace/#getbyname)
+across builds. Keep the Worker name, object class, namespace and key format
+stable within each environment. Preserve migration history. Keep preview
+and production separate. Only `client/` belongs in Static Assets.
+
+Configure `AA_ORIGIN` per environment as the exact HTTPS origin with no path
+or trailing slash. A missing or invalid setting makes the API unavailable.
+The packaged configuration has no public route. Run the [package tests](../tools/package-release.test.ts)
+with `npm test -- tools/package-release.test.ts`. They use
+[Miniflare](https://developers.cloudflare.com/workers/testing/miniflare/storage/durable-objects/)
+and disposable SQLite data. No account credentials are required.
+
+To try two unpacked copies with Wrangler locally, create a scratch directory
+outside both copies. Keep the same absolute `state` path, browser and origin.
+Stop the first process before starting the second. Use the local development
+certificate only for this rehearsal.
+
+```sh
+state=$(mktemp -d)
+# Run from each unpacked release in the same shell.
+node start.mjs --check
+wrangler dev --local --ip 127.0.0.1 --port 19134 --local-protocol https \
+  --var AA_ORIGIN:https://127.0.0.1:19134 --persist-to "$state"
+```
+
+**Node.js rehearsal on Linux.** Use a dedicated service account behind
+a local HTTPS proxy. Give the account read access to the release and write
+access only to its private save directory. Keep a single writer. Reuse the
+same directory on each launch. The example hostname is a placeholder.
+
+```sh
+export AA_HOST=127.0.0.1 PORT=3000 AA_ORIGIN=https://abyss.example
+export AA_DATA_DIR="$HOME/abyss-saves"
+install -d -m 700 "$AA_DATA_DIR"
+node start.mjs --hosted --check
+node --permission --allow-net --allow-fs-read="$PWD" \
+  --allow-fs-read="$AA_DATA_DIR" --allow-fs-write="$AA_DATA_DIR" start.mjs --hosted
+```
+
+`AA_HOST` must be IPv4 loopback. `PORT` must be a decimal number from 1 to
+65535. `AA_DATA_DIR` must exist, be absolute and writable, and neither contain
+the release nor sit inside it. Keep `abyss-aglow.sqlite` and its journal files
+there. The launcher checks resolved paths and rejects linked database files.
+Use Ctrl+C or SIGTERM and wait for exit so the listener and database close.
+The plain `node start.mjs --check` still verifies files without creating saves.
 
 ## How the hosting cards apply
 

@@ -1,5 +1,5 @@
-import type { DatabaseSync } from 'node:sqlite'
 import type { FreeSpin, PaidSpin, Round } from '../../protocol/round'
+import type { SqliteDatabase } from './database'
 
 /** Balances, bets and awarded amounts use minor units. The spin keeps its paytable credits too. */
 export type LoggedSpin = {
@@ -17,9 +17,9 @@ export type LoggedSpin = {
 /**
  * Read only this session's spin records, even after the round has been dismissed.
  * The paid spin is zero. Timestamps can tie or go backwards.
- * Created by AA-045.
+ * Created by AA-045. Modified by AA-133.
  */
-export function readRoundLog(db: DatabaseSync, sessionId: string, roundId: string): LoggedSpin[] {
+export function readRoundLog(db: SqliteDatabase, sessionId: string, roundId: string): LoggedSpin[] {
   const rows = db.prepare(`
     SELECT spinIndex, requestId, recordedAtMs, balanceBefore, balanceAfter, round, spin
     FROM round_log
@@ -40,8 +40,8 @@ export function readRoundLog(db: DatabaseSync, sessionId: string, roundId: strin
   }))
 }
 
-/** Created by AA-099. */
-export function readHistory(db: DatabaseSync, sessionId: string, roundId?: string) {
+/** Created by AA-099. Modified by AA-133. */
+export function readHistory(db: SqliteDatabase, sessionId: string, roundId?: string) {
   if (roundId) {
     const log = readRoundLog(db, sessionId, roundId)
     if (!log.at(-1)?.round.complete) return { steps: [] }

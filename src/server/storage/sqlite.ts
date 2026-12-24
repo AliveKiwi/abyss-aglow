@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import type { DatabaseSync } from 'node:sqlite'
 import { newSession, type Session, type SessionStore } from '../session/open'
+import type { SqliteDatabase } from './database'
 import { readHistory } from './round-log'
 import { createRequestStorage } from './transaction'
 
-/** Created by AA-043. Modified by AA-044, AA-045, AA-099, AA-130. */
-export function createSqliteSessionStore(db: DatabaseSync, createId: () => string = randomUUID) {
+/** Created by AA-043. Modified by AA-044, AA-045, AA-099, AA-130, AA-133. */
+export function createSqliteSessionStore(db: SqliteDatabase, createId: () => string = randomUUID) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
       sessionId TEXT PRIMARY KEY,
@@ -35,7 +35,7 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
   `)
   const byToken = db.prepare('SELECT sessionId FROM sessions WHERE token = ?')
   const byId = db.prepare('SELECT balance, round FROM sessions WHERE sessionId = ?')
-  const insert = db.prepare('INSERT INTO sessions (token, sessionId, balance) VALUES (?, ?, ?)')
+  const insert = db.prepare('INSERT INTO sessions (token, sessionId, balance) VALUES (?, ?, ?) RETURNING sessionId')
 
   // One live session keeps requests in the same queue. Replies stay in SQLite.
   const active = new Map<string, Session>()
@@ -61,13 +61,13 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
   }
 
   return {
-    /** Created by AA-043. Modified by AA-130. */
+    /** Created by AA-043. Modified by AA-130, AA-133. */
     open(token) {
       const existing = findByToken(token)
       if (existing) return existing
 
       const session = newSession(createId())
-      insert.run(token, session.sessionId, session.balance)
+      if (!insert.get(token, session.sessionId, session.balance)) throw new Error('Missing guest save')
       active.set(session.sessionId, session)
       return session
     },

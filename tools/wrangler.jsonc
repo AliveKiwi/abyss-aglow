@@ -1,0 +1,16 @@
+{
+  "name": "abyss-aglow-preview",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./client",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SAVES", "class_name": "GameSave" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameSave"] }]
+}

@@ -1,17 +1,16 @@
-import type { DatabaseSync } from 'node:sqlite'
 import type { RequestStorage } from '../session/open'
+import { atomic, type SqliteDatabase } from './database'
 
-/** Created by AA-044. Modified by AA-045. */
-export function createRequestStorage(db: DatabaseSync): RequestStorage {
+/** Created by AA-044. Modified by AA-045, AA-133. */
+export function createRequestStorage(db: SqliteDatabase): RequestStorage {
   const lookup = db.prepare('SELECT reply FROM replies WHERE sessionId = ? AND requestId = ?')
-  const update = db.prepare('UPDATE sessions SET balance = ?, round = ? WHERE sessionId = ?')
-  const insert = db.prepare('INSERT INTO replies (sessionId, requestId, reply) VALUES (?, ?, ?)')
+  const update = db.prepare('UPDATE sessions SET balance = ?, round = ? WHERE sessionId = ? RETURNING sessionId')
+  const insert = db.prepare('INSERT INTO replies (sessionId, requestId, reply) VALUES (?, ?, ?) RETURNING sessionId')
   const insertSpin = db.prepare(`
     INSERT INTO round_log (sessionId, roundId, spinIndex, requestId, recordedAtMs,
                            balanceBefore, balanceAfter, round, spin)
-    SELECT sessionId, $roundId, $spinIndex, $requestId, $recordedAtMs,
-           balance, $balanceAfter, $round, $spin
-    FROM sessions WHERE sessionId = $sessionId
+    SELECT sessionId, ?, ?, ?, ?, balance, ?, ?, ?
+    FROM sessions WHERE sessionId = ? RETURNING sessionId
   `)
 
   return {
@@ -21,31 +20,25 @@ export function createRequestStorage(db: DatabaseSync): RequestStorage {
       return row && JSON.parse(String(row.reply))
     },
 
-    /** Created by AA-043. Modified by AA-044, AA-045. */
+    /** Created by AA-043. Modified by AA-044, AA-045, AA-133. */
     save({ sessionId, balance, round }, requestId, reply) {
-      db.exec('BEGIN IMMEDIATE')
-      try {
+      // Callback created by AA-133.
+      atomic(db, () => {
         if ('spin' in reply) {
           // Capture the old wallet before updating it. The reply already contains amounts in cents.
           const { spin, round: result } = reply
-          const logged = insertSpin.run({
-            sessionId, roundId: result.id, requestId, recordedAtMs: Date.now(),
-            spinIndex: spin.type === 'base' ? 0 : spin.index,
-            balanceAfter: balance, round: JSON.stringify(result), spin: JSON.stringify(spin),
-          })
-          if (logged.changes !== 1) throw new Error('Missing spin record')
+          const logged = insertSpin.get(
+            result.id, spin.type === 'base' ? 0 : spin.index, requestId, Date.now(),
+            balance, JSON.stringify(result), JSON.stringify(spin), sessionId,
+          )
+          if (!logged) throw new Error('Missing spin record')
         }
         if (!('error' in reply)) {
-          const updated = update.run(balance, round === null ? null : JSON.stringify(round), sessionId)
-          if (updated.changes !== 1) throw new Error('Missing session snapshot')
+          const updated = update.get(balance, round === null ? null : JSON.stringify(round), sessionId)
+          if (!updated) throw new Error('Missing session snapshot')
         }
-        const saved = insert.run(sessionId, requestId, JSON.stringify(reply))
-        if (saved.changes !== 1) throw new Error('Missing request reply')
-        db.exec('COMMIT')
-      } catch (error) {
-        if (db.isTransaction) db.exec('ROLLBACK')
-        throw error
-      }
+        if (!insert.get(sessionId, requestId, JSON.stringify(reply))) throw new Error('Missing request reply')
+      })
     },
   }
 }

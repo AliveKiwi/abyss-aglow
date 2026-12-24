@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdtempDisposableSync, readdirSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -20,15 +21,32 @@ export function unpackPackage(archive: string) {
   }
 }
 
-/** Only the unpacked directory is visible to the service. Created by AA-126. */
-export async function startPackage(root: string) {
+/** Let the OS pick an unused loopback port for the private package. Created by AA-133. */
+async function testPort() {
+  await using socket = createServer()
+  socket.listen(0, '127.0.0.1')
+  await once(socket, 'listening')
+  const address = socket.address()
+  if (!address || typeof address === 'string') throw new Error('Expected a private port')
+  return String(address.port)
+}
+
+/** Created by AA-126. Modified by AA-133. */
+export async function startPackage(root: string, dataDir?: string) {
   await using cleanup = new AsyncDisposableStack()
+  const hosted = dataDir ? {
+    AA_HOST: '127.0.0.1', PORT: await testPort(), AA_ORIGIN: 'https://abyss.example', AA_DATA_DIR: dataDir,
+  } : undefined
   const service = spawn(process.execPath, [
-    '--permission', '--allow-net', '--allow-fs-read=' + root, '--allow-fs-write=' + root, 'start.mjs',
-  ], { cwd: root, env: { PORT: '0' } })
-  // Callback created by AA-126.
+    '--permission', '--allow-net', '--allow-fs-read=' + root, '--allow-fs-write=' + (dataDir ?? root),
+    ...(dataDir ? ['--allow-fs-read=' + dataDir] : []),
+    'start.mjs', ...(hosted ? ['--hosted'] : []),
+  ], { cwd: root, env: hosted ?? { PORT: '0' } })
+  // Callback created by AA-126. Modified by AA-133.
   cleanup.defer(async () => {
-    if (service.kill()) await once(service, 'close')
+    if (!service.kill()) return
+    const [code] = await once(service, 'close')
+    if (code !== 0) throw new Error('Package did not shut down cleanly')
   })
   let errors = ''
   // Callback created by AA-126.

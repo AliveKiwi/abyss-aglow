@@ -15,7 +15,7 @@ function digest(file: string) {
   return createHash('sha256').update(readFileSync(file)).digest('hex')
 }
 
-/** Created by AA-126. */
+/** Created by AA-126. Modified by AA-133. */
 async function packageRelease(id: string, output: string) {
   if (!/^[a-f0-9]{7,40}$/.test(id)) throw new Error('Expected a Git build ID')
   using temp = mkdtempDisposableSync(join(tmpdir(), 'abyss-build-'))
@@ -36,18 +36,21 @@ async function packageRelease(id: string, output: string) {
     build: { outDir: join(root, 'client'), license: { fileName: 'licenses.md' } },
   })
   renameSync(join(root, 'client/licenses.md'), join(root, 'licenses.md'))
-  await build({
-    configFile: false, publicDir: false, logLevel: 'silent',
-    ssr: { noExternal: true },
-    build: {
-      ssr: 'src/server/main.ts', outDir: root, emptyOutDir: false,
-      rolldownOptions: { output: { entryFileNames: 'server.mjs' } },
-    },
-  })
+  for (const [entry, file] of [['main', 'server.mjs'], ['worker', 'worker.mjs']]) {
+    await build({
+      configFile: false, publicDir: false, logLevel: 'silent',
+      ssr: { noExternal: true },
+      build: {
+        ssr: 'src/server/' + entry + '.ts', outDir: root, emptyOutDir: false,
+        rolldownOptions: { external: ['cloudflare:workers'], output: { entryFileNames: file } },
+      },
+    })
+  }
 
   mkdirSync(join(root, 'game-data'))
   copyFileSync('src/game-data/abyss-aglow.math.json', join(root, 'game-data/abyss-aglow.math.json'))
   copyFileSync('tools/start-practice.mjs', join(root, 'start.mjs'))
+  copyFileSync('tools/wrangler.jsonc', join(root, 'wrangler.jsonc'))
   writeFileSync(join(root, 'README.md'), `# Abyss Aglow · ${strings.ui.practice}
 
 Build ${id} · client ${practiceSession.clientVersion} · math ${math.game.mathVersion}
@@ -63,6 +66,16 @@ Open the same address on the phone. Remove the temporary forwarding with
 The game uses simulated credits with no cash value. Play in one tab at a time.
 The server keeps your practice session in saves/ beside this file.
 Run **node start.mjs --check** to verify the files without starting a session.
+
+For a private hosted rehearsal, use **node start.mjs --hosted --check** first.
+Set AA_HOST=127.0.0.1, PORT (1–65535), AA_ORIGIN (the exact HTTPS origin)
+and AA_DATA_DIR (absolute path to a separate private writable directory).
+Start with **node start.mjs --hosted** behind the local HTTPS proxy.
+Stop the old process before reusing its save directory. Keep the release read-only.
+
+The Cloudflare Worker needs AA_ORIGIN and the SAVES binding in wrangler.jsonc.
+Only client/ is public. Keep the same GameSave namespace for each update.
+
 See [browser dependency licenses](licenses.md) and the [font license](client/assets/art/fonts/OFL.txt).
 `)
   const files: Record<string, string> = {}

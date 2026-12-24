@@ -1,13 +1,14 @@
 import { mkdirSync } from 'node:fs'
+import type { RequestListener } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
 import { serverAddress } from './address'
 import { createGameServer } from './http/server'
 import { createSqliteSessionStore } from './storage/sqlite'
 
-/** Created by AA-123. */
-export function createPracticeServer(databasePath: string) {
+/** Created by AA-123. Modified by AA-133. */
+export function createPracticeServer(databasePath: string, origin?: string, serveFile?: RequestListener) {
   const db = new DatabaseSync(databasePath)
-  const server = createGameServer(createSqliteSessionStore(db))
+  const server = createGameServer(createSqliteSessionStore(db), undefined, origin ? { origin } : 'local', serveFile)
   // Callback created by AA-043.
   server.once('close', () => db.close())
   return server
