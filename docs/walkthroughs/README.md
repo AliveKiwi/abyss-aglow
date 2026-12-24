@@ -24,6 +24,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How can a bonus still open when its title picture is missing? | [124 · Run the checks on a clean build](AA-124.md) |
 | Why can two reports with 24 passes each still block release? | [125 · Check the release evidence](AA-125.md) |
 | Can I unpack the game elsewhere and play a spin without the project folder? | [126 · Package the practice game](AA-126.md) |
+| Does tapping Stop change the prize or charge another stake? | [127 · Play the candidate for 20 minutes](AA-127.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -318,6 +319,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-124 | [Run the checks on a clean build](AA-124.md) | Fallback text let Deep Dive open after its title disappeared from the build. Watching asset requests caught the missing picture. All 60 math examples and 24 scenarios passed in a clean copy. |
 | AA-125 | [Block release when evidence is missing](AA-125.md) | One empty portrait verdict left 47 of 48 passes. The two saved sets of 24 passes belonged to earlier builds, and the candidate still needed a phone soak. |
 | AA-126 | [Package a reproducible practice build](AA-126.md) | Two builds produced identical archives. The unpacked game served all 183 browser files, settled real spins on desktop and an emulated Pixel 5, and refused to start with a damaged bonus title. |
+| AA-127 | [Play the candidate for 20 minutes](AA-127.md) | All 321 rounds matched the server, including 40 free spins. Stop preserved a $4.50 prize. The console stayed clean. Release still needs evidence for this build. |
 
 ## Find a card in Git
 
