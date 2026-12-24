@@ -10,6 +10,7 @@ import { spin } from './http/spin'
 import { serverError, sessionExpired } from './http/spin-request'
 import { getPublicConfig } from './session/config'
 import { durableDatabase } from './storage/database'
+import { renewSave } from './storage/retention'
 import { createSqliteSessionStore } from './storage/sqlite'
 
 interface Bindings {
@@ -44,7 +45,17 @@ function json(reply: unknown) {
 export class GameSave extends DurableObject {
   private sessions?: ReturnType<typeof createSqliteSessionStore>
 
-  /** Created by AA-133. */
+  /** Created by AA-137. */
+  async alarm() {
+    // Callback created by AA-137.
+    await this.ctx.blockConcurrencyWhile(async () => {
+      if (await this.ctx.storage.getAlarm() !== null) return
+      await this.ctx.storage.deleteAll()
+      this.sessions = undefined
+    })
+  }
+
+  /** Created by AA-133. Modified by AA-137. */
   async play(key: string, path: Route, body: unknown, create = false) {
     if (!this.sessions) {
       const db = durableDatabase(this.ctx.storage)
@@ -54,8 +65,9 @@ export class GameSave extends DurableObject {
     }
     const guest = create ? this.sessions.open(key) : this.sessions.findByToken(key)
     if (!guest) return
+    if (path !== '/init' && !matchesGuest(body, guest)) return sessionExpired
+    await renewSave(this.ctx.storage, Date.now())
     if (path === '/init') return initReply(guest, game)
-    if (!matchesGuest(body, guest)) return sessionExpired
     return actions[path](body, this.sessions)
   }
 }
