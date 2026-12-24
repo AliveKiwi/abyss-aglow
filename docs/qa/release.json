@@ -1,21 +1,43 @@
 {
   "recovery": {
-    "build": "9eb2e22",
+    "build": "bb034d8",
     "verdict": "Passed",
-    "checkpoints": ["trigger", "mid-spin", "mid-collect", "last spin", "outro"],
-    "summary": "All five Chromium reloads matched uninterrupted play through 20 free spins, including the final reels, ×6 multiplier, $15.00 win and $1,264.00 balance. See docs/release.md."
+    "checkpoints": [
+      "trigger",
+      "mid-spin",
+      "mid-collect",
+      "last spin",
+      "outro"
+    ],
+    "summary": "All five Chromium reloads matched the uninterrupted 20-spin bonus. The reel image, ×6 multiplier, $15.00 win and $1,264.00 balance were identical. The busy test host used a 30-second assertion deadline."
   },
   "paytable": {
-    "build": "9eb2e22",
+    "build": "bb034d8",
     "verdict": "Passed",
-    "lineBets": [1, 5, 500],
-    "summary": "Chromium matched the math for 11 symbols at four match lengths and three stakes ($0.20, $1.00 and $100.00), including dashes in the 132 cells. See docs/release.md."
+    "lineBets": [
+      1,
+      5,
+      500
+    ],
+    "summary": "Checked 11 symbols at four match lengths and three stakes ($0.20, $1.00 and $100.00). All 132 cells, including non-paying combinations, matched the math."
+  },
+  "soak": {
+    "build": "bb034d8",
+    "verdict": "Skipped",
+    "summary": "No 1,000-spin run on phone or desktop. Long-session frame rate, memory use and mobile performance remain unverified for this build.",
+    "waiver": "Release owner skipped the 1,000-spin test for bb034d8"
   },
   "simulation": {
-    "build": "9eb2e22",
+    "build": "bb034d8",
     "verdict": "Passed",
     "rounds": 100000000,
     "rtp": 0.9608335425,
-    "summary": "A fresh 100,000,000-round run with seed 20261219 reproduced docs/walkthroughs/measurements/AA-122.json byte for byte. Both checks passed with no components flagged for review."
+    "summary": "40 consecutive batches of 2,500,000 paid rounds with seed 20261219. Verified the free-spin count at every boundary. The combined report exactly matched docs/walkthroughs/measurements/AA-122.json. No component flags."
+  },
+  "archive": {
+    "build": "bb034d8",
+    "sha256": "e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162",
+    "playthrough": "AA-140/playthrough.json",
+    "layouts": "AA-139/checks.json"
   }
 }
