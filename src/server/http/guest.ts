@@ -18,6 +18,13 @@ function findGuest(sessions: SessionStore, cookies: string) {
   return sessions.findByToken(guestKey(token))
 }
 
+/** Game actions may only use an existing guest. Created by AA-131. */
+export function ownsSession(body: unknown, sessions: SessionStore, cookies = '') {
+  if (!body || typeof body !== 'object' || !('sessionId' in body)) return false
+  const guest = findGuest(sessions, cookies)
+  return guest !== undefined && guest.sessionId === body.sessionId
+}
+
 /** Created by AA-130. */
 export function openGuest(sessions: SessionStore, cookies = '') {
   const session = findGuest(sessions, cookies)

@@ -43,21 +43,32 @@ stable across releases. An empty database silently starts a new balance.
 See the [local proof](qa/AA-129.md) for a simulated 50¢ win, a restart
 and a retry. The trial tests one request.
 
-### Test private startup locally
+### Test guest ownership locally
 
 [AA-130](walkthroughs/AA-130.md) adds an explicit `hosted` mode to
 `createGameServer(store, draw, 'hosted')`. Each browser gets a guest cookie
 on its first successful `/api/init`. Clearing the cookie starts a fresh guest.
 Keep the local demo on the default mode and its own store.
 
+[AA-131](walkthroughs/AA-131.md) checks the browser's `Origin` on every
+hosted game POST, including startup. The local HTTP preview preserves the
+original `Host` and port. The Worker will need to compare against its
+expected HTTPS origin. Ignore untrusted forwarding headers. Missing or
+different origins receive HTTP 403 before the server opens a session.
+
+For spin, free spin, acknowledgement and history, the guest cookie must
+identify the session in the request. An absent, unrecognized or mismatched
+cookie produces the game's `SESSION_EXPIRED` reply before any retry or
+history lookup. Only startup can open another guest. The session cookie
+has no fixed lifetime. The health check needs no cookie or save.
+
 ```sh
-npm test -- tests/acceptance/hosted-session.test.ts
+npm test -- tests/acceptance/hosted-session.test.ts tests/acceptance/hosted-ownership.test.ts
 npm run e2e -- tests/browser/hosted-session.spec.ts --workers=1
 ```
 
-Keep this test server private. Only startup checks the cookie so far.
-AA-131 will verify ownership on spins, acknowledgements and history.
-The Worker still needs its Durable Object storage adapter.
+Keep this test server private. Traffic limits, cache settings and the
+Worker's Durable Object storage adapter are still pending.
 
 ## How the hosting cards apply
 

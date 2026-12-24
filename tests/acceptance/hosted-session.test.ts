@@ -5,25 +5,8 @@ import { createGameServer } from '../../src/server/http/server'
 import { listenForTest } from '../../src/server/http/test-listener'
 import { createSessionStore } from '../../src/server/session/open'
 import { createSqliteSessionStore } from '../../src/server/storage/sqlite'
+import { openGuest, send } from '../fixtures/hosted'
 import { scriptedDraw } from '../fixtures/paid-spin'
-
-// The browser's /api prefix has already been removed at this listener.
-/** Created by AA-130. */
-async function send(origin: string, path: string, body: unknown, cookie = '') {
-  return fetch(origin + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Cookie: cookie },
-    body: JSON.stringify(body),
-  })
-}
-
-/** Created by AA-130. */
-async function openGuest(origin: string, cookie = '', body: unknown = practiceSession) {
-  const response = await send(origin, '/init', body, cookie)
-  expect(response.status).toBe(200)
-  const header = response.headers.get('set-cookie')
-  return { session: await response.json(), cookie: header?.split(';')[0] ?? cookie, header }
-}
 
 // Created by AA-130.
 test('two guests sending practice-a keep separate balances and only the first resumes Deep Dive', async () => {

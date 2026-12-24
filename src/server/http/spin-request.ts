@@ -6,6 +6,10 @@ export const serverError = {
   error: { code: 'SERVER_ERROR', message: 'Could not process the request.', retryable: true },
 } as const
 
+export const sessionExpired = {
+  error: { code: 'SESSION_EXPIRED', message: 'Session expired.', retryable: false },
+} as const
+
 /** Created by AA-040. Modified by AA-042. */
 export function hasRequestIds(body: unknown): body is RequestIds {
   if (typeof body !== 'object' || body === null) return false
@@ -20,7 +24,7 @@ export function isRoundRequest(body: unknown): body is RoundRequest {
   return hasRequestIds(body) && 'roundId' in body && hasText(body.roundId)
 }
 
-/** Created by AA-040. Modified by AA-042, AA-043. */
+/** Created by AA-040. Modified by AA-042, AA-043, AA-131. */
 export async function withSession(
   sessions: SessionStore,
   sessionId: string,
@@ -28,9 +32,7 @@ export async function withSession(
 ): Promise<RoundReply> {
   try {
     const session = sessions.findById(sessionId)
-    if (!session) {
-      return { error: { code: 'SESSION_EXPIRED', message: 'Session expired.', retryable: false } }
-    }
+    if (!session) return sessionExpired
     return await perform(session)
   } catch {
     return serverError

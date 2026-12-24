@@ -1,6 +1,7 @@
 import type { HistoryRequest, ReplayStep, RoundSummary, HistoryResult } from '../../protocol/history'
 import type { Session, SessionStore } from '../session/open'
 import { hasText } from './has-text'
+import { sessionExpired } from './spin-request'
 
 /** Created by AA-099. */
 function valid(body: unknown): body is HistoryRequest {
@@ -8,12 +9,12 @@ function valid(body: unknown): body is HistoryRequest {
   return 'roundId' in body ? Object.keys(body).length === 2 && hasText(body.roundId) : Object.keys(body).length === 1
 }
 
-/** Created by AA-099. */
+/** Created by AA-099. Modified by AA-131. */
 export function history(body: unknown, sessions: SessionStore) {
   if (!valid(body)) return null
   const { sessionId, roundId } = body
   const session = sessions.findById(sessionId)
-  if (!session) return { error: { code: 'SESSION_EXPIRED', message: 'Session expired.', retryable: false } }
+  if (!session) return sessionExpired
   if (sessions.history) return sessions.history(sessionId, roundId)
   return memoryHistory(session, roundId)
 }
