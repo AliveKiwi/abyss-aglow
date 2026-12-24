@@ -6,7 +6,7 @@ import timings from '../data/presentation.json' with { type: 'json' }
 import type { createMotionClock } from '../motion/clock'
 import type { Phase } from '../round/present'
 
-/** Created by AA-096. Modified by AA-097, AA-098. */
+/** Created by AA-096. Modified by AA-097, AA-098, AA-118. */
 export function createAutoplay(
   clock: ReturnType<typeof createMotionClock>, allowed: boolean,
   controls?: { root: HTMLElement, currency: InitReply['currency'] },
@@ -94,7 +94,7 @@ export function createAutoplay(
       pay = begin
       refresh = stopped
     },
-    /** Created by AA-096. Modified by AA-097, AA-098. */
+    /** Created by AA-096. Modified by AA-097, AA-098, AA-118. */
     update(phase: Phase) {
       idle = phase === 'idle'
       if (active && limits.feature && phase === 'featurePending') stopAfterFeature = true
@@ -103,9 +103,12 @@ export function createAutoplay(
         || !root?.querySelector<HTMLElement>('#feature-readouts')?.hidden
       button.hidden = !allowed || !!inFeature
       button.disabled = !allowed || (!idle && !active)
-      button.ariaLabel = active ? `${strings.ui.stop} ${strings.ui.autoplay}` : strings.ui.autoplay
-      button.dataset.stop = active ? strings.ui.stop : ''
-      button.textContent = active ? strings.ui.autoplaySpinsLeft.replace('{count}', String(remaining)) : ''
+      const label = active ? `${strings.ui.stop} ${strings.ui.autoplay}` : strings.ui.autoplay
+      const stopLabel = active ? strings.ui.stop : ''
+      const count = active ? strings.ui.autoplaySpinsLeft.replace('{count}', String(remaining)) : ''
+      if (button.ariaLabel !== label) button.ariaLabel = label
+      if (button.dataset.stop !== stopLabel) button.dataset.stop = stopLabel
+      if (button.textContent !== count) button.textContent = count
     },
     /** Created by AA-096. */
     get open() { return !!dialog?.open },

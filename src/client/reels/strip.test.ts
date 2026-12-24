@@ -1,12 +1,13 @@
 import { hasPublicFile } from '../../../tests/fixtures/public-file'
 import { baseArtwork } from '../app/assets'
-import { expect, test } from 'vitest'
+import { Assets } from 'pixi.js'
+import { expect, test, vi } from 'vitest'
 import { setupWindow } from '../../../tests/fixtures/reel-window'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { createStrip } from './strip'
 
-// Created by AA-058.
-test('one turn uses both real neighbours, wraps smoothly and releases the mask', async () => {
+// Created by AA-058. Modified by AA-118.
+test('one turn uses both real neighbours, wraps smoothly and hides the neighbours on stop', async () => {
   const view = await setupWindow()
   const strip = await createStrip(0, 'base')
   view.layer.addChild(strip.layer)
@@ -21,7 +22,8 @@ test('one turn uses both real neighbours, wraps smoothly and releases the mask',
   }
   strip.roll(-1)
   expect(ids()).toEqual(['H2', 'TEN', 'TEN', 'Q', 'Q'])
-  expect(strip.layer.mask).toBeTruthy()
+  expect(strip.sprites[0].visible).toBe(true)
+  expect(strip.sprites[4].visible).toBe(true)
   strip.roll(-0.75)
   expect(strip.sprites[1].y).toBe(57.5)
   strip.arrange('portrait')
@@ -76,4 +78,22 @@ test('only blurred pictures can jump to a distant stop and the same sprites shar
   strip.roll(33, 0)
   strip.stop()
   for (const [i, sprite] of strip.sprites.entries()) expect(sprite).toBe(original[i])
+})
+
+// Created by AA-118.
+test('rolling reuses sharp and blurred textures without any asset lookups per frame', async () => {
+  const view = await setupWindow()
+  view.arrange('landscape')
+  const strip = view.strips[0]
+  using lookup = vi.spyOn(Assets, 'get')
+  for (let i = 0; i < 60; i++) strip.roll(-i / 5, i < 30 ? 0 : 2900)
+  expect(strip.sprites[1].texture.label).toBe(math.reelSets.base[0][38] + '_blur')
+  strip.stop()
+  expect(strip.sprites[1].texture.label).toBe(math.reelSets.base[0][38])
+  // A return from a bonus keeps the same image pairs too.
+  for (const column of view.strips) {
+    column.select('freeSpins')
+    column.select('base')
+  }
+  expect(lookup).not.toHaveBeenCalled()
 })

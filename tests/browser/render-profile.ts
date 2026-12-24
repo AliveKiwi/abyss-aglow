@@ -10,18 +10,14 @@ declare global {
 
 export type Frame = { ms: number, draws: number }
 
-/** Frame numbers in the report start at one. Created by AA-117. */
-export function summarize(frames: Frame[]) {
-  if (!frames.length) throw new Error('No rendered frames')
-  const times: number[] = []
-  const draws: number[] = []
+/** Frame numbers in the report start at one. Created by AA-117. Modified by AA-118. */
+export function frameTiming(times: number[]) {
+  if (!times.length) throw new Error('No rendered frames')
   const slowFrames: number[] = []
   let durationMs = 0
-  for (const [index, frame] of frames.entries()) {
-    durationMs += frame.ms
-    if (frame.ms > 1_000 / 30) slowFrames.push(index + 1)
-    times.push(frame.ms)
-    draws.push(frame.draws)
+  for (const [index, ms] of times.entries()) {
+    durationMs += ms
+    if (ms > 1_000 / 30) slowFrames.push(index + 1)
   }
   // Callback created by AA-117.
   const sorted = [...times].sort((a, b) => a - b)
@@ -29,8 +25,21 @@ export function summarize(frames: Frame[]) {
   const medianMs = (sorted[middle] + sorted[sorted.length - middle - 1]) / 2
   const worstMs = sorted.at(-1)!
   return {
-    frames: frames.length, durationMs, fps: frames.length * 1_000 / durationMs,
+    frames: times.length, durationMs, fps: times.length * 1_000 / durationMs,
     medianFps: 1_000 / medianMs, worstMs, lowestFps: 1_000 / worstMs, slowFrames,
+  }
+}
+
+/** Created by AA-117. Modified by AA-118. */
+export function summarize(frames: Frame[]) {
+  const times: number[] = []
+  const draws: number[] = []
+  for (const frame of frames) {
+    times.push(frame.ms)
+    draws.push(frame.draws)
+  }
+  return {
+    ...frameTiming(times),
     minDraws: Math.min(...draws), maxDraws: Math.max(...draws),
     frameMs: times, drawCalls: draws,
   }

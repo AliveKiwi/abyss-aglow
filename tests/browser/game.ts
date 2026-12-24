@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import type { Server } from 'node:http'
 import { preview } from 'vite'
 import { createTestGameServer } from '../../src/server/http/forced-stops'
 import { listenForTest } from '../../src/server/http/test-listener'
@@ -38,7 +39,7 @@ export async function rotate(page: Page, width: number, height: number, frame: '
   await expect(page.locator('canvas')).toHaveAttribute('width', String(width))
 }
 
-/** Created by AA-056. Modified by AA-081, AA-100, AA-109. */
+/** Created by AA-056. Modified by AA-081, AA-100, AA-109, AA-118. */
 export async function withFreshGame<T>(
   scenarios: string[], play: (url: string) => Promise<T>, recorded?: SessionStore,
 ) {
@@ -63,6 +64,11 @@ export async function withFreshGame<T>(
   }
 
   await using api = createTestGameServer(recorded ?? freshSessions, draw)
+  return await withPreview(api, play)
+}
+
+/** Share the preview with the unforced soak server. Created by AA-118. */
+export async function withPreview<T>(api: Server, play: (url: string) => Promise<T>) {
   const target = await listenForTest(api)
   // Keep the normal /api rewrite and point it at this test's in-memory server.
   const site = await preview({

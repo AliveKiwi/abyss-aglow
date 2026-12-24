@@ -40,8 +40,10 @@ export function planStops(
 
 export type Landing = ReturnType<typeof planStops>[number]
 
-/** Created by AA-061. Modified by AA-065. */
-export function landingAt({ target, impact, brakeAt, approachSpeed }: Landing, now: number) {
+/** Created by AA-061. Modified by AA-065, AA-118. */
+export function landingAt(
+  { target, impact, brakeAt, approachSpeed }: Landing, now: number, point = { top: 0, speed: 0 },
+) {
   const remaining = Math.max(0, impact - now)
   const velocity = remaining ? approachSpeed * remaining / (impact - brakeAt) : 0
   const travel = velocity * remaining / 2000
@@ -49,5 +51,7 @@ export function landingAt({ target, impact, brakeAt, approachSpeed }: Landing, n
   // The remaining distance on a back-out ease reaches zero at rest.
   const back = 1.70158
   const offset = stop.overshoot * t * t * ((1 + back) * t - back)
-  return { top: target + (travel - offset) / layout.landscape.reels.cell, speed: velocity }
+  point.top = target + (travel - offset) / layout.landscape.reels.cell
+  point.speed = velocity
+  return point
 }

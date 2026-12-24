@@ -9,9 +9,9 @@ import { createStrip } from './strip'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068, AA-079. */
+/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068, AA-079, AA-118. */
 export async function createReelWindow(set: keyof typeof math.reelSets = 'base') {
-  const { Assets, Container, Sprite } = await import('pixi.js')
+  const { Assets, Container, Graphics, Sprite } = await import('pixi.js')
   const sea = new Sprite({ label: 'sea' })
   let orientation: Orientation = 'landscape'
   const layer = new Container({ label: 'symbols', visible: false })
@@ -30,12 +30,17 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
 
   const highlights = await createHighlights(cells)
   const lines = await createLines(cells, highlights.pulse)
-  const moving = new Container({ label: 'moving' })
+  // Clip the scrolling neighbours once for the entire window. The glow may extend past it.
+  const moving = new Container({ label: 'reelMotion', visible: false })
+  const columns = moving.addChild(new Container({ label: 'moving' }))
+  const mask = moving.addChild(new Graphics())
+  columns.mask = mask
   // Callback created by AA-059. Modified by AA-065.
   const strips = await Promise.all(math.reelSets[set].map((_, i) => createStrip(i, set)))
-  for (const strip of strips) moving.addChild(strip.layer).visible = false
+  for (const strip of strips) columns.addChild(strip.layer).visible = false
   const glow = moving.addChild(new Sprite({
-    texture: Assets.get('anticipationGlow'), anchor: 0.5, visible: false, blendMode: 'add',
+    label: 'anticipationGlow', texture: Assets.get('anticipationGlow'),
+    anchor: 0.5, visible: false, blendMode: 'add',
   }))
   let glowingReel = 0
 
@@ -62,10 +67,11 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
     glow.position.copyFrom(cells[math.grid.reels + reel].sprite.position)
   }
 
-  /** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068. */
+  /** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068, AA-118. */
   function arrange(orientation: Orientation) {
     for (const strip of strips) strip.arrange(orientation)
-    const { cellCenter } = reelLayout(orientation)
+    const { window: opening, cellCenter } = reelLayout(orientation)
+    mask.clear().rect(opening.x, opening.y, opening.width, opening.height).fill(0xffffff)
     const { displayScaleOfCell, textureSize } = layout.symbols
     const scale = layout[orientation].reels.cell * displayScaleOfCell / textureSize
     for (const { reel, row, sprite } of cells) {

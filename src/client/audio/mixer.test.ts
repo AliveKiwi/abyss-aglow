@@ -168,6 +168,24 @@ test('the first gesture in a saved feature starts its own music and mute keeps b
   expect(play.mock.calls).toEqual([['mus_freespins_loop', 600], ['amb_underwater_loop', 0]])
 })
 
+// Created by AA-118.
+test('mute skips short reel effects and keeps loops and transitions in time', () => {
+  const input = new EventTarget()
+  const play = vi.fn()
+  // Callback created by AA-118.
+  const mixer = connectMixer(input, () => ({ play, setMuted: vi.fn(), prepare: vi.fn(), musicLevel: vi.fn() }))
+  input.dispatchEvent(new Event('click'))
+  play.mockClear()
+  mixer.setMuted(true)
+  mixer.play('ui_spin')
+  mixer.play('reel_spin_loop')
+  mixer.play('reel_stop_1')
+  mixer.play('fs_intro_dive')
+  mixer.setMuted(false)
+  mixer.play('reel_stop_2')
+  expect(play.mock.calls).toEqual([['reel_spin_loop', 0], ['fs_intro_dive', 0], ['reel_stop_2', 0]])
+})
+
 // Created by AA-062.
 test('both base loops have local Ogg and M4A copies, a bus and a level', async () => {
   const { default: clips } = await import('../data/audio.json')

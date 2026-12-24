@@ -16,7 +16,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | How does Deep Dive show Wilds, wins and extra spins? | [077–089 · Deep Dive](AA-077.md) |
 | Which button presses can spend a stake, and how can I replay a round safely? | [090–100 · Controls](AA-090.md) |
 | How does the game handle a lost reply, a refused bet, a stale session, a reload, a hidden tab or a screen rotation? | [101–109 · Recovery](AA-101.md) |
-| How do we check cues, all 24 named spins, phone layouts, audio, download size, startup time, texture memory and frame rate? | [110–117 · Device checks](AA-110.md) |
+| How do we check cues, all 24 named spins, phone layouts, audio, download size, startup time, texture memory, frame rate and long Autoplay sessions? | [110–118 · Device checks](AA-110.md) |
 | How do the same 24 cases look and sound when the screen turns? | [119 · Landscape](AA-119.md) · [120 · Portrait](AA-120.md) |
 | How much did the game pay back when two bets produced twelve spins? | [121 · Release](AA-121.md) |
 | Can the total return look right when the prizes are split incorrectly? | [122 · Check 100 million rounds](AA-122.md) |
@@ -312,6 +312,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-115 | [Measure time to the first spin](AA-115.md) | Spin accepted taps before its pictures arrived. Preloading both images made Spin visible and usable at 2,870.1 ms on emulated fast 4G. |
 | AA-116 | [Measure the phone texture budget](AA-116.md) | Live WebGL textures peaked at 73,753,704 bytes during EPIC. All the falling coins shared one 786,432-byte image. |
 | AA-117 | [Profile a full screen of winners](AA-117.md) | The Redmi took 50.1 ms for one winning frame. Preparing 12 hidden lines during the spin kept all 15 symbols pulsing within budget in both final portrait runs. |
+| AA-118 | [Soak the game for 1,000 paid spins](AA-118.md) | Endurance rerun skipped by the release owner. The earlier Redmi run missed 28 of 92,815 frames. A separate fix removed 24 repeated artwork uploads. |
 | AA-119 | [Review all 24 cases in landscape](AA-119.md) | All 24 cases passed in Chromium. Five extra plays checked quiet wins, skipping, Stop, turning the screen and the $5,000 cap. |
 | AA-120 | [Review all 24 cases in portrait](AA-120.md) | Two Wilds raised the meter to ×3 before WIN reached $3.50, even through a turn. All 24 cases passed and all eight controls responded at both phone widths. |
 

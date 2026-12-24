@@ -1,6 +1,7 @@
 import motions from '../data/motion.json' with { type: 'json' }
 
 type Step = (deltaMs: number) => void
+type Motion = { step: Step, redraw?: () => void }
 
 type Timing = {
   durationMs: number
@@ -8,11 +9,12 @@ type Timing = {
   cues?: Record<string, number>
 }
 
-/** Created by AA-057. Modified by AA-059, AA-108. */
+/** Created by AA-057. Modified by AA-059, AA-108, AA-118. */
 export function createMotionClock() {
-  const active = new Map<Step, (() => void) | undefined>()
+  const active = new Map<Step, Motion>()
+  let snapshot: Motion[] | undefined
 
-  /** Created by AA-057. Modified by AA-108. */
+  /** Created by AA-057. Modified by AA-108, AA-118. */
   function play<Group extends keyof typeof motions>(
     group: Group,
     name: keyof (typeof motions)[Group] & string,
@@ -23,11 +25,6 @@ export function createMotionClock() {
     const markers = Object.entries(cues ?? {})
     let elapsedMs = 0
     let paused = false
-
-    /** Created by AA-057. */
-    function cancel() {
-      active.delete(step)
-    }
 
     /** Created by AA-057. */
     function step(deltaMs: number) {
@@ -43,7 +40,7 @@ export function createMotionClock() {
       }
     }
 
-    active.set(step, undefined)
+    const cancel = onFrame(step)
     return {
       cancel,
       /** Created by AA-057. */
@@ -55,26 +52,33 @@ export function createMotionClock() {
     }
   }
 
-  /** Created by AA-057. Modified by AA-108. */
+  /** Created by AA-057. Modified by AA-108, AA-118. */
   function advance(deltaMs: number) {
     if (!active.size || !Number.isFinite(deltaMs) || deltaMs <= 0) return
-    // A cue can cancel a pending motion or start a new one for the next frame.
-    for (const step of [...active.keys()]) {
-      if (active.has(step)) step(deltaMs)
+    // Reuse the list until a cue adds or cancels a motion. New entries wait for the next tick.
+    const frame = snapshot ??= [...active.values()]
+    for (const motion of frame) {
+      if (active.get(motion.step) === motion) motion.step(deltaMs)
     }
   }
 
-  /** Created by AA-059. Modified by AA-108. */
+  /** Created by AA-059. Modified by AA-108, AA-118. */
   function onFrame(step: Step, redraw?: () => void) {
-    active.set(step, redraw)
-    // Callback created by AA-059.
-    return () => { active.delete(step) }
+    const motion = { step, redraw }
+    active.set(step, motion)
+    snapshot = undefined
+    // Callback created by AA-059. Modified by AA-118.
+    return () => {
+      if (active.get(step) !== motion) return
+      active.delete(step)
+      snapshot = undefined
+    }
   }
 
-  /** Created by AA-108. */
+  /** Created by AA-108. Modified by AA-118. */
   function reproject() {
     // A resize may render before the next tick. Only redraw the current pictures.
-    for (const redraw of active.values()) redraw?.()
+    for (const motion of active.values()) motion.redraw?.()
   }
 
   return { play, advance, onFrame, reproject }

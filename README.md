@@ -282,6 +282,53 @@ portrait and keep the phone awake. Run
 The test opens a tab for the local game, then closes it and removes its
 temporary USB port mappings.
 
+To check [Autoplay accounting and memory measurements](docs/walkthroughs/AA-118.md),
+run `npm run e2e -- tests/browser/soak.spec.ts`. The short test uses a
+known bonus and advances the game clock to check the counts and amounts.
+
+Run `npm run e2e -- tests/browser/texture-budget.spec.ts --workers=1` to
+check the first spin after a long pause. The game keeps 22 symbol images,
+the glow and the win frame in graphics memory. The test advances the
+clock by 90 seconds, triggers Pixi cleanup and checks that the next
+spin lights the glow and the winners without uploading the artwork again.
+
+For a repeatable desktop heap check, run `npm run soak:desktop`. It
+accelerates 1,200 warm-up starts and another 1,000 paid spins in Chromium
+with a scripted bonus every 100 starts. The same heap limits apply.
+The test saves `test-results/soak-*/desktop.json` before checking the
+trend. This clock cannot measure frame rates or verify Android performance.
+
+Run `npm run soak` separately for the full Android session. Use the USB
+setup above and keep Chrome in front for roughly 45 minutes. The test
+requests a screen wake lock, turns on Turbo and mutes the in-game sound.
+It first exercises 1,200 practice starts with an accelerated animation
+clock so that late-loading bonus scenes and frequently used code have
+time to warm up. These rounds have their own ledger totals and heap
+samples in the report. Pixi resumes the real browser clock before the
+test measures ten batches of 100 additional paid spins with all optional
+Autoplay stops off. One tab and one in-memory SQLite database keep these
+practice rounds separate from your saves. The server draws ordinary
+random stops throughout, so the opening balance after warm-up, free
+spin counts, prizes and duration will vary.
+
+After each batch, `test-results/soak-*/soak.json` records cumulative
+counts, the displayed and saved balances, heap bytes after garbage
+collection, frame timing and console output. A gap over 33⅓ ms during
+reel motion or winning lines fails even if the median rate rounds to
+60 fps. Each miss includes the round ID, spin index and frame number,
+plus the time before and inside Pixi’s current and preceding updates.
+The latter measurements end when Pixi submits the drawing commands.
+
+Allow two timed batches for the real clock to settle. Compare the medians for
+batches 3–6 and 7–10. The later median and last sample must each stay
+within 2% above the earlier median, with no uninterrupted rise across
+all eight samples. Batches 3 and 10 also report memory by category.
+Only the totals are saved, and compiled code still counts toward the
+heap check. Save the JSON before starting another browser run.
+Playwright clears its results on startup. The
+[recorded measurements](docs/walkthroughs/measurements/AA-118.json)
+keep real-time runs and accelerated diagnostics separate.
+
 The full suite builds the game, starts a local preview and a test server, then closes
 both when the test ends. Playwright clicks Spin for a $1.00 loss and presses
 Space for a $0.50 Wild win. It checks the controls, amounts and

@@ -5,7 +5,7 @@ import { createMotionClock } from '../motion/clock'
 import { createReelMotion } from './start'
 import { planStops } from './stop'
 
-// Created by AA-061.
+// Created by AA-061. Modified by AA-118.
 test.each([100, 1250])('a reply at %i ms lands each real column before releasing the win', async reply => {
   const clock = createMotionClock()
   const view = await setupWindow()
@@ -15,7 +15,7 @@ test.each([100, 1250])('a reply at %i ms lands each real column before releasing
   motion.start()
   clock.advance(reply)
   for (const strip of view.strips) {
-    if (strip.layer.visible) expect(strip.layer.mask).toBeTruthy()
+    if (strip.layer.visible) expect(strip.layer.parent!.mask).toBeTruthy()
   }
   const first = Math.max(900, reply)
   const done = vi.fn()
@@ -31,7 +31,8 @@ test.each([100, 1250])('a reply at %i ms lands each real column before releasing
     expect(done).not.toHaveBeenCalled()
     clock.advance(1)
     expect(strip.sprites[1].y).toBeCloseTo(115)
-    expect(strip.layer.mask).toBeFalsy()
+    expect(strip.sprites[0].visible).toBe(false)
+    expect(strip.sprites.at(-1)!.visible).toBe(false)
   }
   await settled
   expect(done).toHaveBeenCalledOnce()

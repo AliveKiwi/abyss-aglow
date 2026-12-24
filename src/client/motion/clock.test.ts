@@ -1,6 +1,24 @@
 import { expect, test, vi } from 'vitest'
 import { createMotionClock } from './clock'
 
+// Created by AA-118.
+test('reusing a motion after cancellation does not carry over a frame or an old stop handle', () => {
+  const clock = createMotionClock()
+  const roll = vi.fn()
+  // Callback created by AA-118.
+  const switchReel = clock.onFrame(() => {
+    switchReel()
+    stopOld()
+    clock.onFrame(roll)
+  })
+  const stopOld = clock.onFrame(roll)
+  clock.advance(17)
+  expect(roll).not.toHaveBeenCalled()
+  stopOld()
+  clock.advance(16)
+  expect(roll).toHaveBeenCalledExactlyOnceWith(16)
+})
+
 // Created by AA-057.
 test('the Angler releases one orb even when a frame skips over 300 ms', () => {
   const clock = createMotionClock()

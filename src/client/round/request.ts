@@ -49,7 +49,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097, AA-102, AA-103, AA-107. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097, AA-102, AA-103, AA-107, AA-118. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -58,6 +58,7 @@ export function connectSpin(
 ) {
   let lastTap = -Infinity
   let pressedSkip = false
+  let controlPhase: Phase | undefined
   const { visibility } = view
   const canStop = !!view.motion && timings.reels.slamStop.enabled && session.settings.slamStopAllowed
 
@@ -68,13 +69,17 @@ export function connectSpin(
     view.button.disabled = disabled
   }
 
-  /** Created by AA-053. Modified by AA-066, AA-067, AA-071, AA-091, AA-096. */
+  /** Created by AA-053. Modified by AA-066, AA-067, AA-071, AA-091, AA-096, AA-118. */
   function lock(phase: Phase) {
     view.autoplay?.update(phase)
     const locked = phase !== 'idle' || !!view.autoplay?.active
+    // Autoplay already locked these controls during the wait before the next stake.
+    const next = phase === 'idle' && locked ? 'requesting' : phase
+    if (next === controlPhase) return
+    controlPhase = next
     if (phase === 'counting') setAction('skip', false)
     else setAction('spin', locked)
-    view.menu?.update(phase === 'idle' && locked ? 'requesting' : phase)
+    view.menu?.update(next)
     bet.setLocked(locked)
     view.turbo?.setLocked(locked)
   }
@@ -120,7 +125,7 @@ export function connectSpin(
     else view.autoplay?.update(presentation.phase)
   })
 
-  /** Created by AA-081. Modified by AA-102, AA-103, AA-107. */
+  /** Created by AA-081. Modified by AA-102, AA-103, AA-107, AA-118. */
   async function requestTurn(turn: Turn) {
     try {
       view.motion?.start({
@@ -128,6 +133,10 @@ export function connectSpin(
         minSpinTimeMs: session.settings.minSpinTimeMs,
       })
       if (canStop) setAction('stop', false)
+      // Free spins and Autoplay start inside Pixi's update. Finish drawing before sending.
+      if (('roundId' in turn || view.autoplay?.active) && typeof globalThis.scheduler?.yield === 'function') {
+        await scheduler.yield()
+      }
       const reply = await postSpin(session.sessionId, turn, request)
       // finish() can land a late reel immediately, even with the ticker stopped.
       if (visibility?.hidden && !await visibility.whenVisible()) return

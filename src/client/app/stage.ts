@@ -1,4 +1,5 @@
-import type { Application, Container } from 'pixi.js'
+import type { Application, Container, Texture } from 'pixi.js'
+import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import { targetSize } from '../controls/button'
 import ui from '../data/ui.json' with { type: 'json' }
 import designs from '../data/layout.json' with { type: 'json' }
@@ -51,7 +52,7 @@ function positionControls({ orientation, stage }: ReturnType<typeof fitLayout>) 
   document.getElementById('spin-message')!.style.fontSize = `${message.size}px`
 }
 
-/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107, AA-108, AA-117. */
+/** Created by AA-047. Modified by AA-048, AA-050, AA-051, AA-052, AA-055, AA-057, AA-073, AA-078, AA-107, AA-108, AA-117, AA-118. */
 export async function createPixiApp(
   view?: ReelWindow, clock = createMotionClock(), visibility?: ReturnType<typeof connectVisibility>,
   ...overlays: Overlay[]
@@ -59,9 +60,24 @@ export async function createPixiApp(
   const { Application, Assets, Container } = await import('pixi.js')
   const reels = view ?? await createReelWindow()
   const app = new Application()
-  await app.init({ autoStart: false, backgroundAlpha: 0, resizeTo: window })
-  // The first win can light all 15 cells. Upload their shared gold frame before play.
-  app.renderer.texture.initSource(Assets.get('winFrame').source)
+  // The sea covers the viewport. All taps and swipes belong to the HTML controls.
+  await app.init({
+    autoStart: false, backgroundAlpha: 1, resizeTo: window,
+    eventMode: 'none', eventFeatures: { move: false, globalMove: false, click: false, wheel: false },
+  })
+  /** The next spin can need any reel image, even after a minute without a hit. Created by AA-118. */
+  function prepareReelTexture(texture: Texture) {
+    texture.source.autoGarbageCollect = false
+    app.renderer.texture.initSource(texture.source)
+  }
+
+  // Keep only the fixed reel artwork resident. Let Pixi reclaim unused scene assets.
+  for (const { id } of math.symbols) {
+    prepareReelTexture(Assets.get(id))
+    prepareReelTexture(Assets.get(id + '_blur'))
+  }
+  prepareReelTexture(reels.glow.texture)
+  prepareReelTexture(Assets.get('winFrame'))
   // Callback created by AA-117.
   reels.lines.onPrepared(() => app.renderer.graphicsContext.updateGpuContext(reels.lines.layer.context))
   const background = new Container({ label: 'background' })

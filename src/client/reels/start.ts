@@ -10,13 +10,15 @@ import { slamRemaining } from './slam'
 import { landingAt, planStops, type Landing, type ReelResult } from './stop'
 import type { ReelWindow } from './window'
 
-/** Created by AA-059. Modified by AA-066. */
-export function startAt(reel: number, elapsedMs: number, quick = false) {
+/** Created by AA-059. Modified by AA-066, AA-118. */
+export function startAt(reel: number, elapsedMs: number, quick = false, step = { distance: 0, speed: 0 }) {
   const { startStagger, windUp, accelerate, speed } = presentation.reels
   const age = elapsedMs - reel * startStagger
   if (age < 0) return
   if (!quick && age < windUp.duration) {
-    return { distance: 0 - windUp.distance * age / windUp.duration, speed: 0 }
+    step.distance = 0 - windUp.distance * age / windUp.duration
+    step.speed = 0
+    return step
   }
   const forward = quick ? age : age - windUp.duration
   const ramp = Math.min(forward, accelerate)
@@ -24,10 +26,12 @@ export function startAt(reel: number, elapsedMs: number, quick = false) {
   // With linear acceleration the average speed is half the current speed.
   const accelerating = (current / 2) * ramp / 1000
   const cruising = speed * (forward - ramp) / 1000
-  return { distance: accelerating + cruising - (quick ? 0 : windUp.distance), speed: current }
+  step.distance = accelerating + cruising - (quick ? 0 : windUp.distance)
+  step.speed = current
+  return step
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095, AA-117. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095, AA-117, AA-118. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
@@ -43,22 +47,27 @@ export function createReelMotion(
   let elapsed = 0
   let detach: (() => void) | undefined
   const origin = Array<number>(strips.length).fill(0)
+  // Each strip consumes the numbers synchronously. Only the stop plan survives to the next tick.
+  const step = { distance: 0, speed: 0 }
+  const point = { top: 0, speed: 0 }
 
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095, AA-117. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095, AA-117, AA-118. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     // Keep the first reel's start free of payline work.
     if (landings && deltaMs > 0 && elapsed >= presentation.reels.startStagger) view.lines.prepareNext()
-    for (const [i, strip] of strips.entries()) {
+    for (let i = 0; i < strips.length; i++) {
+      const strip = strips[i]
       const landing = landings?.[i]
+      if (landing?.settled) continue
       // A very early Stop can reach reels still waiting for their staggered start.
-      const step = slammed && landing && elapsed >= landing.brakeAt
-        ? { distance: 0, speed: presentation.reels.speed }
-        : startAt(i, elapsed, skipWindUp)
-      if (!step) continue
+      if (slammed && landing && elapsed >= landing.brakeAt) {
+        step.distance = 0
+        step.speed = presentation.reels.speed
+      } else if (!startAt(i, elapsed, skipWindUp, step)) continue
       if (!strip.layer.visible) {
         for (const cell of cells) if (cell.reel === i) cell.sprite.visible = false
         strip.layer.visible = true
@@ -75,14 +84,13 @@ export function createReelMotion(
         strip.roll(origin[i] - cellsDown, step.speed)
         continue
       }
-      if (landing.settled) continue
       if (!landing.seated) {
         // A slow frame may cross both the blurred approach and the impact.
         strip.roll(origin[i] - cellsDown, step.speed)
-        strip.reseat(landingAt(landing, landing.brakeAt).top)
+        strip.reseat(landingAt(landing, landing.brakeAt, point).top)
         landing.seated = true
       }
-      const point = landingAt(landing, elapsed)
+      landingAt(landing, elapsed, point)
       strip.roll(point.top, point.speed)
       if (!landing.hit && elapsed >= landing.impact) {
         if (landing.holdAt !== undefined) anticipation.end()
@@ -101,23 +109,25 @@ export function createReelMotion(
     }
   }
 
-  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067, AA-095. */
+  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067, AA-095, AA-118. */
   function start(selected: Pace = normalPace) {
     pace = selected
     skipWindUp = pace.quick || !!options.reduced?.active
     slammed = false
     specials.reset()
     sounds.start()
+    view.moving.visible = true
     elapsed = 0
     frame(0)
     detach = clock.onFrame(frame)
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-063, AA-065, AA-067. */
+  /** Created by AA-059. Modified by AA-061, AA-063, AA-065, AA-067, AA-118. */
   function cancel() {
     slammed = false
     anticipation.end()
     sounds.stop()
+    view.moving.visible = false
     landings = undefined
     complete = undefined
     detach?.()
@@ -138,15 +148,17 @@ export function createReelMotion(
     frame(0)
   }
 
-  /** Created by AA-059. Modified by AA-061, AA-065, AA-066, AA-067, AA-117. */
+  /** Created by AA-059. Modified by AA-061, AA-065, AA-066, AA-067, AA-117, AA-118. */
   function finish(spin: ReelResult & { lineWins?: readonly { line: number }[] }) {
-    landings = planStops(spin, elapsed, view.set, pace)
+    const plan = planStops(spin, elapsed, view.set, pace)
+    landings = plan
     if (spin.lineWins) view.lines.prepare(spin.lineWins)
     if (slammed) slamRemaining(landings, elapsed, pace.minSpinTimeMs)
-    // Callback created by AA-061.
+    // Callback created by AA-061. Modified by AA-118.
     return new Promise<void>(resolve => {
       complete = resolve
-      frame(0)
+      // An early result has no effect on the current picture. A late one can land immediately.
+      if (elapsed >= plan[0].brakeAt) frame(0)
     })
   }
 

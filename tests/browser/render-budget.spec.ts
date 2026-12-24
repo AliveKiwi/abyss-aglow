@@ -27,7 +27,7 @@ test('a single 60-draw frame reaches the idle limit and keeps its original time'
 
 const spins = ['base_no_win', 'base_all_cells_win']
 
-/** Created by AA-117. */
+/** Created by AA-117. Modified by AA-118. */
 function verify(report: Awaited<ReturnType<typeof profileGame>>) {
   expect(report.lines).toBe(12)
   expect(report.winningCells).toBe(15)
@@ -36,6 +36,8 @@ function verify(report: Awaited<ReturnType<typeof profileGame>>) {
   expect(peak).toBeGreaterThan(Math.max(start, end))
   expect(report.idle.maxDraws).toBeLessThan(60)
   expect(report.idle.durationMs).toBeGreaterThanOrEqual(1_000)
+  // The moving columns share one stencil. Allow extra batches for texture changes.
+  expect(report.spin.maxDraws).toBeLessThanOrEqual(8)
   const { normal, stop } = timings.reels
   const lastStop = normal.firstStopAt + 4 * normal.stopInterval + stop.settle
   expect(report.spin.durationMs).toBeGreaterThanOrEqual(lastStop)

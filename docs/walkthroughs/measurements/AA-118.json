@@ -1,0 +1,3210 @@
+{
+  "command": "npm run soak",
+  "deviceName": "Redmi 12 5G",
+  "units": {
+    "paid": "Cumulative paid starts within the warm-up or timed series, counted separately",
+    "free": "Cumulative free spins in those rounds",
+    "settled": "Cumulative completed rounds",
+    "balance": "USD cents in SQLite",
+    "display": "Browser text at the same settlement",
+    "heapBytes": "Chrome Runtime.getHeapUsage usedSize after garbage collection between batches",
+    "snapshotBytes": "Sum of self sizes by Chrome heap snapshot node type, taken after the raw reading. Native sizes include browser resources. The categories are diagnostic and are not subtracted from heapBytes.",
+    "elapsedMs": "Milliseconds since the start of this run",
+    "spinIndex": "Zero for the paid spin, then one and up for free spins",
+    "frames": "One-based indexes within the spin or line win for each miss",
+    "gapsMs": "Milliseconds between consecutive Pixi ticks at those frames",
+    "warmup": "Optional groups of 100 paid spins on an accelerated animation clock before timed play. The wallet carries over. The timing and heap verdicts use only the ten real-time batches.",
+    "timings": "Lag from the browser frame timestamp to the start of each Pixi update and work through draw submission, in milliseconds, for a miss and the preceding frame. GPU completion is asynchronous."
+  },
+  "limits": {
+    "warmUpBatches": 2,
+    "maximumHeapIncreasePercent": 2,
+    "rejectEveryPostWarmUpSampleRising": true,
+    "medianFpsRoundedMinimum": 60,
+    "minimumFps": 30
+  },
+  "desktopDiagnostic": {
+    "platform": "Desktop Chromium with an accelerated game clock",
+    "purpose": "Investigate memory types separately. Excluded from the Android verdict.",
+    "before": {
+      "paid": 200,
+      "free": 10,
+      "heapBytes": 6171052,
+      "documents": 1,
+      "nodes": 324,
+      "jsEventListeners": 169
+    },
+    "after": {
+      "paid": 1000,
+      "free": 30,
+      "heapBytes": 6571356,
+      "documents": 1,
+      "nodes": 324,
+      "jsEventListeners": 169
+    },
+    "snapshotChanges": [
+      {
+        "kind": "native",
+        "countDelta": 1070,
+        "selfBytesDelta": 237784
+      },
+      {
+        "kind": "string",
+        "countDelta": 177,
+        "selfBytesDelta": 184
+      },
+      {
+        "kind": "object shape",
+        "countDelta": -92,
+        "selfBytesDelta": -7824
+      },
+      {
+        "kind": "code",
+        "countDelta": 1543,
+        "selfBytesDelta": 377544
+      },
+      {
+        "kind": "array",
+        "countDelta": 21,
+        "selfBytesDelta": 1608
+      },
+      {
+        "kind": "number",
+        "countDelta": 169,
+        "selfBytesDelta": 1608
+      },
+      {
+        "kind": "object",
+        "countDelta": 87,
+        "selfBytesDelta": 2128
+      }
+    ]
+  },
+  "phoneDiagnostic": {
+    "device": "23076RN4BI / Android 15",
+    "browser": "159.0.8154.107",
+    "purpose": "Supplementary Android checks. Only the memory probes use an accelerated clock. The rendering sample uses real time. The ten-batch tests below use ordinary random results.",
+    "outcomeSequence": "Each scripted memory group includes base_trigger_3, ten free_no_win_no_wild, base_win_20x and 98 base_no_win.",
+    "clock": "Only the two memory probes manually advance Pixi by 5,000 ms per update.",
+    "probes": [
+      {
+        "build": "Automatic requests yield before network work. Muted one-shot effects no longer start.",
+        "samples": [
+          {
+            "batch": 1,
+            "paid": 100,
+            "free": 10,
+            "heapBytes": 5824736,
+            "embedderHeapUsedSize": 1802024,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 2,
+            "paid": 200,
+            "free": 20,
+            "heapBytes": 5972528,
+            "embedderHeapUsedSize": 1997680,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 3,
+            "paid": 300,
+            "free": 30,
+            "heapBytes": 6157856,
+            "embedderHeapUsedSize": 1942512,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 4,
+            "paid": 400,
+            "free": 40,
+            "heapBytes": 6231296,
+            "embedderHeapUsedSize": 1979992,
+            "domNodes": 326,
+            "eventListeners": 169
+          }
+        ],
+        "snapshot1": {
+          "synthetic": 0,
+          "native": 66807185,
+          "string": 710128,
+          "object shape": 620804,
+          "code": 2747564,
+          "array": 392368,
+          "number": 100320,
+          "symbol": 112,
+          "object": 307772,
+          "closure": 225804,
+          "regexp": 888,
+          "concatenated string": 4980,
+          "bigint": 80,
+          "sliced string": 380
+        },
+        "snapshot4": {
+          "synthetic": 0,
+          "native": 67076185,
+          "string": 710188,
+          "object shape": 613180,
+          "code": 3138068,
+          "array": 392532,
+          "number": 100812,
+          "symbol": 112,
+          "object": 308136,
+          "closure": 225804,
+          "regexp": 888,
+          "concatenated string": 4980,
+          "sliced string": 380,
+          "bigint": 80
+        }
+      },
+      {
+        "build": "One shared mask for the five reels.",
+        "samples": [
+          {
+            "batch": 1,
+            "paid": 100,
+            "free": 10,
+            "heapBytes": 5772316,
+            "embedderHeapUsedSize": 1874968,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 2,
+            "paid": 200,
+            "free": 20,
+            "heapBytes": 5902192,
+            "embedderHeapUsedSize": 1956408,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 3,
+            "paid": 300,
+            "free": 30,
+            "heapBytes": 6081268,
+            "embedderHeapUsedSize": 1986848,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 4,
+            "paid": 400,
+            "free": 40,
+            "heapBytes": 6156512,
+            "embedderHeapUsedSize": 1974840,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 5,
+            "paid": 500,
+            "free": 50,
+            "heapBytes": 6247692,
+            "embedderHeapUsedSize": 2077624,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 6,
+            "paid": 600,
+            "free": 60,
+            "heapBytes": 6266724,
+            "embedderHeapUsedSize": 2094936,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 7,
+            "paid": 700,
+            "free": 70,
+            "heapBytes": 6284648,
+            "embedderHeapUsedSize": 2128200,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 8,
+            "paid": 800,
+            "free": 80,
+            "heapBytes": 6301272,
+            "embedderHeapUsedSize": 2218296,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 9,
+            "paid": 900,
+            "free": 90,
+            "heapBytes": 6383364,
+            "embedderHeapUsedSize": 2222488,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 10,
+            "paid": 1000,
+            "free": 100,
+            "heapBytes": 6430392,
+            "embedderHeapUsedSize": 2239792,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 11,
+            "paid": 1100,
+            "free": 110,
+            "heapBytes": 6448128,
+            "embedderHeapUsedSize": 2321248,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 12,
+            "paid": 1200,
+            "free": 120,
+            "heapBytes": 6451964,
+            "embedderHeapUsedSize": 2348304,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 13,
+            "paid": 1300,
+            "free": 130,
+            "heapBytes": 6452008,
+            "embedderHeapUsedSize": 2362568,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 14,
+            "paid": 1400,
+            "free": 140,
+            "heapBytes": 6459612,
+            "embedderHeapUsedSize": 2403768,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 15,
+            "paid": 1500,
+            "free": 150,
+            "heapBytes": 6467724,
+            "embedderHeapUsedSize": 2441792,
+            "domNodes": 326,
+            "eventListeners": 169
+          },
+          {
+            "batch": 16,
+            "paid": 1600,
+            "free": 160,
+            "heapBytes": 6473312,
+            "embedderHeapUsedSize": 2501152,
+            "domNodes": 326,
+            "eventListeners": 169
+          }
+        ],
+        "ended": "Insufficient practice balance for the next paid start in batch 17 after 1,624 paid starts and 170 free spins. Partial batch omitted."
+      }
+    ],
+    "rendering": {
+      "sequence": "Separate real-time check of 50 scripted base_no_win spins after the long test on the revised build. Same timing method as controlledDesktop.rendering. Times in ms. The previousLag and previousWork fields describe the update preceding the slow gap. This diagnostic is excluded from the 1,000 paid starts.",
+      "label": "23076RN4BI / Android 15",
+      "book": {
+        "paid": 50,
+        "free": 0,
+        "settled": 50,
+        "balance": 120000,
+        "open": false,
+        "roundId": "61587698-7296-4465-8679-5d852ee68818"
+      },
+      "work": {
+        "samples": 2892,
+        "median": 0.9,
+        "p95": 2.2,
+        "p99": 3.5,
+        "max": 13.7
+      },
+      "first": {
+        "samples": 50,
+        "median": 2.5,
+        "p95": 4.7,
+        "p99": 13.7,
+        "max": 13.7
+      },
+      "delivery": {
+        "samples": 2892,
+        "median": 2.2,
+        "p95": 8.7,
+        "p99": 11.4,
+        "max": 40.1
+      },
+      "misses": [
+        {
+          "roundId": "879c302b-6511-43f8-847c-87329059cf44",
+          "frame": 2,
+          "gap": 50.2,
+          "previousLag": 40.1,
+          "previousWork": 13.7,
+          "lag": 5.9,
+          "cpu": 1
+        },
+        {
+          "roundId": "879c302b-6511-43f8-847c-87329059cf44",
+          "frame": 13,
+          "gap": 33.4,
+          "previousLag": 28,
+          "previousWork": 1,
+          "lag": 4.1,
+          "cpu": 2.3
+        },
+        {
+          "roundId": "f00c3627-fa10-4562-9968-f976de3239a4",
+          "frame": 58,
+          "gap": 33.4,
+          "previousLag": 22.6,
+          "previousWork": 1.1,
+          "lag": 8.4,
+          "cpu": 1.3
+        },
+        {
+          "roundId": "2ad712d6-b7a9-494f-af81-3cc083a52170",
+          "frame": 24,
+          "gap": 33.4,
+          "previousLag": 8,
+          "previousWork": 0.5,
+          "lag": 2.8,
+          "cpu": 0.8
+        },
+        {
+          "roundId": "9871ee9a-758a-452d-be78-8cf3adf58a81",
+          "frame": 10,
+          "gap": 33.4,
+          "previousLag": 7.9,
+          "previousWork": 0.3,
+          "lag": 3.5,
+          "cpu": 0.4
+        },
+        {
+          "roundId": "1e063899-52d2-4adf-8d72-af4c7867c06c",
+          "frame": 25,
+          "gap": 50.2,
+          "previousLag": 14.1,
+          "previousWork": 0.8,
+          "lag": 3,
+          "cpu": 3.1
+        }
+      ]
+    },
+    "automaticRefresh": {
+      "purpose": "Compare Chrome animation callbacks with and without game work before changing the canvas and the strip cache. The display setting was Custom 90 Hz. Observed play was about 60 Hz.",
+      "units": "Milliseconds. Work ends at draw submission. Delivery measures the time from the browser timestamp to the start of Pixi processing.",
+      "staticPage": {
+        "content": "Spin icon only, no Pixi or game code",
+        "samples": 6500,
+        "medianMs": 20.5,
+        "slowGapsMs": [
+          43.6,
+          34,
+          33.6,
+          36.1,
+          35.8,
+          35.1
+        ]
+      },
+      "sequence": "50 scripted base_no_win at real speed",
+      "beforeUpdate": {
+        "label": "23076RN4BI / Android 15",
+        "book": {
+          "paid": 50,
+          "free": 0,
+          "settled": 50,
+          "balance": 120000,
+          "open": false,
+          "roundId": "e880af42-e309-4302-bba2-fb1bd0de90a1"
+        },
+        "work": {
+          "samples": 2897,
+          "median": 0.9,
+          "p95": 2,
+          "p99": 3.1,
+          "max": 11.6
+        },
+        "first": {
+          "samples": 50,
+          "median": 2.7,
+          "p95": 4.1,
+          "p99": 6.2,
+          "max": 6.2
+        },
+        "delivery": {
+          "samples": 2897,
+          "median": 2.2,
+          "p95": 8.3,
+          "p99": 10.4,
+          "max": 39.8
+        },
+        "misses": [
+          {
+            "roundId": "b32bc25e-4b4c-4ad1-8b01-ab6e7229525e",
+            "frame": 2,
+            "gap": 33.4,
+            "previousLag": 39.8,
+            "previousWork": 6.2,
+            "lag": 14.3,
+            "cpu": 3.2
+          },
+          {
+            "roundId": "b32bc25e-4b4c-4ad1-8b01-ab6e7229525e",
+            "frame": 13,
+            "gap": 33.4,
+            "previousLag": 28.9,
+            "previousWork": 1.2,
+            "lag": 1.4,
+            "cpu": 1.1
+          }
+        ]
+      }
+    }
+  },
+  "controlledDesktop": {
+    "purpose": "Diagnostic only. Compare the AA-117 production build and the revised AA-118 production build on the same desktop using the same scripted results. Neither test determines Android acceptance.",
+    "device": "Chromium, Intel HD Graphics 630, 392 x 753 CSS pixels, Turbo and mute enabled.",
+    "rendering": {
+      "sequence": "50 base_no_win in a row at real speed, a fresh wallet in each test. Last balance 120000 cents in both builds.",
+      "units": "Milliseconds. Timers at Pixi priorities 2000 and -2000 bracket the update and draw submission. Work does not include GPU completion. First includes the first moving picture for each turn. Delivery is the delay from the browser frame timestamp to the start of Pixi's update.",
+      "original": {
+        "label": "desktop",
+        "book": {
+          "paid": 50,
+          "free": 0,
+          "settled": 50,
+          "balance": 120000,
+          "open": false,
+          "roundId": "db2204a3-8603-4181-8982-f3cb3f83118f"
+        },
+        "work": {
+          "samples": 2921,
+          "median": 0.3,
+          "p95": 0.9,
+          "p99": 1.7,
+          "max": 6.2
+        },
+        "first": {
+          "samples": 50,
+          "median": 1.5,
+          "p95": 3.9,
+          "p99": 6.2,
+          "max": 6.2
+        },
+        "delivery": {
+          "samples": 2921,
+          "median": 0.4,
+          "p95": 1,
+          "p99": 1.8,
+          "max": 16.9
+        },
+        "misses": []
+      },
+      "revised": {
+        "label": "desktop",
+        "book": {
+          "paid": 50,
+          "free": 0,
+          "settled": 50,
+          "balance": 120000,
+          "open": false,
+          "roundId": "885118e3-8f86-4a0b-a163-0e5a44bfb982"
+        },
+        "work": {
+          "samples": 2926,
+          "median": 0.3,
+          "p95": 0.7,
+          "p99": 1,
+          "max": 4.2
+        },
+        "first": {
+          "samples": 50,
+          "median": 0.6,
+          "p95": 1.4,
+          "p99": 3.2,
+          "max": 3.2
+        },
+        "delivery": {
+          "samples": 2926,
+          "median": 0.5,
+          "p95": 1.3,
+          "p99": 3,
+          "max": 11.5
+        },
+        "misses": []
+      }
+    },
+    "memory": {
+      "sequence": "Ten identical groups, each with base_trigger_3, ten free_no_win_no_wild, base_win_20x and 98 base_no_win. Pixi advanced by 5000 ms per update with a timer between updates. Measured after collection, taking snapshots at 3 and 10. Each group costs $100 and returns $22.",
+      "original": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 10,
+          "balance": 117200,
+          "heapBytes": 6046492,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 20,
+          "balance": 109400,
+          "heapBytes": 6212184,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 30,
+          "balance": 101600,
+          "heapBytes": 6290484,
+          "nodes": 324,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67100439,
+            "string": 735360,
+            "object shape": 618424,
+            "code": 3220692,
+            "array": 330908,
+            "number": 101028,
+            "symbol": 112,
+            "object": 307276,
+            "closure": 226132,
+            "concatenated string": 5060,
+            "sliced string": 700,
+            "bigint": 80,
+            "regexp": 888
+          }
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 40,
+          "balance": 93800,
+          "heapBytes": 6327564,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 50,
+          "balance": 86000,
+          "heapBytes": 6444628,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 60,
+          "balance": 78200,
+          "heapBytes": 6510144,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 7,
+          "paid": 700,
+          "free": 70,
+          "balance": 70400,
+          "heapBytes": 6529972,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 8,
+          "paid": 800,
+          "free": 80,
+          "balance": 62600,
+          "heapBytes": 6540468,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 9,
+          "paid": 900,
+          "free": 90,
+          "balance": 54800,
+          "heapBytes": 6618860,
+          "nodes": 324,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 10,
+          "paid": 1000,
+          "free": 100,
+          "balance": 47000,
+          "heapBytes": 6660520,
+          "nodes": 324,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67357799,
+            "string": 735360,
+            "object shape": 619696,
+            "code": 3569520,
+            "array": 331540,
+            "number": 101028,
+            "symbol": 112,
+            "object": 307660,
+            "closure": 226132,
+            "concatenated string": 5060,
+            "regexp": 888,
+            "sliced string": 700,
+            "bigint": 80
+          }
+        }
+      ],
+      "revised": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 10,
+          "balance": 117200,
+          "heapBytes": 6001232,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 20,
+          "balance": 109400,
+          "heapBytes": 6137408,
+          "nodes": 327,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 30,
+          "balance": 101600,
+          "heapBytes": 6212272,
+          "nodes": 326,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 66908471,
+            "string": 735488,
+            "object shape": 618872,
+            "code": 3154224,
+            "array": 325380,
+            "number": 98796,
+            "symbol": 112,
+            "object": 305956,
+            "closure": 226380,
+            "concatenated string": 5060,
+            "bigint": 80,
+            "regexp": 888,
+            "sliced string": 700
+          }
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 40,
+          "balance": 93800,
+          "heapBytes": 6277576,
+          "nodes": 327,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 50,
+          "balance": 86000,
+          "heapBytes": 6392156,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 60,
+          "balance": 78200,
+          "heapBytes": 6419960,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 7,
+          "paid": 700,
+          "free": 70,
+          "balance": 70400,
+          "heapBytes": 6436840,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 8,
+          "paid": 800,
+          "free": 80,
+          "balance": 62600,
+          "heapBytes": 6427148,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 9,
+          "paid": 900,
+          "free": 90,
+          "balance": 54800,
+          "heapBytes": 6547580,
+          "nodes": 327,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 10,
+          "paid": 1000,
+          "free": 100,
+          "balance": 47000,
+          "heapBytes": 6578520,
+          "nodes": 326,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67270859,
+            "string": 735488,
+            "object shape": 620144,
+            "code": 3502036,
+            "array": 325476,
+            "number": 98808,
+            "symbol": 112,
+            "object": 306340,
+            "closure": 226380,
+            "regexp": 888,
+            "concatenated string": 5060,
+            "bigint": 80,
+            "sliced string": 700
+          }
+        }
+      ]
+    },
+    "lateFeature": {
+      "sequence": "Revised build and same procedure, one base_win_20x and 99 base_no_win in each group. In groups 6, 8 and 10 three losses are replaced by three base_trigger_3 results, each with ten free_no_win_no_wild. Snapshots after 5, 6, 8 and 10.",
+      "samples": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 0,
+          "balance": 117000,
+          "heapBytes": 5510592,
+          "nodes": 318,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 0,
+          "balance": 109000,
+          "heapBytes": 5711364,
+          "nodes": 318,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 0,
+          "balance": 101000,
+          "heapBytes": 5780608,
+          "nodes": 318,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 0,
+          "balance": 93000,
+          "heapBytes": 5843840,
+          "nodes": 318,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 0,
+          "balance": 85000,
+          "heapBytes": 5889572,
+          "nodes": 318,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 45996312,
+            "string": 728180,
+            "object shape": 609700,
+            "code": 3051344,
+            "array": 291900,
+            "number": 46644,
+            "symbol": 112,
+            "object": 219996,
+            "closure": 219728,
+            "concatenated string": 5020,
+            "regexp": 888,
+            "sliced string": 700,
+            "bigint": 80
+          }
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 30,
+          "balance": 77600,
+          "heapBytes": 6291064,
+          "nodes": 326,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67094835,
+            "string": 735488,
+            "object shape": 618620,
+            "code": 3222756,
+            "array": 324172,
+            "number": 98304,
+            "symbol": 112,
+            "object": 306044,
+            "closure": 226380,
+            "concatenated string": 5100,
+            "regexp": 888,
+            "sliced string": 700,
+            "bigint": 80
+          }
+        },
+        {
+          "batch": 7,
+          "paid": 700,
+          "free": 30,
+          "balance": 69600,
+          "heapBytes": 6340208,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 8,
+          "paid": 800,
+          "free": 60,
+          "balance": 62200,
+          "heapBytes": 6404752,
+          "nodes": 326,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67241271,
+            "string": 735488,
+            "object shape": 619428,
+            "code": 3332064,
+            "array": 324400,
+            "number": 98328,
+            "symbol": 112,
+            "object": 306216,
+            "closure": 226380,
+            "concatenated string": 5100,
+            "sliced string": 700,
+            "bigint": 80,
+            "regexp": 888
+          }
+        },
+        {
+          "batch": 9,
+          "paid": 900,
+          "free": 60,
+          "balance": 54200,
+          "heapBytes": 6465132,
+          "nodes": 326,
+          "jsEventListeners": 168
+        },
+        {
+          "batch": 10,
+          "paid": 1000,
+          "free": 90,
+          "balance": 46800,
+          "heapBytes": 6542160,
+          "nodes": 326,
+          "jsEventListeners": 168,
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67274691,
+            "string": 735508,
+            "object shape": 618172,
+            "code": 3464832,
+            "array": 324400,
+            "number": 98376,
+            "symbol": 112,
+            "object": 306296,
+            "closure": 226380,
+            "concatenated string": 5100,
+            "regexp": 888,
+            "sliced string": 700,
+            "bigint": 80
+          }
+        }
+      ]
+    }
+  },
+  "revisedDesktop": {
+    "purpose": "Revised build, tested on desktop only. Excluded from Android acceptance.",
+    "frameCommand": "npm run e2e -- tests/browser/render-budget.spec.ts --workers=1",
+    "rendering": [
+      {
+        "device": "Pixel 5",
+        "emulatedPhone": true,
+        "viewport": {
+          "width": 393,
+          "height": 727
+        },
+        "deviceScaleFactor": 2.75,
+        "browser": "Chrome 159.0.8154.6",
+        "renderer": "ANGLE (Intel, Mesa Intel(R) HD Graphics 630 (KBL GT2), OpenGL 4.6)",
+        "stops": [
+          31,
+          17,
+          34,
+          17,
+          24
+        ],
+        "winCents": 5300,
+        "lines": 12,
+        "winningCells": 15,
+        "minAnimatedWinners": 15,
+        "pulse": {
+          "start": 1.003,
+          "peak": 1.09,
+          "end": 1.039
+        },
+        "idle": {
+          "frames": 61,
+          "durationMs": 1016.6,
+          "fps": 60.004,
+          "medianFps": 59.88,
+          "worstMs": 16.8,
+          "lowestFps": 59.524,
+          "slowFrames": [],
+          "minDraws": 1,
+          "maxDraws": 1
+        },
+        "spin": {
+          "frames": 138,
+          "durationMs": 2299.9,
+          "fps": 60.003,
+          "medianFps": 59.88,
+          "worstMs": 16.8,
+          "lowestFps": 59.524,
+          "slowFrames": [],
+          "minDraws": 5,
+          "maxDraws": 5
+        },
+        "winners": {
+          "frames": 72,
+          "durationMs": 1199.9,
+          "fps": 60.005,
+          "medianFps": 59.88,
+          "worstMs": 16.7,
+          "lowestFps": 59.88,
+          "slowFrames": [],
+          "minDraws": 3,
+          "maxDraws": 3
+        }
+      },
+      {
+        "device": "Desktop Chrome",
+        "emulatedPhone": false,
+        "viewport": {
+          "width": 1280,
+          "height": 720
+        },
+        "deviceScaleFactor": 1,
+        "browser": "Chrome 159.0.8154.6",
+        "renderer": "ANGLE (Intel, Mesa Intel(R) HD Graphics 630 (KBL GT2), OpenGL 4.6)",
+        "stops": [
+          31,
+          17,
+          34,
+          17,
+          24
+        ],
+        "winCents": 5300,
+        "lines": 12,
+        "winningCells": 15,
+        "minAnimatedWinners": 15,
+        "pulse": {
+          "start": 1.003,
+          "peak": 1.09,
+          "end": 1.039
+        },
+        "idle": {
+          "frames": 61,
+          "durationMs": 1016.6,
+          "fps": 60.004,
+          "medianFps": 59.88,
+          "worstMs": 16.8,
+          "lowestFps": 59.524,
+          "slowFrames": [],
+          "minDraws": 1,
+          "maxDraws": 1
+        },
+        "spin": {
+          "frames": 138,
+          "durationMs": 2299.9,
+          "fps": 60.003,
+          "medianFps": 59.88,
+          "worstMs": 16.8,
+          "lowestFps": 59.524,
+          "slowFrames": [],
+          "minDraws": 5,
+          "maxDraws": 5
+        },
+        "winners": {
+          "frames": 72,
+          "durationMs": 1199.9,
+          "fps": 60.005,
+          "medianFps": 59.88,
+          "worstMs": 16.8,
+          "lowestFps": 59.524,
+          "slowFrames": [],
+          "minDraws": 3,
+          "maxDraws": 3
+        }
+      }
+    ],
+    "memoryCommand": "npm run soak:desktop",
+    "clock": "All desktop memory groups advance Pixi 5,000 ms per update. Turbo on, sound muted. One new tab and practice wallet per attempt.",
+    "sequence": "Each group contains base_trigger_3 and ten free_no_win_no_wild. The 12 warm-up groups each add five base_win_20x and 94 base_no_win. The 10 subsequent groups each add one base_win_20x and 98 base_no_win.",
+    "browser": "159.0.8154.6",
+    "graphics": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) HD Graphics 630 (KBL GT2), OpenGL 4.6)",
+      "width": 392,
+      "height": 753,
+      "wakeLock": false
+    },
+    "commonChecks": "Each group of 100 paid and 10 free spins settled 100 rounds. Browser and SQLite agreed. No open round at any checkpoint.",
+    "probes": [
+      {
+        "method": "Raw readings",
+        "warmup": {
+          "heapBytes": [
+            5873392,
+            6087496,
+            6141848,
+            6311196,
+            6379656,
+            6417056,
+            6432912,
+            6475160,
+            6551036,
+            6563772,
+            6596432,
+            6599792
+          ],
+          "finalRound": "2243f4a4-8a16-4b4b-80f5-363c2bb11050",
+          "paid": 1200,
+          "free": 120,
+          "balance": 127400,
+          "display": "$1,274.00"
+        },
+        "batches": {
+          "heapBytes": [
+            6610720,
+            6638812,
+            6643208,
+            6670064,
+            6678796,
+            6682116,
+            6689896,
+            6695964,
+            6701732,
+            6765756
+          ],
+          "finalRound": "fbda112e-4679-40b9-b29a-d923de05567f",
+          "paid": 1000,
+          "free": 100,
+          "balance": 49400,
+          "display": "$494.00"
+        },
+        "heap": {
+          "early": 6674430,
+          "late": 6698848,
+          "limit": 6807918.6,
+          "rising": true,
+          "stable": false
+        },
+        "documents": 1,
+        "nodes": 326,
+        "jsEventListeners": 169
+      },
+      {
+        "method": "Snapshots after batches 3 and 10",
+        "warmup": {
+          "heapBytes": [
+            5872096,
+            6085524,
+            6165684,
+            6295560,
+            6381820,
+            6419600,
+            6431536,
+            6473252,
+            6549960,
+            6561184,
+            6594280,
+            6596240
+          ],
+          "finalRound": "c77b5851-2f53-4d22-ae45-504634462872",
+          "paid": 1200,
+          "free": 120,
+          "balance": 127400,
+          "display": "$1,274.00"
+        },
+        "batches": {
+          "heapBytes": [
+            6599920,
+            6637556,
+            6642564,
+            6661180,
+            6671184,
+            6678756,
+            6684692,
+            6693520,
+            6699192,
+            6699924
+          ],
+          "finalRound": "eaa96475-7b87-45f9-9c9d-6379aedcd251",
+          "paid": 1000,
+          "free": 100,
+          "balance": 49400,
+          "display": "$494.00"
+        },
+        "heap": {
+          "early": 6666182,
+          "late": 6696356,
+          "limit": 6799505.64,
+          "rising": true,
+          "stable": false
+        },
+        "documents": 1,
+        "nodes": 326,
+        "jsEventListeners": 169,
+        "snapshot3": {
+          "synthetic": 0,
+          "native": 67353571,
+          "string": 737440,
+          "object shape": 615332,
+          "code": 3560888,
+          "array": 329716,
+          "number": 97788,
+          "symbol": 112,
+          "object": 301856,
+          "closure": 226216,
+          "concatenated string": 5120,
+          "regexp": 888,
+          "bigint": 80,
+          "sliced string": 700
+        },
+        "snapshot10": {
+          "synthetic": 0,
+          "native": 67587091,
+          "string": 737440,
+          "object shape": 615332,
+          "code": 3613852,
+          "array": 329716,
+          "number": 97776,
+          "symbol": 112,
+          "object": 301856,
+          "closure": 226216,
+          "concatenated string": 5120,
+          "regexp": 888,
+          "bigint": 80,
+          "sliced string": 700
+        }
+      },
+      {
+        "method": "Snapshots with additional type counts",
+        "warmup": {
+          "heapBytes": [
+            5867384,
+            6082208,
+            6163848,
+            6293664,
+            6379436,
+            6416780,
+            6428872,
+            6467880,
+            6547308,
+            6558772,
+            6584692,
+            6594964
+          ],
+          "finalRound": "637aa718-3e11-4637-b483-3a7d6e49994d",
+          "paid": 1200,
+          "free": 120,
+          "balance": 127400,
+          "display": "$1,274.00"
+        },
+        "batches": {
+          "heapBytes": [
+            6595596,
+            6634828,
+            6639824,
+            6658384,
+            6667240,
+            6671576,
+            6679084,
+            6687792,
+            6697616,
+            6694760
+          ],
+          "finalRound": "9e9b87ec-783f-4423-b0ce-ea08496d7de2",
+          "paid": 1000,
+          "free": 100,
+          "balance": 49400,
+          "display": "$494.00"
+        },
+        "heap": {
+          "early": 6662812,
+          "late": 6691276,
+          "limit": 6796068.24,
+          "rising": false,
+          "stable": true
+        },
+        "documents": 1,
+        "nodes": 326,
+        "jsEventListeners": 169,
+        "snapshot3": {
+          "synthetic": 0,
+          "native": 67351604,
+          "string": 737452,
+          "object shape": 615332,
+          "code": 3557764,
+          "array": 329680,
+          "number": 98028,
+          "symbol": 112,
+          "object": 301856,
+          "concatenated string": 5100,
+          "closure": 226216,
+          "regexp": 888,
+          "sliced string": 700,
+          "bigint": 80
+        },
+        "snapshot10": {
+          "synthetic": 0,
+          "native": 67591120,
+          "string": 737452,
+          "object shape": 615332,
+          "code": 3607908,
+          "array": 329680,
+          "number": 98016,
+          "symbol": 112,
+          "object": 301856,
+          "closure": 226216,
+          "regexp": 888,
+          "concatenated string": 5100,
+          "sliced string": 700,
+          "bigint": 80
+        },
+        "networkResourcesChange": {
+          "kind": "native blink::NetworkResourcesData::ResourceData",
+          "countDelta": 777,
+          "selfBytesDelta": 229992
+        }
+      },
+      {
+        "method": "npm run soak:desktop",
+        "warmup": {
+          "heapBytes": [
+            5869960,
+            6084876,
+            6170504,
+            6312328,
+            6381156,
+            6420636,
+            6447516,
+            6475340,
+            6551092,
+            6564156,
+            6597040,
+            6598644
+          ],
+          "finalRound": "f855897a-de14-4e8b-aeed-17abd00bd61b",
+          "paid": 1200,
+          "free": 120,
+          "balance": 127400,
+          "display": "$1,274.00"
+        },
+        "batches": {
+          "heapBytes": [
+            6611088,
+            6638776,
+            6643760,
+            6667268,
+            6674680,
+            6676984,
+            6690056,
+            6689284,
+            6704444,
+            6705348
+          ],
+          "finalRound": "1d2ffd36-b24b-4fa0-a2fe-2254c4a23753",
+          "paid": 1000,
+          "free": 100,
+          "balance": 49400,
+          "display": "$494.00"
+        },
+        "heap": {
+          "early": 6670974,
+          "late": 6697250,
+          "limit": 6804393.48,
+          "rising": false,
+          "stable": true
+        },
+        "documents": 1,
+        "nodes": 326,
+        "jsEventListeners": 169,
+        "snapshot3": {
+          "synthetic": 0,
+          "native": 67350688,
+          "string": 737836,
+          "object shape": 615348,
+          "code": 3561236,
+          "array": 329648,
+          "number": 98028,
+          "symbol": 112,
+          "object": 301856,
+          "closure": 226216,
+          "concatenated string": 5100,
+          "regexp": 888,
+          "bigint": 80,
+          "sliced string": 700
+        },
+        "snapshot10": {
+          "synthetic": 0,
+          "native": 67588288,
+          "string": 737856,
+          "object shape": 613912,
+          "code": 3620252,
+          "array": 329648,
+          "number": 98064,
+          "symbol": 112,
+          "object": 301856,
+          "closure": 226216,
+          "concatenated string": 5100,
+          "regexp": 888,
+          "bigint": 80,
+          "sliced string": 700
+        }
+      }
+    ]
+  },
+  "desktopFollowUp": {
+    "build": "AA-118 with the timed opening balance and the idle cleanup policy from Pixi. Browser bundle index-BB2sUWLI.js.",
+    "sequence": "Each desktop diagnostic used the preceding scripted sequence, the same 1,200 warm-up and 1,000 measured paid starts, and finished at $494. Deltas compare batch 10 to batch 3. Only desktopA invoked the unchanged desktop command. The other comparisons used temporary instrumentation.",
+    "diagnostics": {
+      "desktopA": {
+        "method": "npm run soak:desktop",
+        "heapBytes": [6599744,6637560,6646712,6661972,6672896,6675116,6683692,6689684,6698872,6704572],
+        "heap": {
+          "early": 6667434,
+          "late": 6694278,
+          "limit": 6800782.68,
+          "rising": true,
+          "stable": false
+        },
+        "snapshotDeltaBytes": {
+          "native": 215660,
+          "string": 20,
+          "object shape": -1436,
+          "code": 54392,
+          "number": 48
+        },
+        "documents": 1,
+        "nodes": 326,
+        "jsEventListeners": 169
+      },
+      "codeA": {
+        "method": "Repeat with counts by compiled code name.",
+        "heapBytes": [6611896,6643880,6645448,6665872,6673688,6680148,6752848,6758136,6768972,6770364],
+        "heap": {
+          "early": 6669780,
+          "late": 6763554,
+          "limit": 6803175.600000001,
+          "rising": true,
+          "stable": false
+        },
+        "snapshotDeltaBytes": {
+          "native": 302292,
+          "string": 20,
+          "object shape": -1436,
+          "code": 57388,
+          "array": 64512,
+          "number": 60
+        },
+        "documents": 1,
+        "nodes": 326,
+        "jsEventListeners": 169
+      },
+      "clickA": {
+        "method": "Scripted button clicks inside the same page.",
+        "heapBytes": [6472312,6479752,6486244,6505452,6515484,6520820,6523856,6533248,6533944,6537004],
+        "heap": {
+          "early": 6510468,
+          "late": 6533596,
+          "limit": 6640677.36,
+          "rising": true,
+          "stable": false
+        },
+        "snapshotDeltaBytes": {
+          "native": 231380,
+          "string": 20,
+          "object shape": -1436,
+          "code": 47948,
+          "number": 48
+        },
+        "documents": 1,
+        "nodes": 318,
+        "jsEventListeners": 169
+      },
+      "plain": {
+        "method": "Temporary Chromium profile without network observation.",
+        "heapBytes": [5215220,5231756,5232904,5252076,5261628,5264540,5270732,5274004,5275588,5278516],
+        "heap": {
+          "early": 5256852,
+          "late": 5274796,
+          "limit": 5361989.04,
+          "rising": true,
+          "stable": false
+        },
+        "snapshotDeltaBytes": {
+          "native": 5104,
+          "code": 41720
+        },
+        "documents": 1,
+        "nodes": 302,
+        "jsEventListeners": 156
+      },
+      "network": {
+        "method": "Temporary Chromium profile with network observation enabled.",
+        "heapBytes": [5226008,5238252,5242444,5264160,5267572,5274820,5288780,5292824,5300108,5299124],
+        "heap": {
+          "early": 5265866,
+          "late": 5295974,
+          "limit": 5371183.32,
+          "rising": false,
+          "stable": true
+        },
+        "snapshotDeltaBytes": {
+          "native": 236156,
+          "string": 20,
+          "object shape": -1436,
+          "code": 54704,
+          "number": 48
+        },
+        "documents": 1,
+        "nodes": 302,
+        "jsEventListeners": 156
+      }
+    },
+    "extended": {
+      "method": "Another run followed the same 2,200 starts with 4,000 extra paid starts. Each extra group used the warm-up mix of five big wins, one trigger and 94 losses. Only the first ten groups after warm-up count for the original heap test.",
+      "windows": [
+        {
+          "paid": 300,
+          "free": 30,
+          "display": "$1,040.00",
+          "heapBytes": 6725240,
+          "nodes": 326,
+          "jsEventListeners": 169,
+          "object": 301976,
+          "code": 3577572,
+          "native": 67446727
+        },
+        {
+          "paid": 1000,
+          "free": 100,
+          "display": "$494.00",
+          "heapBytes": 6795584,
+          "nodes": 326,
+          "jsEventListeners": 169,
+          "object": 301976,
+          "code": 3641940,
+          "native": 67686267
+        },
+        {
+          "paid": 2000,
+          "free": 200,
+          "display": "$514.00",
+          "heapBytes": 6863372,
+          "nodes": 326,
+          "jsEventListeners": 169,
+          "object": 301976,
+          "code": 3702064,
+          "native": 68036447
+        },
+        {
+          "paid": 3000,
+          "free": 300,
+          "display": "$534.00",
+          "heapBytes": 6906208,
+          "nodes": 326,
+          "jsEventListeners": 169,
+          "object": 301776,
+          "code": 3738192,
+          "native": 68373835
+        },
+        {
+          "paid": 4000,
+          "free": 400,
+          "display": "$554.00",
+          "heapBytes": 7013468,
+          "nodes": 326,
+          "jsEventListeners": 169,
+          "object": 301776,
+          "code": 3838892,
+          "native": 68718704
+        },
+        {
+          "paid": 5000,
+          "free": 500,
+          "display": "$574.00",
+          "heapBytes": 7066400,
+          "nodes": 326,
+          "jsEventListeners": 169,
+          "object": 301776,
+          "code": 3889744,
+          "native": 69045968
+        }
+      ],
+      "measuredHeapBytes": [6676536,6720224,6725240,6749172,6754752,6758316,6779968,6789996,6796976,6795584]
+    },
+    "artworkFix": {
+      "build": "AA-118 keeping the 24 preloaded reel images resident. Browser bundle index-5pp89H3t.js.",
+      "method": "npm run soak:desktop",
+      "browser": "159.0.8154.6",
+      "graphics": {
+        "renderer": "ANGLE (Intel, Mesa Intel(R) HD Graphics 630 (KBL GT2), OpenGL 4.6)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": false
+      },
+      "measuredOpeningCents": 127400,
+      "heapBytes": [6607184,6640812,6642320,6662116,6671860,6674072,6682740,6688796,6698252,6699856],
+      "heap": {
+        "early": 6666988,
+        "late": 6693524,
+        "limit": 6800327.76,
+        "rising": true,
+        "stable": false
+      },
+      "snapshotBytes3": {
+        "synthetic": 0,
+        "native": 67434900,
+        "string": 737452,
+        "object shape": 615324,
+        "code": 3559536,
+        "array": 329704,
+        "number": 97932,
+        "symbol": 112,
+        "object": 301856,
+        "closure": 226216,
+        "regexp": 888,
+        "concatenated string": 5100,
+        "sliced string": 700,
+        "bigint": 80
+      },
+      "snapshotBytes10": {
+        "synthetic": 0,
+        "native": 67680704,
+        "string": 737472,
+        "object shape": 613888,
+        "code": 3614120,
+        "array": 329704,
+        "number": 97968,
+        "symbol": 112,
+        "object": 301856,
+        "closure": 226216,
+        "regexp": 888,
+        "concatenated string": 5100,
+        "sliced string": 700,
+        "bigint": 80
+      },
+      "paid": 1000,
+      "free": 100,
+      "settled": 1000,
+      "balance": 49400,
+      "display": "$494.00",
+      "documents": 1,
+      "nodes": 326,
+      "jsEventListeners": 169
+    }
+  },
+  "artwork": {
+    "case": "base_tease_34",
+    "purpose": "Check for repeated WebGL image uploads after a Pixi cleanup on a Turbo spin. Independent of the ten real-time batches.",
+    "local": {
+      "command": "npm run e2e -- tests/browser/texture-budget.spec.ts --workers=1",
+      "emulated": {
+        "emulated": "Pixel 5",
+        "viewport": {
+          "width": 393,
+          "height": 727
+        },
+        "deviceScaleFactor": 2.75
+      },
+      "simulatedIdleMs": 90000,
+      "uploadsBefore": 24,
+      "bytesBefore": 25369072,
+      "uploadsAfter": 0,
+      "peakWebGLBytesBefore": 74397656,
+      "peakWebGLBytesAfter": 76805656,
+      "limitBytes": 128000000
+    },
+    "phone": {
+      "method": "One spin per build in a fresh game. After 2.1 seconds we temporarily set the Pixi idle threshold to 1 second for a single cleanup. We restored the 60-second threshold before pressing Spin. The animation clock ran in real time. Images wider than 1 pixel are counted. Upload times measure the JavaScript call, not GPU completion.",
+      "before": {
+        "build": "AA-118 with the timed opening balance and the idle cleanup policy from Pixi. Browser bundle index-BB2sUWLI.js.",
+        "device": "23076RN4BI / Android 15",
+        "browser": "159.0.8154.107",
+        "graphics": {
+          "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+          "width": 392,
+          "height": 753,
+          "wakeLock": true
+        },
+        "id": "base_tease_34",
+        "roundId": "bbb62473-5235-41f2-ab67-ed4d38fde2bc",
+        "stops": [48,14,12,28,42],
+        "idle": {
+          "waitMs": 2100,
+          "forcedThresholdMs": 1000,
+          "usualThresholdMs": 60000,
+          "restoredThresholdMs": 60000
+        },
+        "glowStart": {
+          "tick": 38,
+          "ms": 784.2
+        },
+        "display": "$1,249.75",
+        "spin": {
+          "frames": 146,
+          "durationMs": 2455.9,
+          "fps": 59.449,
+          "medianFps": 59.88,
+          "worstMs": 33.4,
+          "lowestFps": 29.94,
+          "slowFrames": [2]
+        },
+        "winning": {
+          "frames": 70,
+          "durationMs": 1186.3,
+          "fps": 59.007,
+          "medianFps": 59.88,
+          "worstMs": 33.5,
+          "lowestFps": 29.851,
+          "slowFrames": [1]
+        },
+        "delays": {
+          "spin": [
+            {"previousLagMs":36.6,"previousWorkMs":12.9,"startLagMs":18.6,"workMs":0.9}
+          ],
+          "win": [
+            {"previousLagMs":2.1,"previousWorkMs":2.1,"startLagMs":8.8,"workMs":4.9}
+          ]
+        },
+        "initialUploads": 28,
+        "uploads": 24,
+        "dimensions": {
+          "512x512": 22,
+          "310x770": 1,
+          "580x580": 1
+        },
+        "uploadBytes": 25369072,
+        "startMs": [192.7,193,193.3,215.3,215.5,230.3,230.5,230.8,270.5,284.3,284.5,296.2,331.3,364.6,365.3,366,415.3,500,500.8,598.5,620.2,698.7,783.5,2630.2],
+        "uploadMs": [0.2,0.3,0.3,0.1,0.1,0.2,0.3,0.4,0.6,0.2,0.3,0.3,0.5,0.5,0.5,0.5,0.4,0.4,0.4,0.6,0.6,0.5,0.5,0.3]
+      },
+      "after": {
+        "build": "AA-118 keeping the 24 preloaded reel images resident. Browser bundle index-5pp89H3t.js.",
+        "device": "23076RN4BI / Android 15",
+        "browser": "159.0.8154.107",
+        "graphics": {
+          "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+          "width": 392,
+          "height": 753,
+          "wakeLock": true
+        },
+        "id": "base_tease_34",
+        "roundId": "008fb655-cb18-4b2e-ad7a-e8da8ce53483",
+        "stops": [48,14,12,28,42],
+        "idle": {
+          "waitMs": 2100,
+          "forcedThresholdMs": 1000,
+          "usualThresholdMs": 60000,
+          "restoredThresholdMs": 60000
+        },
+        "glowStart": {
+          "tick": 38,
+          "ms": 776.3
+        },
+        "display": "$1,249.75",
+        "spin": {
+          "frames": 146,
+          "durationMs": 2455.9,
+          "fps": 59.449,
+          "medianFps": 59.88,
+          "worstMs": 33.4,
+          "lowestFps": 29.94,
+          "slowFrames": [2]
+        },
+        "winning": {
+          "frames": 70,
+          "durationMs": 1186.1,
+          "fps": 59.017,
+          "medianFps": 59.88,
+          "worstMs": 33.4,
+          "lowestFps": 29.94,
+          "slowFrames": [1]
+        },
+        "delays": {
+          "spin": [
+            {"previousLagMs":29.3,"previousWorkMs":12.3,"startLagMs":9.5,"workMs":0.6}
+          ],
+          "win": [
+            {"previousLagMs":2,"previousWorkMs":2.1,"startLagMs":3.1,"workMs":11}
+          ]
+        },
+        "initialUploads": 28,
+        "uploads": 0,
+        "dimensions": {},
+        "uploadBytes": 0,
+        "startMs": [],
+        "uploadMs": []
+      }
+    }
+  },
+  "runs": [
+    {
+      "build": "AA-117 gameplay with AA-118 recorder and game icon. Interrupted in batch 7.",
+      "device": "23076RN4BI / Android 15",
+      "browser": "159.0.8154.107",
+      "started": "2026-12-23T13:16:19.070Z",
+      "turbo": true,
+      "optionalStops": false,
+      "batchSize": 100,
+      "targetBatches": 10,
+      "batches": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 10,
+          "settled": 100,
+          "balance": 133975,
+          "open": false,
+          "roundId": "6e62041f-f288-4d61-a55d-7be549295131",
+          "display": "$1,339.75",
+          "heapBytes": 7022224,
+          "elapsedMs": 281049,
+          "spin": {"frames":7262,"durationMs":121608,"fps":59.716,"medianFps":59.88,"worstMs":50.2,"lowestFps":19.92,"below30":13},
+          "win": {"frames":2840,"durationMs":47446.6,"fps":59.857,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"ddd7d852-894d-4cb3-9971-bccfd2cb7e03","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[10],"gapsMs":[33.4]},
+            {"roundId":"7b60b5fa-5f1a-4d95-a81b-caf68cba5ebf","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"7b60b5fa-5f1a-4d95-a81b-caf68cba5ebf","spinIndex":9,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"b6fe3f54-f432-4965-98bc-b16d6ce4098c","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"70ebf1e9-32a2-4c2a-a470-3ff46021ef4a","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"7c36f574-1694-4600-b1e4-47074be84cd6","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"ee874208-fe82-45e6-a39c-ee3cea2306d2","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[8,30],"gapsMs":[50.2,33.4]},
+            {"roundId":"84c113b5-6f3e-4d21-a077-ea950f8c5fe9","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[29],"gapsMs":[33.4]},
+            {"roundId":"7a68dec6-b2f6-4ae2-bffd-ecd19c17b021","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[26],"gapsMs":[33.4]},
+            {"roundId":"461de75f-625a-4f72-9817-ea04f6408360","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"6b43d75b-422f-49ce-8155-8ecd995ab431","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"8cba2e1f-3bdc-4ebb-8f6a-d49ae38cf546","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]}
+          ]
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 10,
+          "settled": 200,
+          "balance": 128750,
+          "open": false,
+          "roundId": "115053fe-933f-49a2-8ed8-97d43264bc4f",
+          "display": "$1,287.50",
+          "heapBytes": 7098524,
+          "elapsedMs": 477482,
+          "spin": {"frames":6331,"durationMs":105903.9,"fps":59.781,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":8},
+          "win": {"frames":1987,"durationMs":33213.5,"fps":59.825,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":1},
+          "misses": [
+            {"roundId":"b09d3122-3f92-4c53-849f-3e29fc232313","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[38],"gapsMs":[33.5]},
+            {"roundId":"35a44586-52a2-4917-880a-d5b2b2b72c5f","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"b4ab7a34-722a-46d8-a420-af6c89734723","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"06c69e20-3190-4fa3-b91d-92c1e7e53a8b","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"6a8594b3-790d-43cf-b3aa-452a02da9592","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"77b0db8f-09fe-4708-8e95-aa380117bed0","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[141],"gapsMs":[33.4]},
+            {"roundId":"dc0409cc-5e1d-4377-a927-c825aed87113","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"826aa45f-e000-457d-9b29-f333e7bd80f6","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"7e73b51d-91ca-4e3a-a248-8f22078a3cb7","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 10,
+          "settled": 300,
+          "balance": 125300,
+          "open": false,
+          "roundId": "0dfccf22-87e4-4453-8615-558fc93be4da",
+          "display": "$1,253.00",
+          "heapBytes": 7163092,
+          "elapsedMs": 681708,
+          "spin": {"frames":6061,"durationMs":101410.1,"fps":59.767,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":7},
+          "win": {"frames":2414,"durationMs":40329.7,"fps":59.857,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"f629733e-0077-4a0c-928d-bf55bb4bf8aa","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"2da343c3-73fe-4a90-a8ed-4c841ccd2790","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"841f9a82-f117-4eb6-9ede-17dcfeec8f07","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"b51c6295-08b4-4e20-87ca-3d33a8ab2248","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"405ef653-4acb-425a-a27c-43219d5a1bc6","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"8427bd1a-0d7e-416e-b86d-a67a5458d651","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"0dfccf22-87e4-4453-8615-558fc93be4da","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 10,
+          "settled": 400,
+          "balance": 121675,
+          "open": false,
+          "roundId": "c0a31a74-e303-4878-afda-832da3eaa3ed",
+          "display": "$1,216.75",
+          "heapBytes": 7196624,
+          "elapsedMs": 886969,
+          "spin": {"frames":6500,"durationMs":108911,"fps":59.682,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":19},
+          "win": {"frames":2193,"durationMs":36771.6,"fps":59.638,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":7},
+          "misses": [
+            {"roundId":"72f9cab7-270a-4eea-b321-f7c27ae69d93","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"13adcf97-b955-4366-863a-28c211d0c23e","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"6a19021a-42fe-42dd-844a-f2d8a47b8146","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"db61a200-6246-4a38-a46e-0472bfb031a2","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"fae7730a-09a6-4317-b9f2-f3359a4b428c","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"ac410446-2581-4f35-b0f4-458eaf13c3b4","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"572d8198-4e18-487d-95bd-9adb461e4c70","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"d3892173-ddcc-4d86-8e0c-8651d6c31cc3","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[5,6,41],"gapsMs":[33.5,33.4,33.4]},
+            {"roundId":"d3f87a42-67d5-4325-b8fe-348ec76c259a","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[5,34],"gapsMs":[33.4,33.4]},
+            {"roundId":"d3f87a42-67d5-4325-b8fe-348ec76c259a","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[55],"gapsMs":[33.4]},
+            {"roundId":"a756e812-a05b-4132-b6c7-a5e85e817cfc","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[36,38,51],"gapsMs":[33.4,33.4,33.4]},
+            {"roundId":"a756e812-a05b-4132-b6c7-a5e85e817cfc","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[8,9,12,14,35,49],"gapsMs":[33.4,50.1,33.4,33.4,33.4,33.4]},
+            {"roundId":"c396692f-d50d-4ed8-a8a0-ad2028a96d1d","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[8,11],"gapsMs":[33.4,33.4]},
+            {"roundId":"0500aefd-7bb2-4f99-9f88-cf6a042bf5dd","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[38],"gapsMs":[33.5]},
+            {"roundId":"8b165bbf-4d08-4362-9191-7cb51bcd1592","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 10,
+          "settled": 500,
+          "balance": 120150,
+          "open": false,
+          "roundId": "af84b9b4-89aa-418e-b7b9-9ade1d24db72",
+          "display": "$1,201.50",
+          "heapBytes": 7248692,
+          "elapsedMs": 1091771,
+          "spin": {"frames":6241,"durationMs":104400.4,"fps":59.779,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":8},
+          "win": {"frames":2271,"durationMs":37957.7,"fps":59.83,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":1},
+          "misses": [
+            {"roundId":"f07b87f1-375b-4351-94c0-66adafab5c34","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"7b252da2-e374-4af7-8dda-451c20344a6b","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[28],"gapsMs":[33.5]},
+            {"roundId":"184398b1-297c-464f-b48c-53d8c9328603","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"869f774d-2df5-48ab-a94a-dc7665589d23","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"465fc483-bd01-4cea-9962-8e97730ea0b8","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"26b86b30-d72f-4c9d-a99a-35b58f3dbcea","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[23],"gapsMs":[33.5]},
+            {"roundId":"c66539b4-9d89-49e9-a0e6-ec1f49d4896b","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[3],"gapsMs":[33.4]},
+            {"roundId":"46146865-75b3-411d-8239-dc60a517e3a1","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"2c23141b-8bd1-4bda-9d34-63c0b66ce37a","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]}
+          ]
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 10,
+          "settled": 600,
+          "balance": 115750,
+          "open": false,
+          "roundId": "ba8d1229-b256-473c-8401-25f149e713ca",
+          "display": "$1,157.50",
+          "heapBytes": 7275740,
+          "elapsedMs": 1271057,
+          "spin": {"frames":5971,"durationMs":99890.2,"fps":59.776,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":8},
+          "win": {"frames":1562,"durationMs":26096.2,"fps":59.855,"medianFps":59.88,"worstMs":16.8,"lowestFps":59.524,"below30":0},
+          "misses": [
+            {"roundId":"4a327335-5964-4748-a3ba-39620c0b2cd2","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"64d499ef-bac1-407c-8272-e05640c2e51d","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"6636dffa-e90b-4584-8811-be6be583d789","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"b58350f9-2b74-4c3b-9b6e-b0cd0a53c7d4","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"83069fda-12a3-435e-aa86-a2ffbcc81532","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"2413ea47-56c9-4043-9e54-3502c7e39fa2","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"60fe48b8-0672-4a6d-8c4e-f2f96d868638","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"aa2f02bc-d3b3-43c1-8e53-f56464787db0","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]}
+          ]
+        }
+      ],
+      "graphics": {
+        "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": true
+      },
+      "openingCents": 125000,
+      "elapsedMs": 1285142,
+      "heap": {
+        "stable": false
+      },
+      "events": [
+        {
+          "roundId": "2d2d1a87-7590-462b-82d6-68545192b7de",
+          "type": "error",
+          "text": "Error: page.evaluate: Error: Game hidden during soak"
+        }
+      ],
+      "failures": [
+        "Batch 1 frame timing. First round ddd7d852-894d-4cb3-9971-bccfd2cb7e03",
+        "Batch 2 frame timing. First round b09d3122-3f92-4c53-849f-3e29fc232313",
+        "Batch 3 frame timing. First round f629733e-0077-4a0c-928d-bf55bb4bf8aa",
+        "Batch 4 frame timing. First round 72f9cab7-270a-4eea-b321-f7c27ae69d93",
+        "Batch 5 frame timing. First round f07b87f1-375b-4351-94c0-66adafab5c34",
+        "Batch 6 frame timing. First round 4a327335-5964-4748-a3ba-39620c0b2cd2",
+        "2d2d1a87-7590-462b-82d6-68545192b7de Error: page.evaluate: Error: Game hidden during soak"
+      ]
+    },
+    {
+      "build": "AA-118 with reused textures, fewer control updates and an Autoplay request after drawing in Chrome.",
+      "device": "23076RN4BI / Android 15",
+      "browser": "159.0.8154.107",
+      "started": "2026-12-23T13:42:31.771Z",
+      "turbo": true,
+      "optionalStops": false,
+      "batchSize": 100,
+      "targetBatches": 10,
+      "batches": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 0,
+          "settled": 100,
+          "balance": 121275,
+          "open": false,
+          "roundId": "143e0ad1-4760-4a1a-99a2-f7168ac8bcca",
+          "display": "$1,212.75",
+          "heapBytes": 6267340,
+          "elapsedMs": 203392,
+          "spin": {"frames":6063,"durationMs":101393.8,"fps":59.797,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":4},
+          "win": {"frames":2343,"durationMs":39144,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"2b824cb6-72c6-43b7-82f4-31d490e1bd9e","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[50.1]},
+            {"roundId":"64f8e7b7-0352-4767-9a8d-38054461e02e","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"f74f1ae1-a948-4ffb-8863-bc4357dd9037","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[16],"gapsMs":[33.4]},
+            {"roundId":"64b8d45d-509f-4fe0-94fc-ac2a47c66eb8","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[10],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 0,
+          "settled": 200,
+          "balance": 118475,
+          "open": false,
+          "roundId": "66ea0742-25bd-4cf9-9c89-5077454a6610",
+          "display": "$1,184.75",
+          "heapBytes": 6275608,
+          "elapsedMs": 411757,
+          "spin": {"frames":6785,"durationMs":113422.7,"fps":59.82,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":4},
+          "win": {"frames":2201,"durationMs":36771.3,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"25db08bd-30a6-468b-a77c-50524e32a9b9","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"5d7c8455-1cd1-42ff-b0a3-37afad695c9e","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[29],"gapsMs":[33.4]},
+            {"roundId":"2cc724ae-ff83-4263-aea4-613a8090e6fa","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[3],"gapsMs":[33.4]},
+            {"roundId":"66ea0742-25bd-4cf9-9c89-5077454a6610","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[4],"gapsMs":[33.5]}
+          ]
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 0,
+          "settled": 300,
+          "balance": 116525,
+          "open": false,
+          "roundId": "feadc97d-2390-48a4-b282-bfd6bdd1d160",
+          "display": "$1,165.25",
+          "heapBytes": 6325248,
+          "elapsedMs": 639205,
+          "spin": {"frames":6427,"durationMs":107407.4,"fps":59.838,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":1},
+          "win": {"frames":3124,"durationMs":52192.2,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"3183502c-1c51-46f5-b01b-91d6a1f56578","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[41],"gapsMs":[50.1]}
+          ]
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 20,
+          "settled": 400,
+          "balance": 113825,
+          "open": false,
+          "roundId": "d21564e6-8ef4-4802-99ae-f0491d78119f",
+          "display": "$1,138.25",
+          "heapBytes": 7072768,
+          "elapsedMs": 928768,
+          "spin": {"frames":7851,"durationMs":131298.1,"fps":59.795,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":8},
+          "win": {"frames":2485,"durationMs":41516.9,"fps":59.855,"medianFps":59.88,"worstMs":16.8,"lowestFps":59.524,"below30":0},
+          "misses": [
+            {"roundId":"77183a19-867d-4cfb-833c-e26a00d38507","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[7],"gapsMs":[33.5]},
+            {"roundId":"1745805e-1ec4-43f0-b38c-e351e959c4c7","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[3],"gapsMs":[33.5]},
+            {"roundId":"fbeacff1-8140-4c36-aead-fa4f23aeb7e0","spinIndex":1,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"fbeacff1-8140-4c36-aead-fa4f23aeb7e0","spinIndex":4,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"fbeacff1-8140-4c36-aead-fa4f23aeb7e0","spinIndex":8,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"c547a387-f15b-4e67-a458-c4dad883f358","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[5],"gapsMs":[33.4]},
+            {"roundId":"90aa43b5-2894-4cab-b1b2-c3f0fdaac4e9","spinIndex":2,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"d21564e6-8ef4-4802-99ae-f0491d78119f","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[16],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 30,
+          "settled": 500,
+          "balance": 107750,
+          "open": false,
+          "roundId": "8de9fa2b-391c-4674-9c60-7d7d12fa21fc",
+          "display": "$1,077.50",
+          "heapBytes": 7110436,
+          "elapsedMs": 1160028,
+          "spin": {"frames":7278,"durationMs":121608.9,"fps":59.848,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":1},
+          "win": {"frames":1917,"durationMs":32026.8,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"7f1491ef-09e8-408f-a1ff-91c375ec5e17","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 30,
+          "settled": 600,
+          "balance": 103400,
+          "open": false,
+          "roundId": "501506ba-64d1-47e0-836a-6f02b7264104",
+          "display": "$1,034.00",
+          "heapBytes": 7140152,
+          "elapsedMs": 1363911,
+          "spin": {"frames":6429,"durationMs":107407.8,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "win": {"frames":2201,"durationMs":36771.4,"fps":59.856,"medianFps":59.88,"worstMs":16.8,"lowestFps":59.524,"below30":0},
+          "misses": []
+        },
+        {
+          "batch": 7,
+          "paid": 700,
+          "free": 40,
+          "settled": 700,
+          "balance": 103025,
+          "open": false,
+          "roundId": "63d80d7a-6d09-474b-8ef2-7eaf788e78b2",
+          "display": "$1,030.25",
+          "heapBytes": 7218908,
+          "elapsedMs": 1622896,
+          "spin": {"frames":6919,"durationMs":115593.9,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "win": {"frames":2769,"durationMs":46261.9,"fps":59.855,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": []
+        },
+        {
+          "batch": 8,
+          "paid": 800,
+          "free": 40,
+          "settled": 800,
+          "balance": 98825,
+          "open": false,
+          "roundId": "d55c0b1b-49ad-4736-9bfa-06de54d46c6d",
+          "display": "$988.25",
+          "heapBytes": 7262388,
+          "elapsedMs": 1809588,
+          "spin": {"frames":6068,"durationMs":101410.3,"fps":59.836,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":2},
+          "win": {"frames":1846,"durationMs":30840.9,"fps":59.856,"medianFps":59.88,"worstMs":16.8,"lowestFps":59.524,"below30":0},
+          "misses": [
+            {"roundId":"761682fc-ae57-4b24-9610-ba6317fb6aad","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"6ef7afb6-a6b5-4ab4-b79c-1786561132b2","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[1],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 9,
+          "paid": 900,
+          "free": 60,
+          "settled": 900,
+          "balance": 108700,
+          "open": false,
+          "roundId": "c192fd9c-f0cc-4977-b132-34971bf85083",
+          "display": "$1,087.00",
+          "heapBytes": 7439600,
+          "elapsedMs": 2127485,
+          "spin": {"frames":7765,"durationMs":129794.2,"fps":59.825,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":4},
+          "win": {"frames":3550,"durationMs":59309.4,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"7eebc033-19b5-4546-89d0-b86530e450ae","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"5a2dfcd5-8891-4d58-9d22-6141bf580dcf","spinIndex":3,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"5a2dfcd5-8891-4d58-9d22-6141bf580dcf","spinIndex":7,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"3cbca6f8-61bc-4264-b5da-c0fa35f9759d","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[5],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 10,
+          "paid": 1000,
+          "free": 60,
+          "settled": 1000,
+          "balance": 105225,
+          "open": false,
+          "roundId": "1580d74e-98e6-461b-a211-8da856622f60",
+          "display": "$1,052.25",
+          "heapBytes": 7484564,
+          "elapsedMs": 2328549,
+          "spin": {"frames":5889,"durationMs":98386.9,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "win": {"frames":2414,"durationMs":40329.9,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": []
+        }
+      ],
+      "graphics": {
+        "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": true
+      },
+      "openingCents": 125000,
+      "elapsedMs": 2328558,
+      "heap": {
+        "early": 7091602,
+        "late": 7350994,
+        "limit": 7233434.04,
+        "rising": true,
+        "stable": false
+      },
+      "events": [],
+      "failures": [
+        "Batch 1 frame timing. First round 2b824cb6-72c6-43b7-82f4-31d490e1bd9e",
+        "Batch 2 frame timing. First round 25db08bd-30a6-468b-a77c-50524e32a9b9",
+        "Batch 3 frame timing. First round 3183502c-1c51-46f5-b01b-91d6a1f56578",
+        "Batch 4 frame timing. First round 77183a19-867d-4cfb-833c-e26a00d38507",
+        "Batch 5 frame timing. First round 7f1491ef-09e8-408f-a1ff-91c375ec5e17",
+        "Batch 8 frame timing. First round 761682fc-ae57-4b24-9610-ba6317fb6aad",
+        "Batch 9 frame timing. First round 7eebc033-19b5-4546-89d0-b86530e450ae",
+        "Heap growth by round 1580d74e-98e6-461b-a211-8da856622f60"
+      ]
+    },
+    {
+      "build": "AA-118 with one mask around the moving reels, preloaded symbol textures on the GPU, reused motion state, muted spin and reel-stop cues skipped and free spin requests deferred in Chrome.",
+      "device": "23076RN4BI / Android 15",
+      "browser": "159.0.8154.107",
+      "started": "2026-12-23T14:57:51.349Z",
+      "turbo": true,
+      "optionalStops": false,
+      "batchSize": 100,
+      "targetBatches": 10,
+      "batches": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 0,
+          "settled": 100,
+          "balance": 123775,
+          "open": false,
+          "roundId": "f67cd028-ebe6-4d8b-92a1-ab3376d5b669",
+          "display": "$1,237.75",
+          "heapBytes": 6485608,
+          "elapsedMs": 215556,
+          "spin": {"frames":6334,"durationMs":105903.8,"fps":59.809,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":5},
+          "win": {"frames":2342,"durationMs":39143.6,"fps":59.831,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":1},
+          "misses": [
+            {"roundId":"ac17a5da-ea74-4b89-a69c-067866821063","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5]},
+            {"roundId":"1445adfe-11a0-4e45-945e-ced251540951","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[64],"gapsMs":[33.4]},
+            {"roundId":"92cc4b9d-cc82-475c-83f2-7eaf14c2258f","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[24],"gapsMs":[33.5]},
+            {"roundId":"4fc52972-09d4-43f8-99d1-710e435774fc","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[17],"gapsMs":[33.4]},
+            {"roundId":"eb3d7c8a-c9d7-4a8e-ae6b-961beea6042e","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[8],"gapsMs":[33.5]},
+            {"roundId":"a9e2eca2-85f3-445c-9ba1-51b6584cd081","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[16],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 0,
+          "settled": 200,
+          "balance": 119175,
+          "open": false,
+          "roundId": "2f50d374-a65c-44fd-9c14-677a348435d4",
+          "display": "$1,191.75",
+          "heapBytes": 6444332,
+          "elapsedMs": 404518,
+          "spin": {"frames":5978,"durationMs":99905.2,"fps":59.837,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":2},
+          "win": {"frames":1988,"durationMs":33213.2,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"4b4cd64f-3370-4903-911d-480c5ff07835","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"44930fd8-f995-4a09-90a1-607d21d2faa3","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[58],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 0,
+          "settled": 300,
+          "balance": 115075,
+          "open": false,
+          "roundId": "b7de84d4-bb7d-469e-ab89-86ebab87f424",
+          "display": "$1,150.75",
+          "heapBytes": 6520844,
+          "elapsedMs": 608905,
+          "spin": {"frames":6518,"durationMs":108912.5,"fps":59.846,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":1},
+          "win": {"frames":2200,"durationMs":36771.9,"fps":59.828,"medianFps":59.88,"worstMs":33.3,"lowestFps":30.03,"below30":0},
+          "misses": [
+            {"roundId":"108c4770-b542-4a9e-958d-a335fb7cb769","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[4],"gapsMs":[33.4]}
+          ],
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 46345974,
+            "string": 1023852,
+            "object shape": 629484,
+            "code": 3217556,
+            "array": 364020,
+            "number": 48132,
+            "symbol": 176,
+            "object": 225912,
+            "closure": 238460,
+            "concatenated string": 6260,
+            "regexp": 888,
+            "sliced string": 380,
+            "bigint": 64
+          }
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 0,
+          "settled": 400,
+          "balance": 111400,
+          "open": false,
+          "roundId": "b1d28417-1979-4308-a368-586169bdc6bf",
+          "display": "$1,114.00",
+          "heapBytes": 6600820,
+          "elapsedMs": 812169,
+          "spin": {"frames":6245,"durationMs":104400.6,"fps":59.818,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":3},
+          "win": {"frames":2272,"durationMs":37957,"fps":59.857,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"b4dac285-5a55-48b7-9531-729e9ef7051c","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[45],"gapsMs":[33.5]},
+            {"roundId":"d346d2e7-69a6-4f5d-9aab-c317cf9725db","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[47],"gapsMs":[33.4]},
+            {"roundId":"04662c64-eda6-40d8-a70a-1209c9904a61","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[19],"gapsMs":[50.1]}
+          ]
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 0,
+          "settled": 500,
+          "balance": 108375,
+          "open": false,
+          "roundId": "d6f1f315-5f57-4075-8d95-656d3c576b2e",
+          "display": "$1,083.75",
+          "heapBytes": 6627888,
+          "elapsedMs": 1016002,
+          "spin": {"frames":6425,"durationMs":107407.5,"fps":59.819,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":2},
+          "win": {"frames":2201,"durationMs":36771.3,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"d05fbd24-f448-4cde-8053-28173adc969d","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[48],"gapsMs":[50.1]},
+            {"roundId":"c990a4d5-23f5-4966-b7f0-ac39a5ba6d26","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[16],"gapsMs":[50.1]}
+          ]
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 30,
+          "settled": 600,
+          "balance": 117925,
+          "open": false,
+          "roundId": "bffeed59-98e0-4ccb-bca0-247ea19201a2",
+          "display": "$1,179.25",
+          "heapBytes": 7246256,
+          "elapsedMs": 1394937,
+          "spin": {"frames":8704,"durationMs":145499.9,"fps":59.821,"medianFps":59.88,"worstMs":33.6,"lowestFps":29.762,"below30":5},
+          "win": {"frames":3479,"durationMs":58122.6,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"aa3b33ed-5f51-490e-84ed-f5c7b561ba28","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[23],"gapsMs":[33.4]},
+            {"roundId":"d170971b-0a98-4e28-ad3d-7bd27648d97c","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"9a46e36e-8175-410c-896a-2abfc93f7049","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[24],"gapsMs":[33.4]},
+            {"roundId":"bc302b60-2de5-4f7b-8475-79526215cd8d","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[14],"gapsMs":[33.6]},
+            {"roundId":"050ea83b-a7e8-45be-882c-9aad175a0dca","spinIndex":5,"phase":"spin","medianFps":59.88,"frames":[9],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 7,
+          "paid": 700,
+          "free": 40,
+          "settled": 700,
+          "balance": 121525,
+          "open": false,
+          "roundId": "c4098ae8-7f89-4932-9188-d63f2a6ec3f7",
+          "display": "$1,215.25",
+          "heapBytes": 7323836,
+          "elapsedMs": 1679681,
+          "spin": {"frames":7817,"durationMs":130646.6,"fps":59.833,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":2},
+          "win": {"frames":3053,"durationMs":51005.5,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"18fffcb6-eb25-47d2-be8f-56f070e99ac1","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[15],"gapsMs":[33.4]},
+            {"roundId":"cd89c989-1718-4ca8-b366-1a397746f7ad","spinIndex":1,"phase":"spin","medianFps":59.88,"frames":[5],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 8,
+          "paid": 800,
+          "free": 50,
+          "settled": 800,
+          "balance": 126075,
+          "open": false,
+          "roundId": "902b6bae-16e2-429b-934d-945344ecd6a4",
+          "display": "$1,260.75",
+          "heapBytes": 7381852,
+          "elapsedMs": 1971267,
+          "spin": {"frames":7359,"durationMs":123129.6,"fps":59.766,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":10},
+          "win": {"frames":3334,"durationMs":55750.9,"fps":59.802,"medianFps":59.88,"worstMs":50.2,"lowestFps":19.92,"below30":2},
+          "misses": [
+            {"roundId":"ac08ad75-6b30-4b34-acb1-e105e6ac90b4","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[68],"gapsMs":[50.2]},
+            {"roundId":"ad07f4e3-64ce-4539-8cad-3e87921ebf08","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[1,3,6],"gapsMs":[33.4,33.4,33.4]},
+            {"roundId":"35925a52-c048-4aef-887b-0e727aa430d5","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[13,29],"gapsMs":[33.4,33.4]},
+            {"roundId":"35925a52-c048-4aef-887b-0e727aa430d5","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"652110ab-e02b-4267-a8d5-21ec081a15bf","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[5,7,23],"gapsMs":[50.1,33.5,33.5]},
+            {"roundId":"1cefe111-c626-4dbb-9bc8-82890365d486","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[12],"gapsMs":[33.4]},
+            {"roundId":"e322bb4f-d4c3-4a36-9992-977e7a43b2a4","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[29],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 9,
+          "paid": 900,
+          "free": 50,
+          "settled": 900,
+          "balance": 122325,
+          "open": false,
+          "roundId": "85bf6fd1-38fb-446c-aaf2-3337308f9b6f",
+          "display": "$1,223.25",
+          "heapBytes": 7388136,
+          "elapsedMs": 2165268,
+          "spin": {"frames":6785,"durationMs":113422,"fps":59.821,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":4},
+          "win": {"frames":1562,"durationMs":26096.3,"fps":59.855,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"2f4c8227-1749-4a5f-9ec6-0523b05aab5d","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"9b809fd6-f1eb-418c-b47a-a6764dbfbd56","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[27],"gapsMs":[33.4]},
+            {"roundId":"94a5ad83-ed91-46be-8a37-8f71712fdad9","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[111],"gapsMs":[33.4]},
+            {"roundId":"1bd9d318-a4ab-4b76-adca-43a747bc565c","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[4],"gapsMs":[33.4]}
+          ]
+        },
+        {
+          "batch": 10,
+          "paid": 1000,
+          "free": 60,
+          "settled": 1000,
+          "balance": 120200,
+          "open": false,
+          "roundId": "b480221b-9f5a-4223-b377-1475f669397e",
+          "display": "$1,202.00",
+          "heapBytes": 7424736,
+          "elapsedMs": 2415190,
+          "spin": {"frames":7178,"durationMs":120106,"fps":59.764,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":11},
+          "win": {"frames":2485,"durationMs":41516.1,"fps":59.856,"medianFps":59.88,"worstMs":16.8,"lowestFps":59.524,"below30":0},
+          "misses": [
+            {"roundId":"ab0bcec0-0a60-4a7d-afe8-4ac44471feae","spinIndex":1,"phase":"spin","medianFps":59.88,"frames":[11],"gapsMs":[33.4]},
+            {"roundId":"a30d5747-1930-46d8-8219-93d108d46e56","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4]},
+            {"roundId":"cf58e40d-963b-43b0-85b3-dae415c5c797","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[3,7,19,20,41],"gapsMs":[33.4,33.4,33.4,33.4,33.4]},
+            {"roundId":"8542da82-8016-4641-a877-74fe5a63c2d9","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[16,25,28],"gapsMs":[33.4,33.4,33.5]},
+            {"roundId":"5273938d-c699-4fd2-9d87-78f330ed66ab","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[4],"gapsMs":[33.4]}
+          ],
+          "snapshotBytes": {
+            "synthetic": 0,
+            "native": 67799438,
+            "string": 1031116,
+            "object shape": 637680,
+            "code": 3812088,
+            "array": 423872,
+            "number": 104712,
+            "symbol": 176,
+            "object": 329420,
+            "closure": 245280,
+            "concatenated string": 6420,
+            "bigint": 64,
+            "sliced string": 380,
+            "regexp": 888
+          }
+        }
+      ],
+      "graphics": {
+        "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": true
+      },
+      "openingCents": 125000,
+      "elapsedMs": 2416899,
+      "heap": {
+        "early": 6614354,
+        "late": 7384994,
+        "limit": 6746641.08,
+        "rising": true,
+        "stable": false
+      },
+      "events": [],
+      "failures": [
+        "Batch 1 frame timing. First round ac17a5da-ea74-4b89-a69c-067866821063",
+        "Batch 2 frame timing. First round 4b4cd64f-3370-4903-911d-480c5ff07835",
+        "Batch 3 frame timing. First round 108c4770-b542-4a9e-958d-a335fb7cb769",
+        "Batch 4 frame timing. First round b4dac285-5a55-48b7-9531-729e9ef7051c",
+        "Batch 5 frame timing. First round d05fbd24-f448-4cde-8053-28173adc969d",
+        "Batch 6 frame timing. First round aa3b33ed-5f51-490e-84ed-f5c7b561ba28",
+        "Batch 7 frame timing. First round 18fffcb6-eb25-47d2-be8f-56f070e99ac1",
+        "Batch 8 frame timing. First round ac08ad75-6b30-4b34-acb1-e105e6ac90b4",
+        "Batch 9 frame timing. First round 2f4c8227-1749-4a5f-9ec6-0523b05aab5d",
+        "Batch 10 frame timing. First round ab0bcec0-0a60-4a7d-afe8-4ac44471feae",
+        "Heap growth by round b480221b-9f5a-4223-b377-1475f669397e"
+      ]
+    },
+    {
+      "build": "AA-118 with an opaque canvas, HTML-only pointer handling, cached base and bonus pictures and fewer win text updates.",
+      "status": "Interrupted after the accelerated warm-up. No timed batch was saved. No frame or heap verdict.",
+      "device": "23076RN4BI / Android 15",
+      "browser": "159.0.8154.107",
+      "started": "2026-12-23T16:01:34.859Z",
+      "turbo": true,
+      "optionalStops": false,
+      "batchSize": 100,
+      "targetBatches": 10,
+      "warmup": [
+        {
+          "paid": 100,
+          "free": 0,
+          "settled": 100,
+          "balance": 121850,
+          "open": false,
+          "roundId": "c0f952a5-d1fc-4305-a597-5a00a1cd5622",
+          "display": "$1,218.50",
+          "heapBytes": 5362832
+        },
+        {
+          "paid": 200,
+          "free": 10,
+          "settled": 200,
+          "balance": 118450,
+          "open": false,
+          "roundId": "0731d066-b2b0-4a72-904c-c1a9cb5006e7",
+          "display": "$1,184.50",
+          "heapBytes": 5966620
+        },
+        {
+          "paid": 300,
+          "free": 20,
+          "settled": 300,
+          "balance": 123450,
+          "open": false,
+          "roundId": "fa3e047e-09ce-443d-871a-65b35bf6469f",
+          "display": "$1,234.50",
+          "heapBytes": 6193032
+        },
+        {
+          "paid": 400,
+          "free": 20,
+          "settled": 400,
+          "balance": 117725,
+          "open": false,
+          "roundId": "2baffbfc-cd24-4666-8f60-48c74c4952fe",
+          "display": "$1,177.25",
+          "heapBytes": 6286572
+        },
+        {
+          "paid": 500,
+          "free": 30,
+          "settled": 500,
+          "balance": 112925,
+          "open": false,
+          "roundId": "c40cd8cf-208e-43d0-9dd8-112d9727ff28",
+          "display": "$1,129.25",
+          "heapBytes": 6369152
+        },
+        {
+          "paid": 600,
+          "free": 50,
+          "settled": 600,
+          "balance": 120475,
+          "open": false,
+          "roundId": "8ba85842-9e02-46ba-b4ff-49fbcc8f36f6",
+          "display": "$1,204.75",
+          "heapBytes": 6439056
+        },
+        {
+          "paid": 700,
+          "free": 50,
+          "settled": 700,
+          "balance": 116550,
+          "open": false,
+          "roundId": "4bf609fe-ff0e-4d6b-a1af-5103c6403950",
+          "display": "$1,165.50",
+          "heapBytes": 6477716
+        },
+        {
+          "paid": 800,
+          "free": 75,
+          "settled": 800,
+          "balance": 128325,
+          "open": false,
+          "roundId": "dabda148-5d7b-48fb-aae4-024bd981161f",
+          "display": "$1,283.25",
+          "heapBytes": 6560028
+        },
+        {
+          "paid": 900,
+          "free": 85,
+          "settled": 900,
+          "balance": 129200,
+          "open": false,
+          "roundId": "eaf0166f-d49f-46fb-9de5-e633a82e9c38",
+          "display": "$1,292.00",
+          "heapBytes": 6577808
+        },
+        {
+          "paid": 1000,
+          "free": 95,
+          "settled": 1000,
+          "balance": 127375,
+          "open": false,
+          "roundId": "70860ee1-4ca0-484e-bacb-6d133f892751",
+          "display": "$1,273.75",
+          "heapBytes": 6616608
+        },
+        {
+          "paid": 1100,
+          "free": 105,
+          "settled": 1100,
+          "balance": 129825,
+          "open": false,
+          "roundId": "e0baf3b0-22e4-411a-a593-8b534714fded",
+          "display": "$1,298.25",
+          "heapBytes": 6656324
+        },
+        {
+          "paid": 1200,
+          "free": 105,
+          "settled": 1200,
+          "balance": 129225,
+          "open": false,
+          "roundId": "009561a0-de4f-49a1-9c43-9f0d26d7ae08",
+          "display": "$1,292.25",
+          "heapBytes": 6664504
+        }
+      ],
+      "batches": [],
+      "events": [],
+      "failures": [],
+      "graphics": {
+        "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": true
+      },
+      "openingCents": 125000,
+      "elapsedMs": 74960,
+      "heap": {
+        "stable": false
+      }
+    },
+    {
+      "build": "AA-118 with the timed opening balance and the idle cleanup policy from Pixi. Browser bundle index-BB2sUWLI.js.",
+      "status": "Interrupted when the game was hidden. Only completed batches are included. No final heap verdict.",
+      "device": "23076RN4BI / Android 15",
+      "browser": "159.0.8154.107",
+      "started": "2026-12-23T17:29:41.657Z",
+      "turbo": true,
+      "optionalStops": false,
+      "batchSize": 100,
+      "targetBatches": 10,
+      "warmup": [
+        {
+          "paid": 100,
+          "free": 20,
+          "settled": 100,
+          "balance": 133525,
+          "open": false,
+          "roundId": "30863ed1-5437-4997-bead-be17073e120e",
+          "display": "$1,335.25",
+          "heapBytes": 5977832
+        },
+        {
+          "paid": 200,
+          "free": 20,
+          "settled": 200,
+          "balance": 132700,
+          "open": false,
+          "roundId": "17699e4b-ead9-4065-8011-c6ba21244ca6",
+          "display": "$1,327.00",
+          "heapBytes": 6187996
+        },
+        {
+          "paid": 300,
+          "free": 35,
+          "settled": 300,
+          "balance": 132300,
+          "open": false,
+          "roundId": "b00d6d8e-c373-4acc-a45f-2937eb2fbb53",
+          "display": "$1,323.00",
+          "heapBytes": 6298820
+        },
+        {
+          "paid": 400,
+          "free": 55,
+          "settled": 400,
+          "balance": 131225,
+          "open": false,
+          "roundId": "658e8b72-2e70-4c0e-9a33-12d82cb0cfa0",
+          "display": "$1,312.25",
+          "heapBytes": 6407892
+        },
+        {
+          "paid": 500,
+          "free": 55,
+          "settled": 500,
+          "balance": 126475,
+          "open": false,
+          "roundId": "83deeed7-9d29-4a10-ac4d-f22a552349eb",
+          "display": "$1,264.75",
+          "heapBytes": 6433560
+        },
+        {
+          "paid": 600,
+          "free": 55,
+          "settled": 600,
+          "balance": 122200,
+          "open": false,
+          "roundId": "0472d70a-5761-41e0-824e-94c4895f6393",
+          "display": "$1,222.00",
+          "heapBytes": 6456744
+        },
+        {
+          "paid": 700,
+          "free": 55,
+          "settled": 700,
+          "balance": 116375,
+          "open": false,
+          "roundId": "faa16378-3fa0-44f3-a41d-0f88a2ede27d",
+          "display": "$1,163.75",
+          "heapBytes": 6500728
+        },
+        {
+          "paid": 800,
+          "free": 55,
+          "settled": 800,
+          "balance": 110400,
+          "open": false,
+          "roundId": "13e84caf-6e27-4bf1-b552-072e1356fc60",
+          "display": "$1,104.00",
+          "heapBytes": 6519232
+        },
+        {
+          "paid": 900,
+          "free": 105,
+          "settled": 900,
+          "balance": 134300,
+          "open": false,
+          "roundId": "d12405df-e0b3-47dc-8c6e-a21d09cc28c7",
+          "display": "$1,343.00",
+          "heapBytes": 6620968
+        },
+        {
+          "paid": 1000,
+          "free": 105,
+          "settled": 1000,
+          "balance": 130275,
+          "open": false,
+          "roundId": "4f817443-f237-48e7-b796-41260b60353c",
+          "display": "$1,302.75",
+          "heapBytes": 6642332
+        },
+        {
+          "paid": 1100,
+          "free": 115,
+          "settled": 1100,
+          "balance": 128650,
+          "open": false,
+          "roundId": "d26efd7a-4379-4c3d-84f2-8eec008322c6",
+          "display": "$1,286.50",
+          "heapBytes": 6685764
+        },
+        {
+          "paid": 1200,
+          "free": 115,
+          "settled": 1200,
+          "balance": 129325,
+          "open": false,
+          "roundId": "3fa2fd33-6765-4fc6-9584-f119ec7ff171",
+          "display": "$1,293.25",
+          "heapBytes": 6685108
+        }
+      ],
+      "batches": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 0,
+          "settled": 100,
+          "balance": 126100,
+          "open": false,
+          "roundId": "24b3871e-7c2a-4059-a233-accc13e36c84",
+          "display": "$1,261.00",
+          "heapBytes": 6623516,
+          "elapsedMs": 262600,
+          "spin": {"frames":6966,"durationMs":116428.5,"fps":59.831,"medianFps":59.88,"worstMs":66.9,"lowestFps":14.948,"below30":1},
+          "win": {"frames":2059,"durationMs":34399.1,"fps":59.856,"medianFps":59.88,"worstMs":17,"lowestFps":58.824,"below30":0},
+          "misses": [
+            {"roundId":"c748a05b-b1d7-4f7b-afe4-e8bdb7e7f832","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[41],"gapsMs":[66.9],"timings":[{"previousLagMs":3.1,"previousWorkMs":65.2,"startLagMs":7.3,"workMs":2.1}]}
+          ]
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 10,
+          "settled": 200,
+          "balance": 121100,
+          "open": false,
+          "roundId": "6cede9ac-71c9-4950-b4db-c61cd3a4f688",
+          "display": "$1,211.00",
+          "heapBytes": 6743984,
+          "elapsedMs": 498009,
+          "spin": {"frames":6735,"durationMs":112603.2,"fps":59.812,"medianFps":59.88,"worstMs":66.9,"lowestFps":14.948,"below30":2},
+          "win": {"frames":2414,"durationMs":40330.7,"fps":59.855,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"bdbc26e0-cc2e-4d53-8e54-be3d036f6b90","spinIndex":10,"phase":"spin","medianFps":59.88,"frames":[1],"gapsMs":[33.4],"timings":[{"previousLagMs":11.9,"previousWorkMs":0.6,"startLagMs":2.8,"workMs":4.6}]},
+            {"roundId":"630c0444-f088-4b24-a823-9d7706f912ac","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[12],"gapsMs":[66.9],"timings":[{"previousLagMs":56.1,"previousWorkMs":1.2,"startLagMs":3.1,"workMs":1.4}]}
+          ]
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 10,
+          "settled": 300,
+          "balance": 118800,
+          "open": false,
+          "roundId": "784a9bce-b52e-4e8b-8efa-486017b11561",
+          "display": "$1,188.00",
+          "heapBytes": 6788964,
+          "elapsedMs": 690767,
+          "spin": {"frames":6159,"durationMs":102896.8,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "win": {"frames":1988,"durationMs":33213,"fps":59.856,"medianFps":59.88,"worstMs":16.8,"lowestFps":59.524,"below30":0},
+          "misses": [],
+          "snapshotBytes": {"synthetic":0,"native":67958469,"string":701996,"object shape":612752,"code":3572492,"array":432928,"number":106320,"symbol":112,"object":327936,"closure":226220,"concatenated string":4960,"sliced string":380,"bigint":64,"regexp":888}
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 20,
+          "settled": 400,
+          "balance": 118600,
+          "open": false,
+          "roundId": "7f56bf71-2e36-4851-a824-10791e6ead81",
+          "display": "$1,186.00",
+          "heapBytes": 6852364,
+          "elapsedMs": 959002,
+          "spin": {"frames":7366,"durationMs":123111.4,"fps":59.832,"medianFps":59.88,"worstMs":50.2,"lowestFps":19.92,"below30":2},
+          "win": {"frames":2556,"durationMs":42702.7,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"c359b557-9f50-4dec-baf9-433f34f7c968","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[33],"gapsMs":[50.2],"timings":[{"previousLagMs":53.3,"previousWorkMs":0.2,"startLagMs":6.5,"workMs":0.3}]},
+            {"roundId":"9a79ff68-0660-4d09-8e6a-3cbdb0310211","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[29],"gapsMs":[33.4],"timings":[{"previousLagMs":10,"previousWorkMs":1,"startLagMs":3,"workMs":1.7}]}
+          ]
+        }
+      ],
+      "events": [
+        {
+          "roundId": "77c44671-d1ce-424e-a168-1ddba812333e",
+          "type": "error",
+          "text": "Error: page.evaluate: Error: Game hidden during soak"
+        }
+      ],
+      "failures": [
+        "Batch 1 frame timing. First round c748a05b-b1d7-4f7b-afe4-e8bdb7e7f832",
+        "Batch 2 frame timing. First round bdbc26e0-cc2e-4d53-8e54-be3d036f6b90",
+        "Batch 4 frame timing. First round c359b557-9f50-4dec-baf9-433f34f7c968",
+        "77c44671-d1ce-424e-a168-1ddba812333e Error: page.evaluate: Error: Game hidden during soak"
+      ],
+      "graphics": {
+        "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": true
+      },
+      "openingCents": 125000,
+      "measuredOpeningCents": 129325,
+      "warmupMs": 54871,
+      "elapsedMs": 1010596,
+      "heap": {
+        "stable": false
+      }
+    },
+    {
+      "build": "AA-118 with the timed opening balance and the idle cleanup policy from Pixi. Browser bundle index-BB2sUWLI.js.",
+      "status": "Completed with failures.",
+      "device": "23076RN4BI / Android 15",
+      "browser": "159.0.8154.107",
+      "started": "2026-12-23T17:47:15.831Z",
+      "turbo": true,
+      "optionalStops": false,
+      "batchSize": 100,
+      "targetBatches": 10,
+      "warmup": [
+        {
+          "paid": 100,
+          "free": 10,
+          "settled": 100,
+          "balance": 127475,
+          "open": false,
+          "roundId": "a6edce45-673a-4c04-9357-abe6b82f5d71",
+          "display": "$1,274.75",
+          "heapBytes": 6023092
+        },
+        {
+          "paid": 200,
+          "free": 30,
+          "settled": 200,
+          "balance": 127450,
+          "open": false,
+          "roundId": "acae6550-d643-40e5-b34f-f7faa0872a59",
+          "display": "$1,274.50",
+          "heapBytes": 6241928
+        },
+        {
+          "paid": 300,
+          "free": 50,
+          "settled": 300,
+          "balance": 131350,
+          "open": false,
+          "roundId": "b9203b4e-b9c3-468b-92bd-528a86aa4667",
+          "display": "$1,313.50",
+          "heapBytes": 6352828
+        },
+        {
+          "paid": 400,
+          "free": 60,
+          "settled": 400,
+          "balance": 130450,
+          "open": false,
+          "roundId": "048f04c1-dce9-4b67-8662-7fc64af5c310",
+          "display": "$1,304.50",
+          "heapBytes": 6415016
+        },
+        {
+          "paid": 500,
+          "free": 70,
+          "settled": 500,
+          "balance": 126425,
+          "open": false,
+          "roundId": "b7a39d4b-4255-4876-bc8d-2cee7af7eb9e",
+          "display": "$1,264.25",
+          "heapBytes": 6453492
+        },
+        {
+          "paid": 600,
+          "free": 90,
+          "settled": 600,
+          "balance": 130425,
+          "open": false,
+          "roundId": "2d333d8a-2488-4a0b-8a21-27284b1bd6b0",
+          "display": "$1,304.25",
+          "heapBytes": 6562704
+        },
+        {
+          "paid": 700,
+          "free": 90,
+          "settled": 700,
+          "balance": 128525,
+          "open": false,
+          "roundId": "624d97ab-8d70-49bd-b50f-f77b84ea59e2",
+          "display": "$1,285.25",
+          "heapBytes": 6563716
+        },
+        {
+          "paid": 800,
+          "free": 100,
+          "settled": 800,
+          "balance": 125025,
+          "open": false,
+          "roundId": "767aa202-85ac-4ef6-b8bd-7894d2fef83e",
+          "display": "$1,250.25",
+          "heapBytes": 6583420
+        },
+        {
+          "paid": 900,
+          "free": 120,
+          "settled": 900,
+          "balance": 125725,
+          "open": false,
+          "roundId": "efdeb526-2bc7-4002-ae20-e4078ed99d8c",
+          "display": "$1,257.25",
+          "heapBytes": 6618092
+        },
+        {
+          "paid": 1000,
+          "free": 130,
+          "settled": 1000,
+          "balance": 134950,
+          "open": false,
+          "roundId": "ec441f37-fd88-4cd0-a876-27910c6a9877",
+          "display": "$1,349.50",
+          "heapBytes": 6640336
+        },
+        {
+          "paid": 1100,
+          "free": 150,
+          "settled": 1100,
+          "balance": 135975,
+          "open": false,
+          "roundId": "8c61fcf5-0bc1-41d6-ab52-12f21da8f22c",
+          "display": "$1,359.75",
+          "heapBytes": 6686100
+        },
+        {
+          "paid": 1200,
+          "free": 150,
+          "settled": 1200,
+          "balance": 132050,
+          "open": false,
+          "roundId": "34cdf6e1-c3e5-4680-94c8-4f3c6cf25fb3",
+          "display": "$1,320.50",
+          "heapBytes": 6681460
+        }
+      ],
+      "batches": [
+        {
+          "batch": 1,
+          "paid": 100,
+          "free": 0,
+          "settled": 100,
+          "balance": 128775,
+          "open": false,
+          "roundId": "8b59ac76-bfad-49f6-b906-98764d61c5e4",
+          "display": "$1,287.75",
+          "heapBytes": 6645092,
+          "elapsedMs": 274440,
+          "spin": {"frames":6694,"durationMs":111917.4,"fps":59.812,"medianFps":59.88,"worstMs":50.2,"lowestFps":19.92,"below30":2},
+          "win": {"frames":2201,"durationMs":36771.6,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"f1a431d0-481a-4214-9898-c9f88db02d85","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[3],"gapsMs":[33.4],"timings":[{"previousLagMs":17.9,"previousWorkMs":0.5,"startLagMs":1.6,"workMs":0.2}]},
+            {"roundId":"8fba9a5d-6691-4eb4-bb89-740abb627b40","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[41],"gapsMs":[50.2],"timings":[{"previousLagMs":2.8,"previousWorkMs":51,"startLagMs":10.8,"workMs":1.7}]}
+          ]
+        },
+        {
+          "batch": 2,
+          "paid": 200,
+          "free": 20,
+          "settled": 200,
+          "balance": 130550,
+          "open": false,
+          "roundId": "b4190d09-af72-4d30-95df-76239ed06355",
+          "display": "$1,305.50",
+          "heapBytes": 6857096,
+          "elapsedMs": 580527,
+          "spin": {"frames":8397,"durationMs":140320.2,"fps":59.842,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":2},
+          "win": {"frames":2271,"durationMs":37957.9,"fps":59.829,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":1},
+          "misses": [
+            {"roundId":"511a1bd3-49d6-41f2-a9c6-4cbcb35f827e","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5],"timings":[{"previousLagMs":22.1,"previousWorkMs":1.1,"startLagMs":7,"workMs":0.4}]},
+            {"roundId":"ccb612b2-d694-45e3-a610-72a9460cc21f","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4],"timings":[{"previousLagMs":35.7,"previousWorkMs":0.5,"startLagMs":9.7,"workMs":0.4}]},
+            {"roundId":"a0a19ff8-ca0c-4b2b-a382-fe08e3bbceca","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[25],"gapsMs":[33.4],"timings":[{"previousLagMs":35.4,"previousWorkMs":0.2,"startLagMs":2.9,"workMs":0.3}]}
+          ]
+        },
+        {
+          "batch": 3,
+          "paid": 300,
+          "free": 30,
+          "settled": 300,
+          "balance": 131550,
+          "open": false,
+          "roundId": "c6803f17-0062-4766-b893-e8478df989d2",
+          "display": "$1,315.50",
+          "heapBytes": 6918380,
+          "elapsedMs": 839865,
+          "spin": {"frames":6805,"durationMs":112591.2,"fps":60.44,"medianFps":59.88,"worstMs":55.6,"lowestFps":17.986,"below30":4},
+          "win": {"frames":2794,"durationMs":46261.3,"fps":60.396,"medianFps":59.88,"worstMs":27.8,"lowestFps":35.971,"below30":0},
+          "misses": [
+            {"roundId":"db496e85-7bc3-48a6-b94a-6185b6bc1c54","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5],"timings":[{"previousLagMs":10.6,"previousWorkMs":3.1,"startLagMs":9.5,"workMs":0.9}]},
+            {"roundId":"0cb31c76-10a3-40f8-a28b-3f460de91dc5","spinIndex":2,"phase":"spin","medianFps":59.88,"frames":[44],"gapsMs":[33.4],"timings":[{"previousLagMs":11,"previousWorkMs":1.1,"startLagMs":2.6,"workMs":1.5}]},
+            {"roundId":"0f844a2e-5d21-4d35-bd2d-6a2f8c05a35b","spinIndex":0,"phase":"spin","medianFps":89.286,"frames":[10,26],"gapsMs":[50,55.6],"timings":[{"previousLagMs":0.5,"previousWorkMs":0.2,"startLagMs":11.8,"workMs":0.3},{"previousLagMs":1.7,"previousWorkMs":0.9,"startLagMs":3.3,"workMs":2.8}]}
+          ],
+          "snapshotBytes": {"synthetic":0,"native":67960803,"string":701232,"object shape":613212,"code":3706712,"array":424880,"number":105780,"symbol":112,"object":323900,"closure":226156,"regexp":888,"concatenated string":4880,"sliced string":380,"bigint":64}
+        },
+        {
+          "batch": 4,
+          "paid": 400,
+          "free": 40,
+          "settled": 400,
+          "balance": 126900,
+          "open": false,
+          "roundId": "7371a5d7-8a71-43f4-8eb6-dfc2577f9ecc",
+          "display": "$1,269.00",
+          "heapBytes": 6977024,
+          "elapsedMs": 1072254,
+          "spin": {"frames":7007,"durationMs":117097.7,"fps":59.839,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":2},
+          "win": {"frames":1917,"durationMs":32026.9,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"d26fe9c3-caff-4d85-a48c-ae9e33bfcfae","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.5],"timings":[{"previousLagMs":19.4,"previousWorkMs":0.9,"startLagMs":1.3,"workMs":0.2}]},
+            {"roundId":"926f2c9c-978c-4aa7-a913-ecc991553f0a","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[17],"gapsMs":[33.4],"timings":[{"previousLagMs":9.8,"previousWorkMs":1.2,"startLagMs":2.6,"workMs":1.7}]}
+          ]
+        },
+        {
+          "batch": 5,
+          "paid": 500,
+          "free": 50,
+          "settled": 500,
+          "balance": 133800,
+          "open": false,
+          "roundId": "d36579b8-6814-4634-a533-80d12c8c9228",
+          "display": "$1,338.00",
+          "heapBytes": 6998196,
+          "elapsedMs": 1362709,
+          "spin": {"frames":8535,"durationMs":142657.9,"fps":59.828,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":2},
+          "win": {"frames":2485,"durationMs":41516.9,"fps":59.855,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"53cd7b3e-3cf5-442e-9708-9c85f3986d00","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[43,44],"gapsMs":[33.5,33.4],"timings":[{"previousLagMs":28.7,"previousWorkMs":0.3,"startLagMs":12.7,"workMs":0.1},{"previousLagMs":12.7,"previousWorkMs":0.1,"startLagMs":3.3,"workMs":0.3}]}
+          ]
+        },
+        {
+          "batch": 6,
+          "paid": 600,
+          "free": 50,
+          "settled": 600,
+          "balance": 131575,
+          "open": false,
+          "roundId": "a24228ae-1114-42b3-bcbe-b41b34cfbe4b",
+          "display": "$1,315.75",
+          "heapBytes": 6992644,
+          "elapsedMs": 1563227,
+          "spin": {"frames":6246,"durationMs":104416.2,"fps":59.818,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":4},
+          "win": {"frames":2130,"durationMs":35585.6,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"b5c46ed0-b335-49b4-81ec-559e6a353f75","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[12],"gapsMs":[33.4],"timings":[{"previousLagMs":9.4,"previousWorkMs":0.5,"startLagMs":2.8,"workMs":1.7}]},
+            {"roundId":"7cc74418-5ab4-4c1c-9292-508041f27783","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[4],"gapsMs":[33.4],"timings":[{"previousLagMs":21.5,"previousWorkMs":0.5,"startLagMs":7.6,"workMs":0.3}]},
+            {"roundId":"63fba480-bd7f-4e3a-a38e-66454ba81153","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4],"timings":[{"previousLagMs":11.4,"previousWorkMs":2.3,"startLagMs":7.6,"workMs":0.7}]},
+            {"roundId":"a24228ae-1114-42b3-bcbe-b41b34cfbe4b","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[1],"gapsMs":[33.4],"timings":[{"previousLagMs":11.6,"previousWorkMs":0.5,"startLagMs":2.5,"workMs":2.7}]}
+          ]
+        },
+        {
+          "batch": 7,
+          "paid": 700,
+          "free": 60,
+          "settled": 700,
+          "balance": 131300,
+          "open": false,
+          "roundId": "8e85664d-1ba6-43a4-9847-4a9d1aacde7c",
+          "display": "$1,313.00",
+          "heapBytes": 6998400,
+          "elapsedMs": 1812953,
+          "spin": {"frames":6738,"durationMs":112586.9,"fps":59.847,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":1},
+          "win": {"frames":2272,"durationMs":37958.5,"fps":59.855,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"19ad4d3f-b585-4c3c-b000-b103cff80064","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[17],"gapsMs":[33.4],"timings":[{"previousLagMs":9,"previousWorkMs":1.6,"startLagMs":2.2,"workMs":1.7}]}
+          ]
+        },
+        {
+          "batch": 8,
+          "paid": 800,
+          "free": 60,
+          "settled": 800,
+          "balance": 128100,
+          "open": false,
+          "roundId": "d237f2e0-cc0e-4aa3-a5c4-c2896ef607d9",
+          "display": "$1,281.00",
+          "heapBytes": 7025644,
+          "elapsedMs": 2014089,
+          "spin": {"frames":6336,"durationMs":105904.6,"fps":59.827,"medianFps":59.88,"worstMs":50.1,"lowestFps":19.96,"below30":2},
+          "win": {"frames":2059,"durationMs":34399.7,"fps":59.855,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"eae39d56-24eb-4d67-b966-88e0399d2960","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[3],"gapsMs":[33.4],"timings":[{"previousLagMs":16.1,"previousWorkMs":0.8,"startLagMs":4.1,"workMs":0.9}]},
+            {"roundId":"f82d1b79-3d52-478d-b230-52c0e0ecf294","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[96],"gapsMs":[50.1],"timings":[{"previousLagMs":60.6,"previousWorkMs":0.3,"startLagMs":17.6,"workMs":0.3}]}
+          ]
+        },
+        {
+          "batch": 9,
+          "paid": 900,
+          "free": 60,
+          "settled": 900,
+          "balance": 130550,
+          "open": false,
+          "roundId": "0a4b3ac0-8827-4243-8e46-57449271aa92",
+          "display": "$1,305.50",
+          "heapBytes": 7046016,
+          "elapsedMs": 2238172,
+          "spin": {"frames":6695,"durationMs":111917.8,"fps":59.821,"medianFps":59.88,"worstMs":33.5,"lowestFps":29.851,"below30":4},
+          "win": {"frames":2272,"durationMs":37957.8,"fps":59.856,"medianFps":59.88,"worstMs":16.9,"lowestFps":59.172,"below30":0},
+          "misses": [
+            {"roundId":"7d9239a6-9df3-41ec-a2a2-c9dc871cc773","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[9],"gapsMs":[33.5],"timings":[{"previousLagMs":8.8,"previousWorkMs":4.4,"startLagMs":4.8,"workMs":1.2}]},
+            {"roundId":"909587f5-15d8-4338-b191-b8a25daf9ecf","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[21],"gapsMs":[33.5],"timings":[{"previousLagMs":11.1,"previousWorkMs":0.8,"startLagMs":3,"workMs":2}]},
+            {"roundId":"dc36ffd7-0da7-49be-b22c-a5aed12750ac","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[14],"gapsMs":[33.4],"timings":[{"previousLagMs":9.3,"previousWorkMs":1.4,"startLagMs":2.5,"workMs":1.9}]},
+            {"roundId":"9bbe6b1e-4f8d-4244-8440-93fe7b1b1a76","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[5],"gapsMs":[33.4],"timings":[{"previousLagMs":20.4,"previousWorkMs":0.4,"startLagMs":1.3,"workMs":0.3}]}
+          ]
+        },
+        {
+          "batch": 10,
+          "paid": 1000,
+          "free": 60,
+          "settled": 1000,
+          "balance": 128375,
+          "open": false,
+          "roundId": "8baf8db0-d74e-4887-81de-9ed171f13eeb",
+          "display": "$1,283.75",
+          "heapBytes": 7047992,
+          "elapsedMs": 2452609,
+          "spin": {"frames":6336,"durationMs":105920.9,"fps":59.818,"medianFps":59.88,"worstMs":33.4,"lowestFps":29.94,"below30":3},
+          "win": {"frames":2625,"durationMs":43888.8,"fps":59.81,"medianFps":59.88,"worstMs":50,"lowestFps":20,"below30":1},
+          "misses": [
+            {"roundId":"44ecafc0-844f-4526-ae92-5ea1ad356669","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[2],"gapsMs":[33.4],"timings":[{"previousLagMs":22.7,"previousWorkMs":1.4,"startLagMs":7.1,"workMs":0.7}]},
+            {"roundId":"756eb1dd-12e8-4d19-89e4-9b3d7c1e275f","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[4],"gapsMs":[33.4],"timings":[{"previousLagMs":8.5,"previousWorkMs":0.8,"startLagMs":1.3,"workMs":0.4}]},
+            {"roundId":"2025a4dd-2ec4-4474-9bc8-38b3abc1b699","spinIndex":0,"phase":"spin","medianFps":59.88,"frames":[12],"gapsMs":[33.4],"timings":[{"previousLagMs":12,"previousWorkMs":1.7,"startLagMs":2.2,"workMs":1.8}]},
+            {"roundId":"9ef560ba-5ac8-45af-a529-aecdacd6a4a0","spinIndex":0,"phase":"win","medianFps":59.88,"frames":[36],"gapsMs":[50],"timings":[{"previousLagMs":56.1,"previousWorkMs":0.3,"startLagMs":10.6,"workMs":0.9}]}
+          ],
+          "snapshotBytes": {"synthetic":0,"native":68007782,"string":701312,"object shape":613200,"code":3815644,"array":425776,"number":106020,"symbol":112,"object":324744,"closure":226276,"concatenated string":4880,"bigint":64,"sliced string":380,"regexp":888}
+        }
+      ],
+      "events": [],
+      "failures": [
+        "Batch 1 frame timing. First round f1a431d0-481a-4214-9898-c9f88db02d85",
+        "Batch 2 frame timing. First round 511a1bd3-49d6-41f2-a9c6-4cbcb35f827e",
+        "Batch 3 frame timing. First round db496e85-7bc3-48a6-b94a-6185b6bc1c54",
+        "Batch 4 frame timing. First round d26fe9c3-caff-4d85-a48c-ae9e33bfcfae",
+        "Batch 5 frame timing. First round 53cd7b3e-3cf5-442e-9708-9c85f3986d00",
+        "Batch 6 frame timing. First round b5c46ed0-b335-49b4-81ec-559e6a353f75",
+        "Batch 7 frame timing. First round 19ad4d3f-b585-4c3c-b000-b103cff80064",
+        "Batch 8 frame timing. First round eae39d56-24eb-4d67-b966-88e0399d2960",
+        "Batch 9 frame timing. First round 7d9239a6-9df3-41ec-a2a2-c9dc871cc773",
+        "Batch 10 frame timing. First round 44ecafc0-844f-4526-ae92-5ea1ad356669"
+      ],
+      "graphics": {
+        "renderer": "ANGLE (Qualcomm, Adreno (TM) 613, OpenGL ES 3.2)",
+        "width": 392,
+        "height": 753,
+        "wakeLock": true
+      },
+      "openingCents": 125000,
+      "measuredOpeningCents": 132050,
+      "warmupMs": 66360,
+      "elapsedMs": 2454011,
+      "heap": {
+        "early": 6984834,
+        "late": 7035830,
+        "limit": 7124530.68,
+        "rising": false,
+        "stable": true
+      }
+    }
+  ]
+}

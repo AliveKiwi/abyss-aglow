@@ -6,6 +6,8 @@
     "dev": "vite",
     "test": "vitest run",
     "e2e": "vite build && playwright test",
+    "soak": "AA_SOAK=android npm run e2e -- tests/browser/soak.spec.ts --grep '1,000 paid spins' --workers=1",
+    "soak:desktop": "AA_SOAK=desktop npm run e2e -- tests/browser/soak.spec.ts --grep 'desktop heap' --workers=1",
     "build": "tsc --noEmit && vite build",
     "server": "tsx src/server/main.ts",
     "simulate": "node --import tsx tools/check-simulation.ts",

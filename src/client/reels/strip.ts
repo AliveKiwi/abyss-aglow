@@ -1,14 +1,25 @@
+import type { Texture } from 'pixi.js'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import layout from '../data/layout.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
 import type { Orientation } from './frame'
 
-/** Created by AA-058. Modified by AA-060, AA-079. */
+/** Created by AA-058. Modified by AA-060, AA-079, AA-118. */
 export async function createStrip(reel: number, set: keyof typeof math.reelSets) {
-  const { Assets, Container, Graphics, Sprite } = await import('pixi.js')
-  let symbols = math.reelSets[set][reel]
+  const { Assets, Container, Sprite } = await import('pixi.js')
+  // One image pair per symbol, shared by repeated stops on both strips.
+  const pairs = new Map<string, { sharp: Texture, blur: Texture }>()
+  for (const { id } of math.symbols) {
+    pairs.set(id, { sharp: Assets.get<Texture>(id), blur: Assets.get<Texture>(id + '_blur') })
+  }
+  /** Created by AA-118. */
+  function pictures(name: keyof typeof math.reelSets) {
+    // Callback created by AA-118.
+    return math.reelSets[name][reel].map(id => pairs.get(id)!)
+  }
+  const strips = { base: pictures('base'), freeSpins: pictures('freeSpins') }
+  let symbols = strips[set]
   const layer = new Container({ label: 'strip' })
-  const mask = layer.addChild(new Graphics())
   // Callback created by AA-058.
   const sprites = Array.from({ length: math.grid.rows + 2 }, () =>
     layer.addChild(new Sprite({ anchor: 0.5 })))
@@ -16,25 +27,25 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
   let position = 0
   let blurred = false
 
-  /** Created by AA-058. Modified by AA-060. */
+  /** Created by AA-058. Modified by AA-060, AA-118. */
   function draw() {
     const nearest = Math.round(position)
-    const suffix = blurred ? '_blur' : ''
-    for (const [i, sprite] of sprites.entries()) {
+    let wrapped = ((nearest - 1) % symbols.length + symbols.length) % symbols.length
+    for (let i = 0; i < sprites.length; i++) {
+      const sprite = sprites[i]
       const index = nearest + i - 1
-      const wrapped = ((index % symbols.length) + symbols.length) % symbols.length
-      const texture = Assets.get(symbols[wrapped] + suffix)
+      const texture = blurred ? symbols[wrapped].blur : symbols[wrapped].sharp
+      if (++wrapped === symbols.length) wrapped = 0
       if (sprite.texture !== texture) sprite.texture = texture
       sprite.position.set(cell / 2, (index - position + 0.5) * cell)
     }
   }
 
-  /** Created by AA-058. */
+  /** Created by AA-058. Modified by AA-118. */
   function arrange(orientation: Orientation) {
     const { windowTopLeft: [x, y], cell: size } = layout[orientation].reels
     cell = size
     layer.position.set(x + reel * cell, y)
-    mask.clear().rect(0, 0, cell, cell * math.grid.rows).fill(0xffffff)
     for (const sprite of sprites) {
       sprite.scale.set(cell * layout.symbols.displayScaleOfCell / layout.symbols.textureSize)
     }
@@ -49,33 +60,30 @@ export async function createStrip(reel: number, set: keyof typeof math.reelSets)
     return true
   }
 
-  /** Created by AA-058. Modified by AA-060. */
+  /** Created by AA-058. Modified by AA-060, AA-118. */
   function roll(top: number, speed = 0) {
     blurred = speed > presentation.reels.blurAbove
     position = top
-    if (!layer.mask) {
-      mask.visible = true
-      layer.mask = mask
-      for (const sprite of sprites) sprite.visible = true
+    if (!sprites[0].visible) {
+      sprites[0].visible = true
+      sprites.at(-1)!.visible = true
     }
     draw()
   }
 
-  /** Created by AA-058. Modified by AA-060. */
+  /** Created by AA-058. Modified by AA-060, AA-118. */
   function stop() {
     if (blurred) {
       blurred = false
       draw()
     }
-    layer.mask = null
-    mask.visible = false
     sprites[0].visible = false
     sprites.at(-1)!.visible = false
   }
 
-  /** Created by AA-079. */
+  /** Created by AA-079. Modified by AA-118. */
   function select(next: keyof typeof math.reelSets) {
-    symbols = math.reelSets[next][reel]
+    symbols = strips[next]
     draw()
   }
 

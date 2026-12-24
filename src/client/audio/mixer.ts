@@ -22,7 +22,7 @@ export function filesFor(clip: typeof clips[Sound], ogg: boolean) {
   return ogg ? [clip.ogg, clip.m4a] : [clip.m4a]
 }
 
-/** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107, AA-113. */
+/** Created by AA-062. Modified by AA-078, AA-079, AA-080, AA-094, AA-107, AA-113, AA-118. */
 export function connectMixer(input: EventTarget, open: () => AudioOutput) {
   let output: AudioOutput | undefined
   let paused = false
@@ -75,8 +75,10 @@ export function connectMixer(input: EventTarget, open: () => AudioOutput) {
       musicMuted = muted
       output?.setMusicMuted?.(muted)
     },
-    /** Created by AA-062. Modified by AA-078, AA-079, AA-113. */
+    /** Created by AA-062. Modified by AA-078, AA-079, AA-113, AA-118. */
     play(sound: Sound, fadeMs = 0) {
+      // Keep loops and long transition cues in time if the player unmutes mid-spin.
+      if (masterMuted && (sound === 'ui_spin' || sound.startsWith('reel_stop_'))) return
       if (sound !== 'mus_bigwin_loop') return output?.play(sound, fadeMs)
       celebration?.stop?.()
       const win = { fadeMs, stop: output?.play(sound, fadeMs) }

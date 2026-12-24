@@ -51,7 +51,7 @@ export type Phase = 'idle' | 'requesting' | 'presenting' | 'counting' | 'feature
 
 export type ResultDisplay = Pick<ResultView, 'paint' | 'highlight' | 'win' | 'message'>
 
-/** Created by AA-100. */
+/** Created by AA-100. Modified by AA-118. */
 export function createResultDisplay(view: ResultDisplay, { currency, settings }: Pick<InitReply, 'currency' | 'settings'>) {
   const format = createMoneyFormatter(currency)
 
@@ -67,14 +67,14 @@ export function createResultDisplay(view: ResultDisplay, { currency, settings }:
       : strings.messages.featurePending.replace('{count}', String(remaining))
   }
 
-  /** Created by AA-071. Modified by AA-073, AA-074. */
+  /** Created by AA-071. Modified by AA-073, AA-074, AA-118. */
   function showWin(value: number, title?: BigWinTitle) {
     if (title) {
       const label = strings.ui[`${title}Win`]
       if (view.message.textContent !== label) view.message.textContent = label
     }
     const text = format(value)
-    view.win.textContent = text
+    if (view.win.textContent !== text) view.win.textContent = text
     return text
   }
 
@@ -89,7 +89,7 @@ export function createResultDisplay(view: ResultDisplay, { currency, settings }:
   return { open, resultMessage, showWin, format }
 }
 
-/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102, AA-103, AA-104, AA-105, AA-106. */
+/** Created by AA-054. Modified by AA-055, AA-068, AA-069, AA-070, AA-071, AA-072, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-081, AA-082, AA-083, AA-084, AA-085, AA-086, AA-087, AA-088, AA-096, AA-097, AA-098, AA-100, AA-102, AA-103, AA-104, AA-105, AA-106, AA-118. */
 export function createPresentation(
   view: ResultView, session: InitReply, lock: (phase: Phase) => void, requestFree?: (turn: FreeTurn) => void,
   request: typeof fetch = fetch, restoreBet?: (lineBet?: number) => void,
@@ -110,7 +110,7 @@ export function createPresentation(
     view.transition?.hud?.betweenSpins(phase === 'featurePending')
   }
 
-  /** Created by AA-054. Modified by AA-055, AA-069, AA-102. */
+  /** Created by AA-054. Modified by AA-055, AA-069, AA-102, AA-118. */
   function begin(totalBet: number) {
     if (phase !== 'idle') return false
     cancelCycle?.()
@@ -123,7 +123,7 @@ export function createPresentation(
     enter('requesting')
     preview = confirmed.balance - totalBet
     view.amount.textContent = format(preview)
-    view.win.textContent = format(0)
+    showWin(0)
     view.highlight(new Set())
     view.message.textContent = strings.messages.spinning
     return true

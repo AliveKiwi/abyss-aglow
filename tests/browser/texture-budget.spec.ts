@@ -1,9 +1,11 @@
 import { writeFile } from 'node:fs/promises'
 import { devices, expect, test } from '@playwright/test'
-import { baseArtwork } from '../../src/client/app/assets'
+import { baseArtwork, symbolArt } from '../../src/client/app/assets'
+import math from '../../src/game-data/abyss-aglow.math.json' with { type: 'json' }
 import { phoneTextureLimit, readTexture, textureBudget, type TextureChange } from '../../tools/texture-budget'
 import { watchTrigger } from './audio'
 import { withFreshGame } from './game'
+import { watchGame } from './soak-frames'
 
 const phone = 'Pixel 5'
 test.use(devices[phone])
@@ -62,7 +64,50 @@ function watchUploads() {
   }
 }
 
-// Created by AA-116.
+// Created by AA-118.
+test('a Turbo spin after a quiet minute reuses symbols, anticipation glow and win frames', async ({ page }) => {
+  await page.addInitScript(watchUploads)
+  await page.addInitScript(watchGame)
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
+  // Callback created by AA-118.
+  await withFreshGame(['base_tease_34'], async url => {
+    await page.goto(url)
+    const spin = page.locator('#spin')
+    await expect(spin).toBeEnabled()
+    await page.locator('#turbo').tap()
+    await page.clock.fastForward(90_000)
+    // Simulate the resource sweep that runs between spins in a long session.
+    // Callback created by AA-118.
+    await page.evaluate(() => {
+      window.renderApp.renderer.gc.run()
+      window.textureChanges.length = 0
+    })
+    const paid = page.waitForResponse('**/api/spin')
+    await spin.tap()
+    await (await paid).finished()
+    // The fourth stop at 650 ms starts the hold on reel five.
+    await page.clock.runFor(800)
+    // Callback created by AA-118.
+    expect(await page.evaluate(() =>
+      window.renderApp.stage.getChildByLabel('anticipationGlow', true)!.visible)).toBe(true)
+    await page.clock.fastForward(1_900)
+    await page.clock.runFor(64)
+    // Callback created by AA-118.
+    const result = await page.evaluate(() => ({
+      // Callback created by AA-118.
+      lit: window.renderApp.stage.getChildByLabel('winFrames', true)!.children.some(cell => cell.visible),
+      changes: window.textureChanges, unsupported: window.unsupportedTextures,
+    }))
+    expect(result.lit).toBe(true)
+    expect(result.unsupported).toEqual([])
+    // Pixi also allocates a one-pixel texture. Only the larger images are game artwork.
+    // Callback created by AA-118.
+    expect(result.changes.filter(change => 'width' in change && change.width > 1)).toEqual([])
+  })
+})
+
+// Created by AA-116. Modified by AA-118.
 test('portrait retains the reels through a Deep Dive and EPIC win below 128 MB', async ({ page, browser }, info) => {
   const images = new Set<string>()
   // Measure the same art two ways. Each counter retains its own live IDs through all three scenes.
@@ -101,7 +146,7 @@ test('portrait retains the reels through a Deep Dive and EPIC win below 128 MB',
   }
 
   const spins = ['base_tease_12', 'base_trigger_3', ...Array<string>(9).fill('free_no_win_no_wild'), 'free_largest_screen']
-  // Callback created by AA-116.
+  // Callback created by AA-116. Modified by AA-118.
   await withFreshGame(spins, async url => {
     await page.goto(url)
     const spin = page.locator('#spin')
@@ -118,6 +163,13 @@ test('portrait retains the reels through a Deep Dive and EPIC win below 128 MB',
     }
 
     await expect(spin).toBeEnabled()
+    // The first frame of a spin must not have to upload the symbols it just picked.
+    const { width, height } = readTexture(symbolArt(math.symbols[0].asset))
+    // Callback created by AA-118.
+    const uploads = await page.evaluate(() => window.textureChanges)
+    // Callback created by AA-118.
+    const symbols = uploads.filter(t => 'width' in t && t.width === width && t.height === height)
+    expect(symbols).toHaveLength(2 * math.symbols.length)
     await paidSpin()
     await expect(spin).toBeEnabled()
     expect([...images]).toEqual(expect.arrayContaining(Object.values(baseArtwork)))
