@@ -1,106 +1,77 @@
-# Abyss Aglow practice build · 24 December 2026
+# Abyss Aglow · Cloudflare release
 
-**Decision — Hold release.** The practice game is playable from a clone or
-a separate archive. The two layout reviews still cover older builds, and
-the reference phone needs a full endurance test. See [open checks](#open-checks)
-before deciding whether to share a candidate.
+**[Play the practice game](https://abyss.alivekiwi.com)** · Opened 24 December 2026 at 23:02:10 UTC
 
-[Start the game](../README.md#run-locally) · [Try the demo](../README.md#try-one-round) ·
-[Build the archive](../README.md#package-the-practice-game) · [Credits](credits.md)
+The server uses simulated credits. There are no deposits, withdrawals or cash prizes. Anyone with the link can play. Each browser needs its guest cookie to resume. The game runs on Cloudflare even when the development computer is off.
+
+[Hosting and recovery](hosting.md) · [Start locally](../README.md#run-locally) · [Credits and licences](credits.md) · [Previous review](release-9eb2e22.md)
 
 ## Identify the game
 
-| Item | Reviewed value |
+| Item | Live release |
 |---|---|
-| Game ID | `abyss-aglow` · simulated credits only |
-| Build | `9eb2e22` |
-| Client / math | [1.0.0](../src/client/session/load.ts) / [1.0.0](../src/game-data/abyss-aglow.math.json) |
-| Archive | `abyss-aglow-9eb2e22.tar.gz` · 16,982,882 bytes |
-| SHA-256 | `58751c8a20eb74f2f19a2e3ac7f85da1cd538d744f4b56afd4999d6d267a1ef7` |
+| Game and rules | `abyss-aglow` · client 1.0.0 · math 1.0.0 |
+| Playable revision | `bb034d8` |
+| Verified archive | `abyss-aglow-bb034d8.tar.gz` · 16,998,762 bytes · 183 client files |
+| Archive SHA-256 | `e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162` |
+| Worker SHA-256 | `249c92a18cd681f53903db8efb760b1a7748be72cfb9da591cec5e91820bc5d5` |
+| Sorted client manifest SHA-256 | `782323f2059d38430ccf02d96a1230d54300b6610ec226793000d29cd31bf963` |
+| Production | Worker `abyss-aglow` · `AA_ACCESS=open` · separate SQLite-backed save storage |
+| Preview | Worker `abyss-aglow-preview` · private service binding only |
 
-The archive is generated locally. Its checksum matched the file used in
-[the playthrough](qa/final-playthrough.md). Inside a fresh extraction,
-`node start.mjs --check` verified the files listed in `version.json`.
-The [packager](../tools/package-release.ts) and [CI workflow](../.github/workflows/check.yml)
-select the last first-parent change outside `docs/` and the root `README.md`.
-A later documentation commit can have a different Git ID from the playable build.
+The [packager](../tools/package-release.ts) uses the last first-parent commit affecting files outside `docs/` and the root `README.md`. The [deployer](../tools/deploy.ts) compared the package, Worker and client with the successful private preview record. The live deployment at 100% traffic carried the expected build tag and archive digest. The local package and private deployment records stay outside Git.
+
+**Reproducing this release.** The clean checkout at `fbaf13f` contains the signed-off reports for playable revision `bb034d8`. A correction to the local [systemd installer](../tools/monitor/install.sh) after opening changed the source ID used to prepare a future package. It changed no deployed file. The approved archive passed a second production dry run from `fbaf13f`. The [hosting guide](hosting.md#close-play-or-roll-back) explains how to use that checkout for recovery. A newer ID requires its own evidence.
 
 ## Review environment
 
-Ubuntu 26.04.1, Git 2.53.0, GNU tar 1.35, Node.js 26.13.0, npm 11.20.0
-and Chromium 159.0.8154.6 through Playwright. The clones had the public
-[game files](../public/assets/) and [lockfile](../package-lock.json).
-No local saves, private source files or external game service were needed.
+Ubuntu 26.04.1, Node.js 26.13.0, npm 11.20.0, Git 2.53.0, GNU tar 1.35 and desktop Chromium 159.0.8154.6 via Playwright. The layout checks used 960 × 540 and 540 × 960 CSS pixels with touch input. Both ran on Linux. The release owner skipped physical phone testing and the 1,000-spin endurance test.
 
 ## Evidence for this build
 
-The [playthrough](qa/final-playthrough.md) records the evidence available
-at the time of AA-127. During this handoff I repeated recovery, paytable
-and simulation on the same game build and updated [release.json](qa/release.json).
-
 | Check | Observation |
 |---|---|
-| Fresh clone | `npm ci` and `npm run check` passed the boot check, 814 tests in 96 files, TypeScript and the production build. |
-| Local demo | With both development servers running, the health request returned `{"ok":true}`. Changing the stake to $2 and back cost nothing. Spin followed by Stop made one paid request. History and reload preserved $1,249.00 after the $1 loss. |
-| Separate package | Two identical archives played outside the checkout. Each opened with the practice label and $1,250.00. [A $1 loss](walkthroughs/images/AA-128-practice.jpg) left $1,249.00. In the second copy, [three 50¢ lines](walkthroughs/images/AA-128-lines.jpg) left $1,250.50. Both balances survived replay and reload. |
-| Browser checks | All five [short checks](../README.md#run-the-clean-build-checks) passed. Both [package checks](../tests/browser/package.spec.ts) passed with fresh saves. A $2.00 prize left $1,251.00 on desktop. A 75¢ prize left $1,249.75 on an emulated Pixel 5. |
-| [Recovery](../tests/browser/reload.spec.ts) | Reload at the trigger, mid-spin, mid-collection, on the last spin and at the summary matched uninterrupted play. Each finished at ×6 with $15.00 won and $1,264.00 available. |
-| [Paytable](../tests/browser/controls.spec.ts) | The payout guide matched all 132 cells. That covers 11 symbols, four match lengths and line bets of 1¢, 5¢ and 500¢. The total stakes were $0.20, $1 and $100. |
-| [Simulation](walkthroughs/measurements/AA-122.json) | Seed `20261219` reproduced the saved report byte for byte. Across 100,000,000 completed paid rounds, prizes were 96.08335425% of stakes. This falls within the 95.92%–96.20% band. No component needed review. |
-| [Playthrough and console](qa/final-playthrough.md) | 321 paid rounds and 40 free spins across four bonuses. The browser matched every settled balance and win. No console warnings, errors or failed requests. Audio was measured in the browser, with phone dimensions emulated. |
+| Clean build | Boot, 873 Vitest tests, TypeScript and production build passed. The clean package passed the browser smoke checks and file verification. |
+| [Landscape](qa/landscape.md) and [portrait](qa/portrait.md) | 24 scenarios in each direction, 48/48 passed. [Playback events](qa/AA-139/checks.json) and annotated reports cover wins, near misses, Deep Dive and extra free spins. Forced outcomes stayed local. |
+| [Recovery and paytable](qa/release.json) | Five reload points matched uninterrupted play through a 20-spin bonus. Final multiplier ×6, WIN $15, balance $1,264. All 132 payout cells matched over three bets. The busy review machine used a 30-second assertion deadline. |
+| [Return simulation](walkthroughs/measurements/AA-122.json) | Seed 20261219, 100 million paid rounds in 40 consecutive batches. Prizes were 96.08335425% of stakes. The combined report matched the reference byte for byte. No component flags. |
+| [Timed playthrough](qa/AA-140/playthrough.json) · [rounds](qa/AA-140/rounds.csv) | Two desktop sessions totalled 20 min 10.180 s including review pauses. The first stopped after 23 verified rounds. The second completed 46 and reloaded. Both reconciled. No natural bonus or console issues. |
+| Private preview | One run reported two failed image requests. Direct downloads matched the package. An unchanged repeat passed the full hosted check. |
+| [Domain](qa/AA-141.json) | HTTP 308 to HTTPS. Managed certificate covers the name. While closed, the game, startup and sample asset returned 503. Health returned 200. |
+| Published files | All 183 client paths responded. The 95 non-audio files matched the archive byte for byte. All 88 audio paths returned 200 to HEAD requests. |
+| [Live play](qa/AA-142/launch.json) | Chromium spent $1 and won $0. [The $1,249 screen](qa/AA-142/settled.png) and a single completed round agreed after reload. The second guest kept $1,250 and empty History. Artwork, input-triggered playback and resizing worked. No missing requests, mixed content, console errors or test controls. |
 
 ## Open checks
 
-From the root after [setup](../README.md#set-up), use the build argument.
-Running `npm run check:release` alone prints usage and exits 1 without
-examining the reports.
+**Endurance was skipped.** The [release record](qa/release.json) contains a build-specific waiver. The checker reports the omission separately. Long-session frame rate, memory use and physical mobile behaviour remain unverified. The two desktop viewports establish layout coverage only. An earlier [phone investigation](walkthroughs/AA-118.md) belongs to a different revision.
 
-```sh
-build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
-npm run check:release -- "$build"
-```
-
-The [checker](../tools/check-release.ts) reads the two layout reports and
-[release.json](qa/release.json). On `9eb2e22` it exited 1 with the following
-open issues, even though `npm run check` passed.
-
-- **Layout reviews.** [Landscape](qa/landscape.md) passed 24 cases on `43c2206`
-  and [portrait](qa/portrait.md) passed 24 on `7260ccc`. That gives **0/48**
-  accepted for `9eb2e22`. Replay the [24 named cases](../tests/fixtures/qa-forcing.json)
-  in both layouts on the candidate. Record the pictures, audio and verdicts
-  against the tested ID.
-- **Phone endurance.** A soak is a long play session. The candidate needs
-  at least 1,000 paid spins on the reference phone with passing frame timing,
-  memory and balance checks. The [short phone profile](walkthroughs/AA-117.md)
-  and the 321-round desktop playthrough do not establish this.
-
-Run the checker again after recording the actual results. If the game changes,
-build a new package and repeat the reviews for its ID. A passing evidence check
-still leaves the playthrough and console to review.
+**Operational follow-up.** During propagation some resolvers retained the earlier negative answer. Initial external checks used public DNS with normal certificate validation. At 23:25:37 UTC the ordinary Linux resolver also succeeded. The local five-minute timer is active. Its first check returned 200 on both routes and zero reported Worker errors. Two readings without SQLite storage samples triggered a local telemetry notice. Check the [monitor log and account analytics](hosting.md#monitoring) for the next measurement. A missing value is unknown. No external notification recipient was configured.
 
 ## Repeat the checks
 
-After [setup](../README.md#set-up), run these from the root. The first
-browser command assumes the system libraries are installed. Build the
-archive before running the two package tests.
+Run `npm run check:release -- bb034d8` to verify the live release record. To repeat the package checks, start with a full clone of `fbaf13f` after [setup](../README.md#set-up). The last command below uses two new guest sessions on the public service and spends one simulated stake.
 
 ```sh
-npm run browser:install
-npm run e2e:short
+build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
+npm run check
+npm run check:release -- "$build"
 npm run e2e -- tests/browser/reload.spec.ts tests/browser/controls.spec.ts \
   --grep 'reload matches|paytable matches' --workers=1 --timeout=90000 --reporter=list
 npm run package:release
 npm run smoke:release
+AA_HOSTED_URL=https://abyss.alivekiwi.com npx playwright test tests/browser/hosted.spec.ts --workers=1 --reporter=list
 ```
 
-Run [the full simulation](../README.md#check-the-return-over-100-million-rounds)
-separately. The command writes the report outside the repository. Compare
-the result with the saved run for this math version.
+To compare the [simulation](../README.md#check-the-return-over-100-million-rounds), keep output outside the repository.
 
 ```sh
 report=$(mktemp)
 npm run --silent simulate > "$report" && cmp "$report" docs/walkthroughs/measurements/AA-122.json
 ```
+
+## If play fails
+
+Check the live deployment tag and message against the table above. Close access using the saved maintenance version in the [rollback instructions](hosting.md#close-play-or-roll-back). Verify the maintenance response and health independently. Preserve the current save namespace. A [code rollback](walkthroughs/AA-138.md) and a database restore have different effects on newer rounds. The rehearsal restored a disposable guest in 1.052 seconds and rolled back a failed preview update in 9.225 seconds. These are observations from one drill.
 
 ## Decisions that affect a replay
 
@@ -116,14 +87,3 @@ npm run --silent simulate > "$report" && cmp "$report" docs/walkthroughs/measure
   startup downloads. The first bonus can therefore wait for assets.
   The [short browser checks](../README.md#run-the-clean-build-checks) exercise
   that transition as well as startup.
-
-## Time spent
-
-One timed run with the npm cache available took 13.6 s to install, 41.8 s
-to check and build, and 10.0 s to start both servers, play, replay, reload
-and shut down. The five short browser tests took 47.0 s and the two package
-tests took 16.5 s. The six recovery and paytable tests took 2.4 min.
-The 100-million-round simulation took 16 min 22 s.
-[AA-127’s 16 runs](qa/AA-127/runs.csv) took 20 min 16.528 s of play over
-23 min 02.315 s elapsed. These measurements cover individual activities.
-The repository has no complete log of hands-on development hours.

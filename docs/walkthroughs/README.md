@@ -31,6 +31,15 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Can another browser spend my credits or read the result of a lost spin? | [131 · Check who owns each request](AA-131.md) |
 | When the server is busy, how can the game retry a spin without charging twice? | [132 · Traffic limits and retries](AA-132.md) |
 | How does Deep Dive survive a restart or a game update? | [133 · Keep SQLite saves across updates](AA-133.md) |
+| How can we prove the host received the reviewed game? | [134 · Deploy the verified archive](AA-134.md) |
+| How do we try the real cloud game before publishing a link? | [135 · Test a private HTTPS preview](AA-135.md) |
+| What if two guests have the same balance? | [136 · Play in two independent browsers](AA-136.md) |
+| How can we spot a broken API without creating test guests? | [137 · Detect a page or API outage](AA-137.md) |
+| Will undoing an update erase a new win? | [138 · Rehearse restore and rollback](AA-138.md) |
+| What should the two-Wild win look and sound like in both layouts? | [139 · Review both layouts](AA-139.md) |
+| Which evidence supports this exact package? | [140 · Check the hosted candidate](AA-140.md) |
+| Can a healthy site still prevent play? | [141 · Connect the domain and verify HTTPS](AA-141.md) |
+| How do we know the public game preserves the right balance? | [142 · Launch the practice game](AA-142.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -327,17 +336,26 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-125 | [Block release when evidence is missing](AA-125.md) | One empty portrait verdict left 47 of 48 passes. The two saved sets of 24 passes belonged to earlier builds, and the candidate still needed a phone soak. |
 | AA-126 | [Package a reproducible practice build](AA-126.md) | Two builds produced identical archives. The unpacked game served all 183 browser files, settled real spins on desktop and an emulated Pixel 5, and refused to start with a damaged bonus title. |
 | AA-127 | [Play the candidate for 20 minutes](AA-127.md) | All 321 rounds matched the server, including 40 free spins. Stop preserved a $4.50 prize. The console stayed clean. Release still needs evidence for this build. |
-| AA-128 | [Write the handoff for your future self](AA-128.md) | A clean clone and the unpacked game both played. Three 50¢ lines explained a $1.50 win. The [release record](../release.md) separates the current checks from the two older layout reviews and missing phone run. |
+| AA-128 | [Write the handoff for your future self](AA-128.md) | A clean clone and the unpacked game both played. Three 50¢ lines explained a $1.50 win. The [earlier release record](../release-9eb2e22.md) separates the current checks from the two older layout reviews and missing phone run. |
 
 ## Milestone 15 — Hosting
 
 | Card | Walkthrough | What the review revealed |
 |---|---|---|
-| AA-129 | [Choose a host for abyss.alivekiwi.com](AA-129.md) | The page loaded from static files but could not open a session. A local Cloudflare Worker trial kept $1,249.50 and one saved reply through a restart and retry. [Hosting plan](../hosting.md) |
+| AA-129 | [Choose a host for abyss.alivekiwi.com](AA-129.md) | The page loaded from static files but could not open a session. A local Cloudflare Worker trial kept $1,249.50 and one saved reply through a restart and retry. [Hosting guide](../hosting.md) |
 | AA-130 | [Give each visitor a private practice balance](AA-130.md) | One browser resumed Deep Dive with $1,249.00 and 10 free spins. A second browser started at $1,250.00. Clearing the first cookie opened a fresh session. |
 | AA-131 | [Keep spins and history tied to their owner](AA-131.md) | A second guest could spend the first guest's $1. Checking ownership before any saved reply kept the ten free spins private and let the owner retry for one charge. |
 | AA-132 | [Limit traffic to the public game API](AA-132.md) | Request 31 had to wait. The browser previewed $1,249.00 while the server held $1,250.00. Retrying the same spin cost $1 once and the bonus finished at $1,251.00. |
 | AA-133 | [Keep SQLite saves across game updates](AA-133.md) | A fresh package lost a $1,249.00 balance and ten free spins. Separate storage restored the bonus and History. Retrying a paid or free spin returned the same result. |
+| AA-134 | [Deploy the verified archive](AA-134.md) | Changing one byte stopped deployment. The unchanged archive kept one loss and $1,249 after restart. |
+| AA-135 | [Test a private HTTPS preview](AA-135.md) | The remote service restored the same round after redeployment without exposing the preview publicly. |
+| AA-136 | [Play in two independent browsers](AA-136.md) | A 75¢ prize left one guest with $1,249.75 after reload. The other still had $1,250 and no History. |
+| AA-137 | [Detect a page or API outage](AA-137.md) | Failure two triggered an alert. A good reading cleared it. Missing storage data remained unknown. |
+| AA-138 | [Rehearse restore and rollback](AA-138.md) | The disposable guest returned to one round in 1.052 seconds. Rolling back code kept a subsequent $2 prize and two rounds. |
+| AA-139 | [Review both layouts](AA-139.md) | The multiplier rose to ×3 and WIN to $3.50. All 48 desktop layout observations passed. |
+| AA-140 | [Check the hosted candidate](AA-140.md) | Five reloads led to $1,264. All 132 paytable cells matched. The endurance check was explicitly skipped. |
+| AA-141 | [Connect the domain and verify HTTPS](AA-141.md) | HTTP redirected to HTTPS. Maintenance returned 503 and health returned 200. |
+| AA-142 | [Launch the practice game](AA-142.md) | The live game restored $1,249 and one round for the first guest. The second kept $1,250 and no rounds. [Play](https://abyss.alivekiwi.com) |
 
 ## Find a card in Git
 

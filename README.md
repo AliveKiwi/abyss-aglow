@@ -1,9 +1,15 @@
 # Abyss Aglow
 
+[**Play Abyss Aglow**](https://abyss.alivekiwi.com) · [Hosting guide](docs/hosting.md)
+
 A five-reel browser slot with 20 paylines and a free-spin bonus called Deep Dive.
 **Practice only.** The balance is simulated. There are no deposits, withdrawals
-or real-money prizes. The local Node server chooses each result, scores it
-and stores the balance. The browser draws the reels and explains the payout.
+or real-money prizes. The server chooses each result, scores it and stores the
+balance. The browser draws the reels and explains the payout.
+
+The public game runs on Cloudflare. Each guest has a separate save. Use the
+same browser and keep its guest cookie to resume. Clearing it starts a new
+game. The Node.js setup below runs locally with its own practice balance.
 
 [Set up](#set-up) · [Run locally](#run-locally) · [Try one round](#try-one-round) ·
 [Play the package](#package-the-practice-game) · [Release status](docs/release.md) ·
@@ -142,7 +148,12 @@ To check a specific archive, set `AA_PACKAGE` to its path.
 
 ## Check a release candidate
 
-Check the [release decision and open items](docs/release.md) before sharing a build.
+For the public game, run `npm run check:release -- bb034d8`. The
+[release notes](docs/release.md#identify-the-game) pin that build to the
+verified archive. A subsequent fix to the Linux monitor installer advances
+the ID used for the next package. The public Worker still serves `bb034d8`.
+
+Check the [release decision and limits](docs/release.md) before sharing a build.
 Run the following from a clean clone after setup. Give the checker the same
 short Git ID used by the packager. Tag and manual jobs use this command after
 saving the simulation result.
@@ -165,7 +176,7 @@ and [portrait](docs/qa/portrait.md) reports. Each results table needs one
 numbered row marked `Passed` for each of the [24 IDs](tests/fixtures/qa-forcing.json).
 Repeat the reviews on each new build before updating the reports.
 
-Record the other checks in [release.json](docs/qa/release.json). Each entry
+Record the other checks in [release.json](docs/qa/release.json). A passing check
 needs the same `build`, a `verdict` of `Passed` and a short `summary` of the
 run or a link to its measurements. Keep large profiles outside Git.
 
@@ -178,8 +189,11 @@ run or a link to its measurements. Keep large profiles outside Git.
 
 To repeat the recovery and paytable checks after installing Chromium, run
 the [six focused checks](docs/release.md#repeat-the-checks).
-The release command needs all 48 verdicts and all four supporting checks
-to pass on the candidate.
+The release command checks all 48 verdicts and four supporting records.
+The release owner explicitly skipped endurance for `bb034d8`. The checker
+reports that exception separately. It requires a build-specific waiver and
+accepts no measurement fields on a skipped check. Mobile performance and
+long-session stability remain unverified.
 
 </details>
 

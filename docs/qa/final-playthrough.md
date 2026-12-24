@@ -1,4 +1,6 @@
-# Final practice playthrough
+# Practice playthrough for 9eb2e22
+
+This report covers an earlier build. See the [current release](../release.md) for the live checks.
 
 **Candidate** · `9eb2e22` · client `1.0.0` · math `1.0.0` · 24 December 2026
 

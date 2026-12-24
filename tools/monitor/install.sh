@@ -1,5 +1,5 @@
 #!/bin/sh
-# Created by AA-137. Run once per approved live build from the project root.
+# Created by AA-137. Modified by AA-142. Run once per approved live build from the project root.
 set -eu
 umask 077
 : "${CLOUDFLARE_ACCOUNT_ID:?Choose the account containing the production Worker}"
@@ -13,7 +13,7 @@ cat > "$units/abyss-aglow-monitor.service" <<UNIT
 Description=Abyss Aglow availability and storage
 [Service]
 Type=oneshot
-WorkingDirectory="$PWD"
+WorkingDirectory=$PWD
 Environment="PATH=$(dirname "$node"):/usr/local/bin:/usr/bin:/bin"
 Environment="CLOUDFLARE_ACCOUNT_ID=$CLOUDFLARE_ACCOUNT_ID" "WRANGLER_SEND_METRICS=false" "DISPLAY=${DISPLAY:-}"
 ExecStart="$node" --import tsx tools/monitor.ts production $1
@@ -31,6 +31,7 @@ AccuracySec=15s
 [Install]
 WantedBy=timers.target
 UNIT
+systemd-analyze --user verify "$units/abyss-aglow-monitor.service" "$units/abyss-aglow-monitor.timer"
 systemctl --user daemon-reload
 systemctl --user enable --now abyss-aglow-monitor.timer
 systemctl --user start abyss-aglow-monitor.service

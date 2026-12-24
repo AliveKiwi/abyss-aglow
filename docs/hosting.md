@@ -1,17 +1,8 @@
 # Hosting Abyss Aglow on Cloudflare Free
 
-**Decision · AA-129 · 24 December 2026 (UTC)**
+**[Play the game](https://abyss.alivekiwi.com)** · [Current release](release.md) · [Original feasibility review](qa/AA-129.md)
 
-Use one Cloudflare Worker with Static Assets and a SQLite-backed Durable
-Object per guest. The public address will be `https://abyss.alivekiwi.com`.
-The game uses simulated credits only. The development computer can be off
-once the hosted version is running.
-
-**[Release on hold](release.md#open-checks).** No Worker or DNS entry was
-created in this review. The [practice archive](../README.md#package-the-practice-game)
-includes a local Node.js 26 launcher and a separate Worker entry point.
-The default launcher shares the `practice-a` session and keeps saves beside
-the executable. Keep that mode local.
+Cloudflare serves the client and runs the rules. Each guest has a separate SQLite-backed Durable Object, a small server-side store for that guest’s balance, replies and rounds. The game stays available when the development computer is off. The local [practice archive](../README.md#package-the-practice-game) uses a shared `practice-a` session and a Node.js 26 launcher. Keep that mode local.
 
 ## What gets deployed
 
@@ -100,7 +91,7 @@ metadata use a shared fallback. Never derive the address from the JSON body.
 
 Keep this test server private. The counters live in one running instance and
 reset on restart. They cannot enforce an account-wide quota across Workers.
-Check traffic and storage use in private preview before public deployment.
+Review account usage before increasing traffic.
 
 ```sh
 npm test -- src/server/http/limits.test.ts src/client/session/retry.test.ts
@@ -163,28 +154,14 @@ there. The launcher checks resolved paths and rejects linked database files.
 Use Ctrl+C or SIGTERM and wait for exit so the listener and database close.
 The plain `node start.mjs --check` still verifies files without creating saves.
 
-## How the hosting cards apply
-
-The first plan assumed a Linux server. Keep Node.js 26 for local play,
-building and testing. Use these targets for hosted work.
-
-| Cards | Cloudflare target |
-|---|---|
-| AA-130–132 | Give guests private sessions, enforce ownership and limit requests before spending storage or CPU. Keep `practice-a` local. |
-| AA-133 | Move the save operations behind the Durable Object storage API. Test guest recovery after the object leaves memory and after a code update. |
-| AA-134–136 | Build and identify the Worker bundle and matching client together. Verify both digests, rehearse in private preview and check two independent browsers. Keep the local archive smoke tests. |
-| AA-137–138 | Monitor availability, exceptions and quota use. Rehearse [database recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) on disposable hosted data separately from a [Worker rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/). Test schema compatibility before reverting code. |
-| AA-139–142 | Review the candidate, connect the approved hostname behind maintenance access, then open play and verify it externally. |
-
 ## Cost and limits
 
 Budget **US$0 in added hosting fees** on Workers Free within the limits
-below. The existing domain registration is separate. Check remaining
-account usage before launch. Preview and other projects also use capacity.
+below. The existing domain registration is separate. Track account usage across releases. Preview and other projects also use capacity.
 
 | Free allowance | What to measure |
 |---|---|
-| [Static Assets](https://developers.cloudflare.com/workers/platform/limits/) · 20,000 files per version, 25 MiB per file | Build `9eb2e22` had 183 client files. The largest was 1,278,299 bytes. [Direct asset requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) are free. |
+| [Static Assets](https://developers.cloudflare.com/workers/platform/limits/) · 20,000 files per version, 25 MiB per file | Build `bb034d8` has 183 client files. The largest is 1,278,299 bytes. [Direct asset requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) are free. |
 | [Workers](https://developers.cloudflare.com/workers/platform/limits/) · 100,000 requests per day, 10 ms of CPU per HTTP request | Count every API request, including health probes and retries. Measure the time spent executing code on the deployed preview. |
 | [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) · 100,000 requests and 13,000 GB-seconds per day | A visit can make several calls. Time billed depends on memory and how long objects stay active. |
 | [SQLite](https://developers.cloudflare.com/durable-objects/platform/pricing/) · 5 million rows read and 100,000 written per day, 5 GB stored in total | Count index updates and cleanup too. A single spin can write several rows. |
@@ -198,60 +175,143 @@ enable paid services automatically.
 
 ## Access and isolation
 
-The Cloudflare administrator of the `alivekiwi.com` zone owns the DNS
-change. A zone is the set of records Cloudflare manages for the domain.
-Keep account IDs, tokens, sign-in details and player data outside the
-repository. Use the Cloudflare account containing this zone.
+Use Wrangler in the Cloudflare account that owns `alivekiwi.com`. Verify that Workers and Durable Objects use the intended Free allocation. The website plan alone does not establish spare capacity. Keep account IDs, guest cookies, tokens, saved versions and local usage logs outside Git. Worker deployments need [Worker permissions](https://developers.cloudflare.com/workers/authorization/workers/). Attaching the domain also requires zone routing permission.
 
-The read-only review found an active full zone on Free Website.
-Wrangler 4.175.0 was signed in. The session reported Worker script and
-route write scopes, and Cloudflare returned Worker edit permission for
-the zone. The Worker inventory and routes were readable. Neither proposed
-Worker name was in use. General DNS edit access was unconfirmed and the
-Pages project list denied access. This plan leaves the main site alone.
-
-| Environment | Planned Worker | Storage and access |
+| Service | How to reach it | Saves |
 |---|---|---|
-| Private preview | `abyss-aglow-preview` | Separate Durable Object namespace with test saves only. Start without public routes. Protect all traffic with [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) before enabling a test URL. Verify signed-out requests cannot fetch the game, assets or API. |
-| Production | `abyss-aglow` | Its own namespace and guest cookies. Disable the default workers.dev address and preview URLs. Attach only the approved hostname at launch. |
+| `abyss-aglow-preview` | Authorized Wrangler [remote binding](https://developers.cloudflare.com/workers/local-development/#remote-bindings) via `https://127.0.0.1:19135`. No public hostname or preview URLs. | Disposable preview namespace |
+| `abyss-aglow` | [Public HTTPS](https://abyss.alivekiwi.com) through a [Worker Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Default workers.dev and preview URLs disabled. | Dedicated production namespace |
 
-Use [Wrangler environments](https://developers.cloudflare.com/workers/wrangler/environments/)
-with explicit bindings for each Worker. Initially the operator needs
-[permission to create Workers](https://developers.cloudflare.com/workers/authorization/workers/).
-Later releases need Worker edit access. Changing the domain also needs
-Workers Routes Write for this zone. Verify those grants and the Workers
-Free allocation before provisioning. The website plan alone does not
-establish spare Workers capacity. Preview needs Zero Trust and permission
-to manage Access. Until those are available, keep tests local.
+Cloudflare Access credentials were unavailable during the rehearsal. The private Worker has no public route. The bridge accepts loopback traffic on this computer while it runs. Use a trusted workstation and stop it after review. The bridge checks the local origin and preserves the path including `/api/`. Its service binding is fixed to the preview.
 
-## DNS baseline and reversal
+## Prepare and verify a package
 
-The public resolver and both authoritative Cloudflare nameservers returned
-`NXDOMAIN` for `abyss.alivekiwi.com` on 24 December 2026 UTC. No A, AAAA
-or CNAME was published. No Worker Custom Domain or matching Worker route
-was found. Repeat before any change. Stop if the destination has changed.
+Run from a full, clean checkout with [dependencies and Chromium installed](../README.md#set-up). Start with the intended commit on the current branch. Cross-check the printed candidate digest before deployment. For a new candidate, use its recorded digest in place of the launch value below.
 
 ```sh
-dig +short alivekiwi.com NS
-for kind in A AAAA CNAME
-do
-  dig +noall +comments +answer +authority abyss.alivekiwi.com "$kind"
-done
+npm run prepare:release
+build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')
+sha=e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162
+archive="releases/verified/$build/abyss-aglow-$build.tar.gz"
+printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
 ```
 
-1. **AA-139 and AA-140** must clear the [release hold](release.md#open-checks).
-   Build `9eb2e22` has zero accepted layout checks out of 48 because both
-   reports name older builds. AA-118 still needs a passing 1,000-paid-spin
-   run on the reference phone. Retest the final Worker and client together.
-2. **AA-141** attaches `abyss.alivekiwi.com` to the production Worker in
-   Workers & Pages → Settings → Domains & Routes → Add → Custom Domain.
-   Cloudflare creates the [DNS record and certificate](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
-   Use managed [certificate renewal](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/).
-   Check HTTPS, HTTP redirection, health and the maintenance page before
-   allowing play. Keep the root domain, www and mail records unchanged.
-3. **AA-142** opens the approved game. On failure, close access first.
-   Roll back to a compatible Worker version while retaining guest storage.
-   To undo the first connection, detach only this Custom Domain and verify
-   that its DNS entry is gone after caches expire. Restore the recorded
-   absence. A generated certificate can remain after detachment. Check it
-   separately and preserve any certificate used by other hostnames.
+[Preparation](../tools/prepare-release.ts) clones the revision, runs `npm ci`, `npm run check`, `npm run package:release` and `npm run smoke:release`, then verifies the archive. The [deployment command](../tools/deploy.ts) rechecks the snapshot, per-file manifest, Worker and client digests. A SQLite lock serializes deployments from this release directory. Use a single deployment workspace. Running this in separate clones would give each clone its own lock.
+
+To rehearse without a Cloudflare account, run `npm run deploy:release -- local "$build" "$sha"`. Use the local HTTPS listener on `127.0.0.1:19134` and stop it with Ctrl+C. State stays in `releases/verified/local-state/`.
+
+## Try the private Worker
+
+Run `npx wrangler whoami` privately. Use `npx wrangler login` if necessary. Export `CLOUDFLARE_ACCOUNT_ID` and `PREVIEW_URL` in the current shell. The latter is the expected Worker origin, for example `https://abyss-aglow-preview.example.workers.dev` with the account’s subdomain replacing `example`. Keep the same account and origin through promotion. This value identifies requests inside the service binding. No public route needs to resolve it.
+
+```sh
+npm run deploy:release -- preview "$build" "$sha" --dry-run
+npm run deploy:release -- preview "$build" "$sha"
+sh tools/preview/private.sh
+```
+
+In a second terminal in the repository, check the temporary two-day certificate and play one round. Chromium accepts the private certificate only at this exact loopback address. Public runs require a trusted certificate.
+
+```sh
+bridge=https://127.0.0.1:19135
+curl --cacert releases/preview-tls/cert.pem -fsS "$bridge/api/health"
+AA_HOSTED_URL="$bridge" npx playwright test tests/browser/hosted.spec.ts --workers=1 --reporter=list
+```
+
+The bridge returns `{"ok":true}` for health. Expect the page, art and sound to revalidate and the game replies to be private with `no-store`. A preview deployment records its digest and account scope in `releases/verified/preview.json`. A dry run alone cannot approve a package. Keep the preview isolated throughout.
+
+## Connect and open production
+
+After the private playthrough, commit the [build-specific evidence](qa/release.json) and verify a clean checkout. The first two npm commands below only check readiness. The next two deploy the reviewed version behind maintenance, first without the hostname and then with it. They describe this first launch. On a subsequent deployment to the live service keep `AA_CUSTOM_DOMAIN` set and plan the maintenance window.
+
+```sh
+unset AA_OPEN_BUILD AA_CUSTOM_DOMAIN
+npm run check:release -- "$build"
+npm run deploy:release -- production "$build" "$sha" --promote --dry-run
+npm run deploy:release -- production "$build" "$sha" --promote
+export AA_CUSTOM_DOMAIN=abyss.alivekiwi.com
+npm run deploy:release -- production "$build" "$sha" --promote
+```
+
+For first connection, verify that the name still has the expected [DNS baseline](qa/AA-129.md) **before** attaching it. The new subdomain had no record or matching Worker route. Cloudflare now serves A and AAAA answers with a 300-second TTL. Previously cached negative answers can last longer. Leave the apex, www, mail and unrelated records alone. Cloudflare manages the certificate and [renewal](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/).
+
+```sh
+dig +short abyss.alivekiwi.com A
+dig +short abyss.alivekiwi.com AAAA
+curl -sS -D - -o /dev/null http://abyss.alivekiwi.com/
+curl -sS -D - https://abyss.alivekiwi.com/
+curl -fsS https://abyss.alivekiwi.com/api/health
+```
+
+Expect HTTP 308 to the same HTTPS host, a trusted certificate, HTTP 503 for the closed page and a 200 health response. Verify [the deployed settings](qa/AA-141.json), especially the separate save binding. Record the **maintenance version ID** from the deployment privately in `releases/verified/maintenance-version`. A Worker version ID differs from the Git build ID. Keep the same verified bytes through opening.
+
+```sh
+AA_OPEN_BUILD="$build" npm run deploy:release -- production "$build" "$sha" --promote
+AA_HOSTED_URL=https://abyss.alivekiwi.com npx playwright test tests/browser/hosted.spec.ts --workers=1 --reporter=list
+```
+
+Verify the live tag and archive SHA-256, page and API status, practice label, one guest’s History and the second guest’s empty history. The [first launch record](qa/AA-142/launch.json) contains the observed results.
+
+## Monitoring
+
+The [monitor](../tools/monitor.ts) runs from the Linux user account with an authenticated Wrangler session. It reads the HTTPS page, API and certificate, then requests [aggregate analytics](https://developers.cloudflare.com/durable-objects/observability/metrics-and-analytics/) from Cloudflare. It logs durations in milliseconds. It neither starts a player nor spins. The build field is the configured expected version. Compare it with the live deployment tag and SHA-256 message in Workers & Pages before investigating a regression. Use the corrected installer in the main checkout. Set `build=bb034d8` for the launch deployment.
+
+```sh
+node --import tsx tools/monitor.ts production "$build"
+sh tools/monitor/install.sh "$build"
+systemctl --user status abyss-aglow-monitor.timer
+tail -n 1 "releases/monitor/production/$(date -u +%F).jsonl"
+```
+
+Run the installer for each new live build. It creates a five-minute user timer and starts a check. The local owner gets desktop alerts through `notify-send` or a short Zenity dialog. No email or webhook is configured. The user session, working copy, Node installation and Wrangler sign-in must remain available for these checks. The game itself runs independently of this timer. To stop the checks, run `systemctl --user disable --now abyss-aglow-monitor.timer`.
+
+| Signal | When it fires | First check |
+|---|---|---|
+| Page or API | Two consecutive failures for that route | Check DNS and certificate, then request `/` and `/api/health` separately. The page needs the Spin and balance elements. The API must return exactly `{"ok":true}`. Neither may issue a cookie. |
+| Server errors | At least three Worker errors in the last 15 minutes | Compare the affected time and version with Workers analytics. Run a fresh guest smoke check if play is open. |
+| Storage | Account SQLite usage reaches 4,000,000,000 bytes | Check per-namespace figures and cleanup alarms. The estimate sums 24-hour maximum sizes. Preserve current saves. |
+| Telemetry | Two readings with missing storage or error data | Verify account selection, sign-in and whether Cloudflare has produced samples. Unknown usage stays unknown. |
+| TLS | 14 whole days or less remaining | Check coverage and renewal in Cloudflare’s edge certificates view. |
+
+An alert fires once at the threshold. A subsequent good reading clears it. Local daily logs under `releases/monitor/` expire after 14 days. They contain the build, time, routes, status, duration and aggregate readings. They omit player identities, bodies and credentials. Inactive hosted saves [expire after 90–91 days](../src/server/storage/retention.ts) using a Durable Object alarm. Losing the guest cookie can prevent access sooner.
+
+For a private outage drill start the bridge, run `node --import tsx tools/monitor.ts preview "$build"` and then stop only the bridge. Repeat twice to see the outage and once after restart to see recovery. Append `--storage-drill` to the preview command to simulate 4 GB in a separate log without writing that much data.
+
+## Close play or roll back
+
+The launch archive is `bb034d8`. Its last clean release checkout was `fbaf13f`, before the desktop installer fix. If the maintenance version is unavailable, first verify the archive from this checkout. Start in the main repository with the account and preview variables exported. The following command sequence ends with a dry run. It leaves the live site unchanged.
+
+```sh
+export AA_RELEASE_DIR="$PWD/releases/verified"
+checkout=$(mktemp -d)
+git clone --no-hardlinks --no-checkout . "$checkout/review"
+cd "$checkout/review"
+git checkout --detach fbaf13f
+npm ci
+build=bb034d8
+sha=e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162
+export AA_CUSTOM_DOMAIN=abyss.alivekiwi.com
+unset AA_OPEN_BUILD
+npm run deploy:release -- production "$build" "$sha" --promote --dry-run
+```
+
+For an incident, start the following steps in the main repository with the original release directory.
+
+1. Check the Worker name and deployed build. Close play with the saved, schema-compatible maintenance version. This command changes production. Use it during an incident. For later releases keep a compatible maintenance version current.
+
+   ```sh
+   version=$(cat releases/verified/maintenance-version)
+   npx wrangler rollback "$version" --name abyss-aglow --message 'Return to maintenance' --yes
+   curl -sS -D - https://abyss.alivekiwi.com/
+   curl -fsS https://abyss.alivekiwi.com/api/health
+   ```
+
+2. Confirm maintenance 503, startup 503, health 200 and the expected version. If the saved version is unavailable, use the reviewed compatible package with `AA_CUSTOM_DOMAIN=abyss.alivekiwi.com` and `AA_OPEN_BUILD` unset. Verify its preview receipt, release evidence and storage compatibility first.
+3. For a code regression, follow the [Worker rollback procedure](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/). Select the most recent known working version that can read today’s schema and static files. Preserve the Worker name, `SAVES` namespace, migration history and guest key format. Verify health, a fresh game and a returning guest. On the first launch there was no earlier playable release, so maintenance was the fallback.
+4. To withdraw the first connection entirely, detach only `abyss.alivekiwi.com` under Workers & Pages → Settings → Domains & Routes. Recheck the two authoritative nameservers and public caches for the previous absence. Leave shared certificates and other hostnames intact.
+
+## Recover a damaged save
+
+A code rollback keeps recent saves. A restore rewinds the selected guest and may discard later rounds. Use [Cloudflare SQLite point-in-time recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/) for confirmed data damage. The provider retains a rolling 30-day recovery window. This setup has no independent off-provider export.
+
+The [recovery drill](walkthroughs/AA-138.md) used one disposable preview save with a bookmark taken **before** a later spin. An isolated restore recovered the original balance and History. A separate rollback kept a later round. The temporary recovery entry point is excluded from the release. Keep production closed during any data recovery. Confirm the exact guest, the chosen recovery time and the expected loss of newer activity before restoring. Save a current recovery point first. Verify balance, History, pending bonus and retry consistency before reopening.

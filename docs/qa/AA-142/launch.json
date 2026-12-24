@@ -1,0 +1,156 @@
+{
+  "build": "bb034d8",
+  "sha256": "e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162",
+  "workerSha256": "249c92a18cd681f53903db8efb760b1a7748be72cfb9da591cec5e91820bc5d5",
+  "clientSha256": "782323f2059d38430ccf02d96a1230d54300b6610ec226793000d29cd31bf963",
+  "origin": "https://abyss.alivekiwi.com",
+  "deployedUtc": "2026-12-24T23:02:10.2327Z",
+  "trafficPercent": 100,
+  "access": "open",
+  "maintenanceFallbackVerified": true,
+  "isolatedSaveNamespace": true,
+  "publicWorkersDev": false,
+  "previewUrls": false,
+  "checks": {
+    "http": 308,
+    "https": 200,
+    "validCertificate": true,
+    "practice": "Practice · Simulated credits",
+    "health": {
+      "ok": true
+    },
+    "initWithoutOrigin": 403,
+    "recoveryEndpoint": 404,
+    "spinIcon": 200,
+    "apiCache": "private, no-store",
+    "assetCache": "public, max-age=0, must-revalidate"
+  },
+  "browser": {
+    "engine": "Desktop Chromium 159 on Linux, two isolated contexts",
+    "resolution": "The initial Linux DNS answer was cached as NXDOMAIN. Chromium used the public A answer for this hostname with normal TLS validation.",
+    "startedUtc": "2026-12-24T23:02:26Z",
+    "seconds": 17.7,
+    "unit": "simulated USD cents",
+    "first": {
+      "start": 125000,
+      "stake": 100,
+      "prize": 0,
+      "restored": 124900,
+      "rounds": 1,
+      "sameRoundAfterReload": true
+    },
+    "second": {
+      "start": 125000,
+      "final": 125000,
+      "rounds": 0
+    },
+    "resizeCheck": [
+      "540x960",
+      "960x540",
+      "540x960"
+    ],
+    "audio": "Web Audio playback observed after input",
+    "problems": [],
+    "testControls": 0
+  },
+  "mobile": "Skipped",
+  "endurance": "Skipped",
+  "workerSample": {
+    "atUtc": "2026-12-24T23:08:39Z",
+    "period": "UTC day so far",
+    "requests": 107,
+    "errors": 0,
+    "cpuMicroseconds": {
+      "p50": 527,
+      "p99": 3508
+    }
+  },
+  "firstProbe": {
+    "time": "2026-12-24T23:04:16.932Z",
+    "build": "bb034d8",
+    "page": {
+      "route": "/",
+      "status": 200,
+      "ms": 518,
+      "ok": true,
+      "days": 59
+    },
+    "api": {
+      "route": "/api/health",
+      "status": 200,
+      "ms": 451,
+      "ok": true,
+      "days": 59
+    },
+    "reading": {
+      "page": true,
+      "health": true,
+      "days": 59,
+      "sampled": true,
+      "errors": 0
+    },
+    "changes": [],
+    "notices": [],
+    "drill": false
+  },
+  "storage": "Cloudflare initially returned no SQLite storage samples. Actual usage unknown.",
+  "publicFiles": {
+    "checkedUtc": "2026-12-24T23:14:24.628Z",
+    "total": 183,
+    "matchedSha256": 95,
+    "audioSuccessfulHead": 88,
+    "failed": 0
+  },
+  "systemResolver": {
+    "healthPassedUtc": "2026-12-24T23:25:37Z",
+    "ordinaryHttp": 308,
+    "ordinaryHttps": 200,
+    "validCertificate": true,
+    "observedCertificateExpiresUtc": "2027-02-22T20:58:29Z"
+  },
+  "userMonitor": {
+    "enabled": true,
+    "active": true,
+    "periodMinutes": 5,
+    "firstServiceRun": {
+      "time": "2026-12-24T23:27:15.037Z",
+      "build": "bb034d8",
+      "page": {
+        "route": "/",
+        "status": 200,
+        "ms": 1000,
+        "ok": true,
+        "days": 59
+      },
+      "api": {
+        "route": "/api/health",
+        "status": 200,
+        "ms": 969,
+        "ok": true,
+        "days": 59
+      },
+      "reading": {
+        "page": true,
+        "health": true,
+        "days": 59,
+        "sampled": true,
+        "errors": 0
+      },
+      "changes": [
+        "Alert · telemetry"
+      ],
+      "notices": [
+        5
+      ],
+      "drill": false
+    },
+    "scope": "Linux user session only",
+    "delivery": "Local desktop notification and private daily log"
+  },
+  "maintenanceDryRun": {
+    "source": "fbaf13f",
+    "build": "bb034d8",
+    "match": true,
+    "activated": false
+  }
+}
