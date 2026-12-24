@@ -42,6 +42,21 @@ test('all 48 layout verdicts and the four checks pass on the same candidate', ()
   expect(checkRelease(candidate, layouts, records)).toEqual({ passed: 48, problems: [] })
 })
 
+// Created by AA-139.
+test('a release owner can skip only this build’s endurance run without reporting a pass', () => {
+  const soak = {
+    build: candidate, verdict: 'Skipped', summary: 'Long-session performance unverified.',
+    waiver: 'Release owner skipped the 1,000-spin test for ' + candidate,
+  }
+  // Callback created by AA-139.
+  const check = (entry: unknown) => checkRelease(candidate, layouts, { ...records, soak: entry })
+  expect(check(soak)).toEqual({ passed: 48, problems: [], skipped: 'soak' })
+  for (const change of [{ build: 'deadbee' }, { waiver: '' }, { summary: '' }, { heapPassed: true }, { paidSpins: 1000 }]) {
+    expect(check({ ...soak, ...change }).problems.length).toBeGreaterThan(0)
+  }
+  expect(checkRelease(candidate, layouts, { ...records, recovery: soak }).problems).toContain('recovery: Skipped')
+})
+
 // Created by AA-125.
 test('an empty portrait verdict names just the missing case despite the headline', () => {
   const portrait = layouts.portrait.replace(trigger, '| `base_trigger_3` |  |')

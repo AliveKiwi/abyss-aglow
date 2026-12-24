@@ -100,21 +100,30 @@ function checkEvidence(name: typeof checks[number], record: unknown, candidate: 
   return problems
 }
 
-/** Created by AA-125. */
+/** Created by AA-139. */
+function skippedSoak(record: unknown, candidate: string) {
+  if (!isRecord(record) || record.verdict !== 'Skipped' || record.build !== candidate) return false
+  return Object.keys(record).length === 4 && typeof record.summary === 'string' && !!record.summary.trim()
+    && record.waiver === 'Release owner skipped the 1,000-spin test for ' + candidate
+}
+
+/** Created by AA-125. Modified by AA-139. */
 export function checkRelease(candidate: string, layouts: Partial<Record<Layout, string>>, records: unknown) {
   let passed = 0
   const problems: string[] = []
   if (!candidate.trim()) return { passed, problems: ['missing candidate build'] }
   if (ids.size !== 24 || qa.scenarios.length !== 24) problems.push('qa-forcing.json: expected 24 distinct IDs')
   for (const layout of orientations) passed += checkLayout(layout, layouts[layout], candidate, problems)
+  const skip = isRecord(records) && skippedSoak(records.soak, candidate)
   if (isRecord(records)) {
     for (const name of checks) {
+      if (name === 'soak' && skip) continue
       for (const issue of checkEvidence(name, records[name], candidate)) problems.push(`${name}: ${issue}`)
     }
   } else {
     problems.push(records === invalidJSON ? 'release.json: invalid JSON' : 'release.json: expected an object')
   }
-  return { passed, problems }
+  return skip ? { passed, problems, skipped: 'soak' } : { passed, problems }
 }
 
 /** Created by AA-125. */
@@ -144,10 +153,11 @@ if (import.meta.main) {
     console.error('Usage: npm run check:release -- <build-id>')
     process.exitCode = 1
   } else {
-    const { passed, problems } = checkReleaseFiles(candidate)
+    const { passed, problems, skipped } = checkReleaseFiles(candidate)
     console.log(`${candidate}: ${passed}/48 passing layout verdicts`)
     for (const problem of problems) console.error(problem)
     if (problems.length) process.exitCode = 1
+    else if (skipped) console.log('Recovery, paytable and simulation passed. Endurance skipped by release owner. Mobile performance unverified.')
     else console.log('All release evidence passed.')
   }
 }
