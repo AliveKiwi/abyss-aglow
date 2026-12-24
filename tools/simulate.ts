@@ -36,10 +36,14 @@ export function seededDraw(seed: number): IntegerDraw {
   }
 }
 
-/** One stake per paid spin. Returns and event rates are unrounded ratios. Created by AA-121. */
-export function simulate(rounds: number, draw: IntegerDraw) {
+/**
+ * One stake per paid spin. Returns and event rates are unrounded ratios.
+ * Created by AA-121. Modified by AA-122.
+ */
+export function simulate(rounds: number, draw: IntegerDraw, onProgress?: (completed: number) => void) {
   if (!Number.isSafeInteger(rounds) || rounds <= 0) throw new RangeError('Expected a positive whole round count')
 
+  const interval = Math.ceil(rounds / 10)
   let baseLineCredits = 0
   let baseScatterCredits = 0
   let freeSpinCredits = 0
@@ -48,6 +52,8 @@ export function simulate(rounds: number, draw: IntegerDraw) {
   let triggers = 0
 
   for (let i = 0; i < rounds; i++) {
+    // The previous round, including any retriggers, is complete before the next draw.
+    if (i > 0 && i % interval === 0) onProgress?.(i)
     const paid = resolvePaidSpin(drawStops(base, draw), base)
     const scatter = paid.scatter?.pay ?? 0
     baseLineCredits += paid.win - scatter
@@ -64,6 +70,7 @@ export function simulate(rounds: number, draw: IntegerDraw) {
       state = next
     }
   }
+  onProgress?.(rounds)
 
   const stakeCredits = rounds * gameData.bet.lines
   const totalWinCredits = baseLineCredits + baseScatterCredits + freeSpinCredits

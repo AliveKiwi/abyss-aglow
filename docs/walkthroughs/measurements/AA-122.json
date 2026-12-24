@@ -1,0 +1,61 @@
+{
+  "seed": 20261219,
+  "mathVersion": "1.0.0",
+  "report": {
+    "rounds": 100000000,
+    "stakeCredits": 2000000000,
+    "freeSpinsPlayed": 7896215,
+    "baseLineCredits": 1235442945,
+    "baseScatterCredits": 34535000,
+    "freeSpinCredits": 651689140,
+    "totalWinCredits": 1921667085,
+    "hits": 30231463,
+    "triggers": 715967,
+    "baseLineRtp": 0.6177214725,
+    "baseScatterRtp": 0.0172675,
+    "freeSpinRtp": 0.32584457,
+    "rtp": 0.9608335425,
+    "hitRate": 0.30231463,
+    "triggerRate": 0.00715967
+  },
+  "check": {
+    "requiredRounds": 100000000,
+    "samplePassed": true,
+    "minRtp": 0.9592,
+    "maxRtp": 0.962,
+    "returnPassed": true,
+    "percentages": {
+      "rtp": {
+        "actual": 96.08335425,
+        "target": 96.06,
+        "difference": 0.02335425
+      },
+      "baseLineRtp": {
+        "actual": 61.77214725,
+        "target": 61.77,
+        "difference": 0.00214725
+      },
+      "baseScatterRtp": {
+        "actual": 1.72675,
+        "target": 1.73,
+        "difference": -0.00325
+      },
+      "freeSpinRtp": {
+        "actual": 32.584457,
+        "target": 32.57,
+        "difference": 0.014457
+      },
+      "hitRate": {
+        "actual": 30.231463,
+        "target": 30.23,
+        "difference": 0.001463
+      }
+    },
+    "roundsPerTrigger": {
+      "actual": 139.67124183,
+      "target": 139.7,
+      "difference": -0.02875817
+    },
+    "review": []
+  }
+}

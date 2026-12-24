@@ -8,6 +8,7 @@
     "e2e": "vite build && playwright test",
     "build": "tsc --noEmit && vite build",
     "server": "tsx src/server/main.ts",
+    "simulate": "node --import tsx tools/check-simulation.ts",
     "check": "node --test tests/boot.test.mjs && npm test && npm run build"
   },
   "devDependencies": {

@@ -73,6 +73,21 @@ It stops at the first failed step. The HTTP tests use temporary loopback
 ports. Storage tests use isolated databases in memory or in temporary
 folders. Both development servers can stay stopped.
 
+## Check the return over 100 million rounds
+
+Run `npm run simulate` separately from `npm run check`. It uses the game
+rules with seed `20261219` and finishes every bonus before counting the
+next paid round. No server or browser is needed. Allow several minutes.
+To save only the JSON report, run `npm run --silent simulate > simulation.json`.
+Progress goes to the terminal every 10 million complete rounds.
+
+The command exits with an error if the count differs from 100,000,000 or
+the unrounded return falls outside 95.92%–96.20%. The report shows each
+return and the hit rate in percent, with differences in percentage points.
+Trigger spacing is measured in paid rounds. The `review` list highlights
+individual differences to investigate. See the [worked example and recorded
+run](docs/walkthroughs/AA-122.md) for the comparisons and review thresholds.
+
 ## Play known spins in Chromium
 
 After `npm ci`, install the browser for the project's version of Playwright.

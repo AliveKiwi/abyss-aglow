@@ -81,3 +81,16 @@ test.each([0, -1, 1.5])('rejects %s rounds before calculating rates', rounds => 
   // Callback created by AA-121.
   expect(() => simulate(rounds, seededDraw(121))).toThrow(RangeError)
 })
+
+// Created by AA-122.
+test('progress waits for the last free spin and includes a loss', () => {
+  const { baseStops: trigger, freeSpinStops } = vectors.rounds[0]
+  const stops = [...trigger, ...freeSpinStops.flat(), ...baseStops('base_no_win')]
+  const progress: number[][] = []
+  let drawn = 0
+  // Callback created by AA-122.
+  const draw = () => stops[drawn++]
+  // Callback created by AA-122.
+  simulate(2, draw, completed => progress.push([completed, drawn]))
+  expect(progress).toEqual([[1, 55], [2, 60]])
+})
