@@ -8,8 +8,8 @@ function guestKey(token: string) {
   return 'guest:' + createHash('sha256').update(token).digest('hex')
 }
 
-/** A browser may return an issued token but cannot choose a new one. Created by AA-130. */
-function findGuest(sessions: SessionStore, cookies: string) {
+/** A browser may return an issued token but cannot choose a new one. Created by AA-130. Modified by AA-132. */
+export function findGuest(sessions: SessionStore, cookies = '') {
   // Callback created by AA-130.
   const matches = cookies.split(/;\s*/).filter(pair => pair.startsWith(prefix))
   if (matches.length !== 1) return
@@ -25,11 +25,8 @@ export function ownsSession(body: unknown, sessions: SessionStore, cookies = '')
   return guest !== undefined && guest.sessionId === body.sessionId
 }
 
-/** Created by AA-130. */
-export function openGuest(sessions: SessionStore, cookies = '') {
-  const session = findGuest(sessions, cookies)
-  if (session) return { session }
-
+/** Created by AA-130. Modified by AA-132. */
+export function createGuest(sessions: SessionStore) {
   const token = randomBytes(32).toString('hex')
   return {
     session: sessions.open(guestKey(token)),

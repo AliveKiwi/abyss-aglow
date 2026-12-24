@@ -1,7 +1,7 @@
 import type { InitReply, InitRequest } from '../../protocol/init'
 import { getPublicConfig } from '../session/config'
 import type { SessionSnapshot, SessionStore } from '../session/open'
-import { openGuest } from './guest'
+import { createGuest, findGuest } from './guest'
 import { hasText } from './has-text'
 
 /** Created by AA-009. Modified by AA-130. */
@@ -19,12 +19,16 @@ export function init(body: unknown, sessions: SessionStore): InitReply | null {
   return initReply(sessions.open(body.sessionToken), config)
 }
 
-/** Created by AA-130. */
-export function hostedInit(body: unknown, sessions: SessionStore, cookies?: string) {
+/** Created by AA-130. Modified by AA-132. */
+export function hostedInit(body: unknown, sessions: SessionStore, cookies: string | undefined, guestWait: () => number) {
   const config = getPublicConfig()
   if (!isInitRequest(body, config.math.id)) return null
 
-  const { session, setCookie } = openGuest(sessions, cookies)
+  const existing = findGuest(sessions, cookies)
+  if (existing) return { reply: initReply(existing, config) }
+  const retryAfter = guestWait()
+  if (retryAfter) return { retryAfter }
+  const { session, setCookie } = createGuest(sessions)
   return { reply: initReply(session, config), setCookie }
 }
 

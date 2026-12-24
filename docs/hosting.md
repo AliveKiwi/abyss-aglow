@@ -67,8 +67,44 @@ npm test -- tests/acceptance/hosted-session.test.ts tests/acceptance/hosted-owne
 npm run e2e -- tests/browser/hosted-session.spec.ts --workers=1
 ```
 
-Keep this test server private. Traffic limits, cache settings and the
-Worker's Durable Object storage adapter are still pending.
+### Limit hosted traffic
+
+[AA-132](walkthroughs/AA-132.md) adds these initial settings for hosted
+mode in [limits.ts](../src/server/http/limits.ts). The local practice
+launcher keeps its previous behaviour.
+
+| Check | Setting and effect |
+|---|---|
+| Game POSTs | 30 per address in 10 seconds, including startup, history and retries. The health check uses neither allowance. |
+| New guest saves | Up to five attempts per address in 60 seconds. A recognized cookie resumes a save without using a new-guest slot. |
+| JSON body | 4,096 bytes. Check the declared length and count incoming bytes before parsing. Excess data gets HTTP 413. |
+| [Node listener](https://nodejs.org/api/http.html#serverrequesttimeout) | Five seconds for headers and ten for the full request. Node checks for overdue requests every second. |
+| API replies | `Cache-Control: private, no-store`, including errors. Keep cookies, request bodies, session IDs and visitor addresses out of logs. |
+
+Each window begins on the first counted request. A full window returns
+[HTTP 429](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429)
+with `Retry-After` rounded up to whole seconds. Each counter table holds up to
+4,096 addresses and drops expired entries when next used. At capacity, new
+addresses wait for the oldest slot to expire. Hosts sharing one public IP
+share the allowance. The [round client](../src/client/session/retry.ts)
+accepts waits of 1–10 seconds for paid spins, free spins and acknowledgements.
+It preserves the original request ID and allows at most three retries.
+
+The Node listener uses the socket address and ignores forwarding headers.
+At the Worker boundary pass the original incoming request to `clientAddress`.
+It accepts one valid [CF-Connecting-IP](https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip)
+with Cloudflare request metadata. Worker subrequests and missing or invalid
+metadata use a shared fallback. Never derive the address from the JSON body.
+
+Keep this test server private. The counters live in one running instance and
+reset on restart. They cannot enforce an account-wide quota across Workers.
+Check traffic and storage use in private preview before public deployment.
+The Durable Object storage adapter is still pending.
+
+```sh
+npm test -- src/server/http/limits.test.ts src/client/session/retry.test.ts
+npm run e2e -- tests/browser/hosted-session.spec.ts --workers=1
+```
 
 ## How the hosting cards apply
 

@@ -11,6 +11,28 @@ beforeEach(() => { vi.useFakeTimers() })
 // Callback created by AA-101.
 afterEach(() => { vi.useRealTimers() })
 
+// Created by AA-132.
+test('a busy server delays the same spin by the requested whole seconds', async () => {
+  const payload = { sessionId: 'guest', requestId: 'paid', lineBet: 5 }
+  const saved = { ...exampleSpin('base_no_win'), requestId: payload.requestId }
+  const busy = new Response(null, { status: 429, headers: { 'Retry-After': '10' } })
+  const request = vi.fn<typeof fetch>().mockResolvedValueOnce(busy).mockResolvedValueOnce(Response.json(saved))
+  const delay = vi.fn().mockResolvedValue(undefined)
+  expect(await postRound(request, '/api/spin', payload, delay)).toEqual(saved)
+  expect(delay.mock.calls).toEqual([[10_000]])
+  expect(request).toHaveBeenCalledTimes(2)
+  for (const [, init] of request.mock.calls) expect(init?.body).toBe(JSON.stringify(payload))
+})
+
+// Created by AA-132.
+test.each(['', '0', '-1', '1.5', '11', 'later'])('a 429 with invalid spin delay "%s" stops safely', async value => {
+  const response = new Response(null, { status: 429, headers: { 'Retry-After': value } })
+  const request = vi.fn<typeof fetch>().mockResolvedValue(response)
+  const payload = { sessionId: 'guest', requestId: 'paid', lineBet: 5 }
+  await expect(postRound(request, '/api/spin', payload, vi.fn())).rejects.toThrow()
+  expect(request).toHaveBeenCalledTimes(1)
+})
+
 // Created by AA-101.
 test('losing the reply after a paid spin is saved costs one stake and shows the saved window once', async () => {
   const { request, bodies, session, writes, draw } = dropFirstReply()

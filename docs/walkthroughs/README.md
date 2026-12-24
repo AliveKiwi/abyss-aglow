@@ -29,6 +29,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Where can the game run while the developer’s computer is off? | [129 · Hosting on Cloudflare Free](AA-129.md) |
 | How does a reload find my unfinished bonus when everyone sends the same practice label? | [130 · Private practice balances](AA-130.md) |
 | Can another browser spend my credits or read the result of a lost spin? | [131 · Check who owns each request](AA-131.md) |
+| When the server is busy, how can the game retry a spin without charging twice? | [132 · Traffic limits and retries](AA-132.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -333,6 +334,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-129 | [Choose a host for abyss.alivekiwi.com](AA-129.md) | The page loaded from static files but could not open a session. A local Cloudflare Worker trial kept $1,249.50 and one saved reply through a restart and retry. [Hosting plan](../hosting.md) |
 | AA-130 | [Give each visitor a private practice balance](AA-130.md) | One browser resumed Deep Dive with $1,249.00 and 10 free spins. A second browser started at $1,250.00. Clearing the first cookie opened a fresh session. |
 | AA-131 | [Keep spins and history tied to their owner](AA-131.md) | A second guest could spend the first guest's $1. Checking ownership before any saved reply kept the ten free spins private and let the owner retry for one charge. |
+| AA-132 | [Limit traffic to the public game API](AA-132.md) | Request 31 had to wait. The browser previewed $1,249.00 while the server held $1,250.00. Retrying the same spin cost $1 once and the bonus finished at $1,251.00. |
 
 ## Find a card in Git
 

@@ -7,6 +7,7 @@ import { freeSpin } from './free-spin'
 import { ownsSession } from './guest'
 import { history } from './history'
 import { hostedInit, init } from './init'
+import { clientAddress, createTrafficLimits, hostedTimeouts, readHostedBody } from './limits'
 import { spin } from './spin'
 import { serverError, sessionExpired } from './spin-request'
 
@@ -18,12 +19,17 @@ function sendJson(response: ServerResponse, body: unknown) {
 
 type SessionMode = 'local' | 'hosted'
 
+/** Created by AA-132. */
+function busy(response: ServerResponse, seconds: number) {
+  response.writeHead(429, { 'Retry-After': seconds, Connection: 'close' }).end()
+}
+
 /** Created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-130. */
 export function createGameServer(sessions = createSessionStore(), draw?: IntegerDraw, mode: SessionMode = 'local') {
   return createHttpServer(sessions, { '/spin': spin, '/freespin': freeSpin }, draw, mode)
 }
 
-/** Created by AA-029. Modified by AA-040, AA-042, AA-043, AA-099, AA-130, AA-131. */
+/** Created by AA-029. Modified by AA-040, AA-042, AA-043, AA-099, AA-130, AA-131, AA-132. */
 export function createHttpServer(
   sessions: SessionStore,
   handlers: { '/spin': typeof spin, '/freespin': typeof freeSpin },
@@ -33,8 +39,10 @@ export function createHttpServer(
   const routes: Record<string, typeof init | typeof spin | typeof history> = {
     '/init': init, '/ack': ack, '/history': history, ...handlers,
   }
-  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-043, AA-130, AA-131.
-  return createServer(async (request, response) => {
+  const limits = mode === 'hosted' ? createTrafficLimits() : null
+  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-043, AA-130, AA-131, AA-132.
+  return createServer(limits ? hostedTimeouts : {}, async (request, response) => {
+    if (limits) response.setHeader('Cache-Control', 'private, no-store')
     if (request.method === 'GET' && request.url === '/health') {
       return sendJson(response, { ok: true })
     }
@@ -43,19 +51,35 @@ export function createHttpServer(
     if (request.method === 'POST' && path && Object.hasOwn(routes, path)) {
       const { host, origin, cookie } = request.headers
       // This Node listener serves HTTP. The local preview preserves the browser-facing Host.
-      if (mode === 'hosted' && (!host || origin !== `http://${host}`)) {
+      if (limits && (!host || origin !== `http://${host}`)) {
         response.writeHead(403).end()
         return
       }
-      // Callback created by AA-009.
-      const body = await json(request).catch(() => null)
+      const address = clientAddress(request)
+      let body: unknown
+      if (limits) {
+        const retryAfter = limits.request(address)
+        if (retryAfter) return busy(response, retryAfter)
+        const stream = request.iterator({ destroyOnReturn: false })
+        const read = await readHostedBody(stream, request.headers['content-length'])
+        if (read.status) {
+          response.writeHead(read.status, { Connection: 'close' }).end()
+          return
+        }
+        body = read.body
+      } else {
+        // Callback created by AA-009.
+        body = await json(request).catch(() => null)
+      }
       let reply
       try {
-        if (mode === 'hosted' && path === '/init') {
-          const opened = hostedInit(body, sessions, cookie)
+        if (limits && path === '/init') {
+          // Callback created by AA-132.
+          const opened = hostedInit(body, sessions, cookie, () => limits.guest(address))
+          if (opened?.retryAfter) return busy(response, opened.retryAfter)
           if (opened?.setCookie) response.setHeader('Set-Cookie', opened.setCookie)
           reply = opened?.reply
-        } else if (mode === 'hosted' && !ownsSession(body, sessions, cookie)) {
+        } else if (limits && !ownsSession(body, sessions, cookie)) {
           // Check before any route can read history or return a saved reply.
           reply = sessionExpired
         } else {
