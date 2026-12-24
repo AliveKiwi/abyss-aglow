@@ -41,7 +41,23 @@ return the saved reply. Keep the object identity and its storage binding
 stable across releases. An empty database silently starts a new balance.
 
 See the [local proof](qa/AA-129.md) for a simulated 50¢ win, a restart
-and a retry. The trial tests one request. The hosted API is still to come.
+and a retry. The trial tests one request.
+
+### Test private startup locally
+
+[AA-130](walkthroughs/AA-130.md) adds an explicit `hosted` mode to
+`createGameServer(store, draw, 'hosted')`. Each browser gets a guest cookie
+on its first successful `/api/init`. Clearing the cookie starts a fresh guest.
+Keep the local demo on the default mode and its own store.
+
+```sh
+npm test -- tests/acceptance/hosted-session.test.ts
+npm run e2e -- tests/browser/hosted-session.spec.ts --workers=1
+```
+
+Keep this test server private. Only startup checks the cookie so far.
+AA-131 will verify ownership on spins, acknowledgements and history.
+The Worker still needs its Durable Object storage adapter.
 
 ## How the hosting cards apply
 

@@ -5,7 +5,7 @@ import { createSessionStore, type SessionStore } from '../session/open'
 import { ack } from './ack'
 import { freeSpin } from './free-spin'
 import { history } from './history'
-import { init } from './init'
+import { hostedInit, init } from './init'
 import { spin } from './spin'
 import { serverError } from './spin-request'
 
@@ -15,21 +15,24 @@ function sendJson(response: ServerResponse, body: unknown) {
   response.end(JSON.stringify(body))
 }
 
-/** Created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040. */
-export function createGameServer(sessions = createSessionStore(), draw?: IntegerDraw) {
-  return createHttpServer(sessions, { '/spin': spin, '/freespin': freeSpin }, draw)
+type SessionMode = 'local' | 'hosted'
+
+/** Created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-130. */
+export function createGameServer(sessions = createSessionStore(), draw?: IntegerDraw, mode: SessionMode = 'local') {
+  return createHttpServer(sessions, { '/spin': spin, '/freespin': freeSpin }, draw, mode)
 }
 
-/** Created by AA-029. Modified by AA-040, AA-042, AA-043, AA-099. */
+/** Created by AA-029. Modified by AA-040, AA-042, AA-043, AA-099, AA-130. */
 export function createHttpServer(
   sessions: SessionStore,
   handlers: { '/spin': typeof spin, '/freespin': typeof freeSpin },
   draw?: IntegerDraw,
+  mode: SessionMode = 'local',
 ) {
   const routes: Record<string, typeof init | typeof spin | typeof history> = {
     '/init': init, '/ack': ack, '/history': history, ...handlers,
   }
-  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-043.
+  // Callback created by AA-009. Modified by AA-027, AA-028, AA-029, AA-040, AA-043, AA-130.
   return createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       return sendJson(response, { ok: true })
@@ -41,7 +44,13 @@ export function createHttpServer(
       const body = await json(request).catch(() => null)
       let reply
       try {
-        reply = await routes[path](body, sessions, draw)
+        if (mode === 'hosted' && path === '/init') {
+          const opened = hostedInit(body, sessions, request.headers.cookie)
+          if (opened?.setCookie) response.setHeader('Set-Cookie', opened.setCookie)
+          reply = opened?.reply
+        } else {
+          reply = await routes[path](body, sessions, draw)
+        }
       } catch {
         // Opening a session can fail before a request has a session ID.
         return sendJson(response, serverError)

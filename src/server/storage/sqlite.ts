@@ -4,7 +4,7 @@ import { newSession, type Session, type SessionStore } from '../session/open'
 import { readHistory } from './round-log'
 import { createRequestStorage } from './transaction'
 
-/** Created by AA-043. Modified by AA-044, AA-045, AA-099. */
+/** Created by AA-043. Modified by AA-044, AA-045, AA-099, AA-130. */
 export function createSqliteSessionStore(db: DatabaseSync, createId: () => string = randomUUID) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS sessions (
@@ -54,17 +54,24 @@ export function createSqliteSessionStore(db: DatabaseSync, createId: () => strin
     return session
   }
 
+  /** Created by AA-130. */
+  function findByToken(token: string) {
+    const row = byToken.get(token)
+    return row && findById(String(row.sessionId))
+  }
+
   return {
-    /** Created by AA-043. */
+    /** Created by AA-043. Modified by AA-130. */
     open(token) {
-      const row = byToken.get(token)
-      if (row) return findById(String(row.sessionId))!
+      const existing = findByToken(token)
+      if (existing) return existing
 
       const session = newSession(createId())
       insert.run(token, session.sessionId, session.balance)
       active.set(session.sessionId, session)
       return session
     },
+    findByToken,
     findById,
     requests: createRequestStorage(db),
     /** Created by AA-099. */

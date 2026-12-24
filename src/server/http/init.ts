@@ -1,23 +1,38 @@
 import type { InitReply, InitRequest } from '../../protocol/init'
 import { getPublicConfig } from '../session/config'
-import type { SessionStore } from '../session/open'
+import type { SessionSnapshot, SessionStore } from '../session/open'
+import { openGuest } from './guest'
 import { hasText } from './has-text'
 
-/** Created by AA-009. */
-function isInitRequest(body: unknown, gameId: string): body is InitRequest {
+/** Created by AA-009. Modified by AA-130. */
+function isInitRequest(body: unknown, gameId: string): body is Pick<InitRequest, 'gameId' | 'clientVersion'> {
   if (typeof body !== 'object' || body === null) return false
   return 'gameId' in body && body.gameId === gameId
-    && 'sessionToken' in body && hasText(body.sessionToken)
     && 'clientVersion' in body && hasText(body.clientVersion)
 }
 
-/** Created by AA-009. Modified by AA-026. */
+/** Created by AA-009. Modified by AA-026, AA-130. */
 export function init(body: unknown, sessions: SessionStore): InitReply | null {
-  const { bet, math } = getPublicConfig()
-  if (!isInitRequest(body, math.id)) return null
+  const config = getPublicConfig()
+  if (!isInitRequest(body, config.math.id)) return null
+  if (!('sessionToken' in body) || !hasText(body.sessionToken)) return null
+  return initReply(sessions.open(body.sessionToken), config)
+}
 
-  const { sessionId, balance, round } = sessions.open(body.sessionToken)
+/** Created by AA-130. */
+export function hostedInit(body: unknown, sessions: SessionStore, cookies?: string) {
+  const config = getPublicConfig()
+  if (!isInitRequest(body, config.math.id)) return null
 
+  const { session, setCookie } = openGuest(sessions, cookies)
+  return { reply: initReply(session, config), setCookie }
+}
+
+/** Created by AA-009. Modified by AA-026, AA-130. */
+function initReply(
+  { sessionId, balance, round }: SessionSnapshot,
+  { bet, math }: ReturnType<typeof getPublicConfig>,
+): InitReply {
   return {
     sessionId,
     currency: { code: 'USD', symbol: '$', minorUnits: 2, symbolBefore: true },

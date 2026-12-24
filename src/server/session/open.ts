@@ -20,6 +20,7 @@ export type RequestStorage = {
 
 export type SessionStore = {
   open(sessionToken: string): Session
+  findByToken(sessionToken: string): Session | undefined
   findById(sessionId: string): Session | undefined
   requests?: RequestStorage
   history?(sessionId: string, roundId?: string): HistoryResult
@@ -30,7 +31,7 @@ export function newSession(sessionId: string): Session {
   return { sessionId, balance: 125_000, round: null, replies: new Map() }
 }
 
-/** Created by AA-008. Modified by AA-027, AA-028, AA-043. */
+/** Created by AA-008. Modified by AA-027, AA-028, AA-043, AA-130. */
 export function createSessionStore(createId: () => string = randomUUID): SessionStore {
   const byToken = new Map<string, Session>()
   const byId = new Map<string, Session>()
@@ -45,6 +46,10 @@ export function createSessionStore(createId: () => string = randomUUID): Session
       byToken.set(sessionToken, session)
       byId.set(session.sessionId, session)
       return session
+    },
+    /** Created by AA-130. */
+    findByToken(sessionToken: string) {
+      return byToken.get(sessionToken)
     },
     /** Created by AA-027. */
     findById(sessionId: string) {

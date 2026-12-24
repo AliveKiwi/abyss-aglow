@@ -27,6 +27,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | Does tapping Stop change the prize or charge another stake? | [127 · Play the candidate for 20 minutes](AA-127.md) |
 | Can a new reviewer play a round and tell what still blocks release? | [128 · Hand off the practice game](AA-128.md) |
 | Where can the game run while the developer’s computer is off? | [129 · Hosting on Cloudflare Free](AA-129.md) |
+| How does a reload find my unfinished bonus when everyone sends the same practice label? | [130 · Private practice balances](AA-130.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
 
@@ -329,6 +330,7 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | Card | Walkthrough | What the review revealed |
 |---|---|---|
 | AA-129 | [Choose a host for abyss.alivekiwi.com](AA-129.md) | The page loaded from static files but could not open a session. A local Cloudflare Worker trial kept $1,249.50 and one saved reply through a restart and retry. [Hosting plan](../hosting.md) |
+| AA-130 | [Give each visitor a private practice balance](AA-130.md) | One browser resumed Deep Dive with $1,249.00 and 10 free spins. A second browser started at $1,250.00. Clearing the first cookie opened a fresh session. |
 
 ## Find a card in Git
 
