@@ -1,6 +1,7 @@
 {
   "note": "All player-facing text for Abyss Aglow, English. Nothing in the UI art has text baked in except the painted lettering (logo, WILD, SCATTER, BIG/MEGA/EPIC WIN, DEEP DIVE FREE SPINS), which is English-only in this release. {placeholders} are filled in by the game. Amounts are always formatted by the currency formatter, never concatenated by hand.",
   "ui": {
+    "practice": "Practice · Simulated credits",
     "balance": "BALANCE",
     "totalBet": "TOTAL BET",
     "decreaseBet": "Decrease bet",

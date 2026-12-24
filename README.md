@@ -130,6 +130,37 @@ To repeat the recovery and paytable checks in Chromium, run
 The release command names outstanding issues and exits with status 1 until
 all 48 verdicts and all four supporting checks pass on the candidate.
 
+## Package the practice game
+
+Use Node.js 26, npm, Git and GNU tar. After `npm ci`, run these commands
+from the repository root.
+
+```sh
+npm run package:release
+npm run browser:install
+npm run smoke:release
+```
+
+The [packager](tools/package-release.ts) exports the same Git revision
+used by the release check and runs `npm ci` in a temporary copy. Local
+edits, saves and previous builds stay out of the archive. Find the result
+in `releases/abyss-aglow-<build>.tar.gz`. Keep the archive out of Git.
+Packaging a candidate for review leaves the release decision to
+[`check:release`](docs/walkthroughs/AA-125.md).
+
+Extract the archive in a writable folder. With Node.js 26 installed, open
+a terminal in the extracted folder and run `node start.mjs --check`, then
+`node start.mjs`. Open the printed address, usually <http://127.0.0.1:3000>.
+Use one tab at a time. The game uses simulated credits and keeps the
+session under `saves/` in that folder. Press Ctrl+C to stop the server.
+The included README explains how to connect a phone over USB.
+
+The [smoke test](docs/walkthroughs/AA-126.md) launches fresh copies for
+desktop Chromium and Pixel 5 touch emulation. To include a physical Android
+phone, put `adb` on your PATH, connect one authorized USB device with
+Chrome open and run `AA_ANDROID=1 npm run smoke:release`. To check a
+specific archive, set `AA_PACKAGE` to its path.
+
 ## Check the return over 100 million rounds
 
 Run `npm run simulate` separately from `npm run check`. It uses the game

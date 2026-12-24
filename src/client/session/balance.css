@@ -12,6 +12,31 @@ body {
   font: 500 1.125rem/1.5 system-ui, sans-serif;
 }
 
+#practice {
+  position: fixed;
+  top: calc(var(--safe-top) + 6px);
+  left: calc(var(--safe-left) + 8px);
+  max-width: 28vw;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #021428db;
+  color: #d3f8ff;
+  font-size: clamp(11px, 1.4vw, 14px);
+  font-weight: 600;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  #practice {
+    box-sizing: border-box;
+    max-width: 22vw;
+    padding-inline: 4px;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
 #game {
   display: grid;
   isolation: isolate;
