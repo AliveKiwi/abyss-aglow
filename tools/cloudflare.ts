@@ -1,9 +1,23 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Delivery } from './deploy'
 
 const publicOrigin = 'https://abyss.alivekiwi.com'
+
+/** Generate only runtime settings inside the temporary extraction. Created by AA-138. */
+export function liveSettings(root: string, build: string, env: NodeJS.ProcessEnv) {
+  const config = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8'))
+  if (env.AA_OPEN_BUILD && env.AA_OPEN_BUILD !== build) throw Error('Wrong launch build')
+  const open = env.AA_OPEN_BUILD === build
+  if (!open) config.assets.run_worker_first = true
+  if (env.AA_CUSTOM_DOMAIN === 'abyss.alivekiwi.com') {
+    config.routes = [{ pattern: 'abyss.alivekiwi.com', custom_domain: true }]
+  }
+  writeFileSync(join(root, 'production.jsonc'), JSON.stringify(config), { flag: 'wx' })
+  return open ? 'open' : 'maintenance'
+}
 
 /** Created by AA-134. */
 export function wranglerArgs(target: Delivery['target'], dir: string, dryRun: boolean, env: NodeJS.ProcessEnv) {
@@ -29,14 +43,19 @@ export function wranglerArgs(target: Delivery['target'], dir: string, dryRun: bo
   ]
 }
 
-/** Wrangler receives only verified files. The package never chooses a hostname or deployment command. Created by AA-134. */
+/** Wrangler receives only verified files. The package never chooses a hostname or deployment command. Created by AA-134. Modified by AA-138. */
 export function cloudflare(dir: string) {
   const scope = createHash('sha256').update(JSON.stringify([
     process.env.CLOUDFLARE_ACCOUNT_ID, process.env.PREVIEW_URL,
   ])).digest('hex')
-  /** Created by AA-134. */
+  /** Created by AA-134. Modified by AA-138. */
   function run({ root, candidate, target }: Delivery, dryRun: boolean) {
     const args = wranglerArgs(target, dir, dryRun, process.env)
+    if (target === 'production') {
+      const access = liveSettings(root, candidate.build, process.env)
+      args[args.indexOf('--config') + 1] = 'production.jsonc'
+      args.push('--var', 'AA_ACCESS:' + access)
+    }
     if (target !== 'local') args.push('--tag', candidate.build, '--message', 'Archive SHA-256 ' + candidate.sha256)
     console.log('Verified ' + JSON.stringify(candidate))
     if (target !== 'local') return execFileSync('wrangler', args, { cwd: root, stdio: 'inherit' })

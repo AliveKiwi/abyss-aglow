@@ -146,11 +146,11 @@ test('hosted startup requires a private socket, an HTTPS origin and separate wri
   expect(existsSync(join(root, 'saves'))).toBe(false)
 }, 15_000)
 
-/** Run the actual packaged entry point in workerd with persistent test storage. Created by AA-133. */
+/** Run the actual packaged entry point in workerd with persistent test storage. Created by AA-133. Modified by AA-138. */
 function localWorker(root: string, data: string, expectedOrigin = site) {
   const config = JSON.parse(readFileSync(join(root, 'wrangler.jsonc'), 'utf8'))
   const { name, main, compatibility_date, compatibility_flags } = config
-  expect(config.assets).toMatchObject({ directory: './client', run_worker_first: ['/api/*'] })
+  expect(config.assets).toMatchObject({ directory: './client', binding: 'ASSETS', run_worker_first: ['/api/*', '/', '/index.html'] })
   expect(config).toMatchObject({ workers_dev: false, preview_urls: false })
   const [binding] = config.durable_objects.bindings
   const className = binding.class_name
@@ -182,6 +182,27 @@ function localWorker(root: string, data: string, expectedOrigin = site) {
     [Symbol.asyncDispose]() { return runtime.dispose() },
   }
 }
+
+// Created by AA-138.
+test('first launch defaults to maintenance, redirects HTTP and keeps health independent of saves', async () => {
+  using copy = unpackPackage(archive)
+  using data = mkdtempDisposableSync(join(tmpdir(), 'abyss-closed-'))
+  const live = 'https://abyss.alivekiwi.com'
+  await using worker = localWorker(copy.root, data.path, live)
+  const { runtime, className } = worker
+  const redirect = await runtime.dispatchFetch('http://abyss.alivekiwi.com/?play=1', { redirect: 'manual' })
+  expect(redirect.status).toBe(308)
+  expect(redirect.headers.get('location')).toBe(live + '/?play=1')
+  expect(await (await runtime.dispatchFetch(live + '/api/health')).json()).toEqual({ ok: true })
+  const closed = await runtime.dispatchFetch(live + '/')
+  expect(closed.status).toBe(503)
+  expect(await closed.text()).toContain('Maintenance')
+  const init = await runtime.dispatchFetch(live + '/api/init', {
+    method: 'POST', headers: { Origin: live }, body: JSON.stringify(practiceSession),
+  })
+  expect(init.status).toBe(503)
+  expect(await runtime.listDurableObjectIds(className)).toEqual([])
+})
 
 // Created by AA-133.
 test('only a configured Worker can issue guests and a visitor cannot pick a save key', async () => {

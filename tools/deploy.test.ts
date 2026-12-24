@@ -5,10 +5,27 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { deploy, parseRequest, storeCandidate, type Delivery } from './deploy'
-import { wranglerArgs } from './cloudflare'
+import { liveSettings, wranglerArgs } from './cloudflare'
 import { releaseBuild } from './package-release'
 
 const build = releaseBuild()
+
+// Created by AA-138.
+test('maintenance covers assets and only this exact build can open the game on its own domain', () => {
+  for (const open of [false, true]) {
+    using temp = mkdtempDisposableSync(join(tmpdir(), 'abyss-public-'))
+    copyFileSync('tools/wrangler.jsonc', join(temp.path, 'wrangler.jsonc'))
+    // Callback created by AA-138.
+    expect(() => liveSettings(temp.path, build, { AA_OPEN_BUILD: 'different' })).toThrow('Wrong launch build')
+    const state = liveSettings(temp.path, build, {
+      AA_CUSTOM_DOMAIN: 'abyss.alivekiwi.com', AA_OPEN_BUILD: open ? build : undefined,
+    })
+    const config = JSON.parse(readFileSync(join(temp.path, 'production.jsonc'), 'utf8'))
+    expect(config.assets.run_worker_first).toEqual(open ? ['/api/*', '/', '/index.html'] : true)
+    expect(config.routes).toEqual([{ pattern: 'abyss.alivekiwi.com', custom_domain: true }])
+    expect(state).toBe(open ? 'open' : 'maintenance')
+  }
+})
 
 /** A small package with the real launcher keeps failure cases fast. Created by AA-134. */
 function fixture(folder: string) {

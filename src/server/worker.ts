@@ -15,6 +15,8 @@ import { createSqliteSessionStore } from './storage/sqlite'
 
 interface Bindings {
   AA_ORIGIN?: string
+  AA_ACCESS?: string
+  ASSETS?: { fetch(request: Request): Promise<Response> }
   SAVES: DurableObjectNamespace<GameSave>
 }
 
@@ -73,13 +75,23 @@ export class GameSave extends DurableObject {
 }
 
 export default {
-  /** Created by AA-133. */
+  /** Created by AA-133. Modified by AA-138. */
   async fetch(request: Request, env: Bindings) {
     const url = new URL(request.url)
     const origin = env.AA_ORIGIN
     if (!env.SAVES || !origin?.startsWith('https://') || URL.parse(origin)?.origin !== origin) return reject(503)
+    if (url.protocol === 'http:' && url.host === new URL(origin).host) {
+      return Response.redirect(origin + url.pathname + url.search, 308)
+    }
     if (url.origin !== origin) return reject(403)
     if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true })
+    if (origin === 'https://abyss.alivekiwi.com' && env.AA_ACCESS !== 'open') {
+      if (url.pathname.startsWith('/api/')) return reject(503)
+      return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abyss Aglow · Maintenance</title><body style="margin:12vh 8vw;background:#031831;color:#def;font:1.2rem system-ui"><h1>Abyss Aglow</h1><p>The practice game is temporarily unavailable. Please try again later.</p></body></html>', {
+        status: 503, headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '300' },
+      })
+    }
+    if (env.ASSETS && (url.pathname === '/' || url.pathname === '/index.html')) return env.ASSETS.fetch(request)
     const path = url.pathname.slice('/api'.length)
     if (request.method !== 'POST' || !url.pathname.startsWith('/api/') || !isRoute(path)) return reject(404)
     if (request.headers.get('Origin') !== origin) return reject(403)
