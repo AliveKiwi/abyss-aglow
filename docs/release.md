@@ -1,55 +1,42 @@
 # Abyss Aglow · Cloudflare release
 
-**[Play the practice game](https://abyss.alivekiwi.com)** · Opened 24 December 2026 at 23:02:10 UTC
+[Play](https://abyss.alivekiwi.com/) · [Debug sandbox](https://abyss.alivekiwi.com/?debug=1) · [Hosting and recovery](hosting.md) · [Launch archive](release-bb034d8.md) · [Credits and licences](credits.md)
 
-The server uses simulated credits. There are no deposits, withdrawals or cash prizes. Anyone with the link can play. Each browser needs its guest cookie to resume. The game runs on Cloudflare even when the development computer is off.
-
-[Hosting and recovery](hosting.md) · [Start locally](../README.md#run-locally) · [Credits and licences](credits.md) · [Previous review](release-9eb2e22.md)
+The practice game runs on Cloudflare with simulated credits. The normal game uses the guest cookie and server-side saves. The optional [debug drawer](walkthroughs/AA-143.md) runs 13 precomputed examples in the tab. Exiting the sandbox returns to the guest game. Both modes use the same [ocean effects](walkthroughs/AA-144.md).
 
 ## Identify the game
 
-| Item | Live release |
+| Item | Verified release |
 |---|---|
 | Game and rules | `abyss-aglow` · client 1.0.0 · math 1.0.0 |
-| Playable revision | `bb034d8` |
-| Verified archive | `abyss-aglow-bb034d8.tar.gz` · 16,998,762 bytes · 183 client files |
-| Archive SHA-256 | `e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162` |
+| Playable revision | `5bb9c56` |
+| Verified archive | `abyss-aglow-5bb9c56.tar.gz` · 17,011,082 bytes · 185 client files |
+| Archive SHA-256 | `022490536cb362df403885c9dc4e3d5ae1128940b60456c258eccc12ded2891b` |
 | Worker SHA-256 | `249c92a18cd681f53903db8efb760b1a7748be72cfb9da591cec5e91820bc5d5` |
-| Sorted client manifest SHA-256 | `782323f2059d38430ccf02d96a1230d54300b6610ec226793000d29cd31bf963` |
-| Production | Worker `abyss-aglow` · `AA_ACCESS=open` · separate SQLite-backed save storage |
+| Sorted client manifest SHA-256 | `6ba12b388c54c75fdb3c461e6826d0801480d7ca6dbf7f98184d4d7415debe48` |
+| Production | Worker `abyss-aglow` · `AA_ACCESS=open` · SQLite-backed Durable Objects |
 | Preview | Worker `abyss-aglow-preview` · private service binding only |
 
-The [packager](../tools/package-release.ts) uses the last first-parent commit affecting files outside `docs/` and the root `README.md`. The [deployer](../tools/deploy.ts) compared the package, Worker and client with the successful private preview record. The live deployment at 100% traffic carried the expected build tag and archive digest. The local package and private deployment records stay outside Git.
-
-**Reproducing this release.** The clean checkout at `fbaf13f` contains the signed-off reports for playable revision `bb034d8`. A correction to the local [systemd installer](../tools/monitor/install.sh) after opening changed the source ID used to prepare a future package. It changed no deployed file. The approved archive passed a second production dry run from `fbaf13f`. The [hosting guide](hosting.md#close-play-or-roll-back) explains how to use that checkout for recovery. A newer ID requires its own evidence.
-
-## Review environment
-
-Ubuntu 26.04.1, Node.js 26.13.0, npm 11.20.0, Git 2.53.0, GNU tar 1.35 and desktop Chromium 159.0.8154.6 via Playwright. The layout checks used 960 × 540 and 540 × 960 CSS pixels with touch input. Both ran on Linux. The release owner skipped physical phone testing and the 1,000-spin endurance test.
+The [packager](../tools/package-release.ts) uses the last first-parent commit affecting files outside `docs/` and the root `README.md`. The [deployer](../tools/deploy.ts) verifies the archive, Worker and client against the private preview receipt. The Worker hash matches the [previous release](qa/release-bb034d8.json).
 
 ## Evidence for this build
 
 | Check | Observation |
 |---|---|
-| Clean build | Boot, 873 Vitest tests, TypeScript and production build passed. The clean package passed the browser smoke checks and file verification. |
-| [Landscape](qa/landscape.md) and [portrait](qa/portrait.md) | 24 scenarios in each direction, 48/48 passed. [Playback events](qa/AA-139/checks.json) and annotated reports cover wins, near misses, Deep Dive and extra free spins. Forced outcomes stayed local. |
-| [Recovery and paytable](qa/release.json) | Five reload points matched uninterrupted play through a 20-spin bonus. Final multiplier ×6, WIN $15, balance $1,264. All 132 payout cells matched over three bets. The busy review machine used a 30-second assertion deadline. |
-| [Return simulation](walkthroughs/measurements/AA-122.json) | Seed 20261219, 100 million paid rounds in 40 consecutive batches. Prizes were 96.08335425% of stakes. The combined report matched the reference byte for byte. No component flags. |
-| [Timed playthrough](qa/AA-140/playthrough.json) · [rounds](qa/AA-140/rounds.csv) | Two desktop sessions totalled 20 min 10.180 s including review pauses. The first stopped after 23 verified rounds. The second completed 46 and reloaded. Both reconciled. No natural bonus or console issues. |
-| Private preview | One run reported two failed image requests. Direct downloads matched the package. An unchanged repeat passed the full hosted check. |
-| [Domain](qa/AA-141.json) | HTTP 308 to HTTPS. Managed certificate covers the name. While closed, the game, startup and sample asset returned 503. Health returned 200. |
-| Published files | All 183 client paths responded. The 95 non-audio files matched the archive byte for byte. All 88 audio paths returned 200 to HEAD requests. |
-| [Live play](qa/AA-142/launch.json) | Chromium spent $1 and won $0. [The $1,249 screen](qa/AA-142/settled.png) and a single completed round agreed after reload. The second guest kept $1,250 and empty History. Artwork, input-triggered playback and resizing worked. No missing requests, mixed content, console errors or test controls. |
+| Clean build | Boot, 880 Vitest tests, TypeScript and production build passed from a clean clone. The unpacked package passed both desktop Chromium smoke checks, including the emulated touch viewport. |
+| [Landscape](qa/landscape.md) and [portrait](qa/portrait.md) | All 48 desktop Chromium scenarios passed. [Recorded events and results](qa/AA-144/checks.json) cover wins, near misses, free spins and retriggers. |
+| [Recovery and paytable](qa/release.json) | Five reloads matched an uninterrupted 20-spin feature at ×6, WIN $15 and balance $1,264. All 132 paytable cells matched across three bets. |
+| [Return simulation](walkthroughs/measurements/AA-122.json) | Reused the existing 100-million-round result of 96.08335425%. A Git comparison against `bb034d8` found identical rules, game data, server, protocol, simulation code and dependencies. |
+| Private preview | One $1 round won $0.25. A reload restored $1,249.25 and one history entry. A second isolated guest had $1,250 and no entries. |
+| [Brave sandbox](qa/AA-144/epic.jpg) | The $139.75 example reached all three tiers without any guest API requests. Exiting initialized regular play at $1,250. The screenshot uses a paused browser clock, so its FPS label does not measure performance. |
 
 ## Open checks
 
-**Endurance was skipped.** The [release record](qa/release.json) contains a build-specific waiver. The checker reports the omission separately. Long-session frame rate, memory use and physical mobile behaviour remain unverified. The two desktop viewports establish layout coverage only. An earlier [phone investigation](walkthroughs/AA-118.md) belongs to a different revision.
-
-**Operational follow-up.** During propagation some resolvers retained the earlier negative answer. Initial external checks used public DNS with normal certificate validation. At 23:25:37 UTC the ordinary Linux resolver also succeeded. The local five-minute timer is active. Its first check returned 200 on both routes and zero reported Worker errors. Two readings without SQLite storage samples triggered a local telemetry notice. Check the [monitor log and account analytics](hosting.md#monitoring) for the next measurement. A missing value is unknown. No external notification recipient was configured.
+The owner skipped the 1,000-spin run and physical phone testing. Long-session stability and device performance remain unverified. The [launch playthrough](qa/AA-140/playthrough.json) belongs to the earlier build.
 
 ## Repeat the checks
 
-Run `npm run check:release -- bb034d8` to verify the live release record. To repeat the package checks, start with a full clone of `fbaf13f` after [setup](../README.md#set-up). The last command below uses two new guest sessions on the public service and spends one simulated stake.
+Use a full checkout with the release evidence and follow [setup](../README.md#set-up). The last command uses two temporary guest sessions and one simulated stake.
 
 ```sh
 build=$(git log -1 --first-parent --format=%h -- . ':(exclude)docs/**' ':(exclude)README.md')

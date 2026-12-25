@@ -1,8 +1,10 @@
 # Landscape playtest
 
-Game build `bb034d8` · Chromium 159 on Linux · 960 × 540 CSS pixels · desktop browser with touch input
+Game build `5bb9c56` · Chromium 159 on Linux · 960 × 540 CSS pixels · desktop browser with touch input
 
-**24 passed.** Review the [24 frames](AA-139/landscape.jpg), [recorded Web Audio events](AA-139/checks.json) and [local test](../../tests/browser/layout-review.spec.ts). The [earlier review](landscape-43c2206.md) covers the previous build.
+**24 passed.** Review the [24 frames](AA-144/landscape.jpg), [recorded Web Audio events](AA-144/checks.json) and [local test](../../tests/browser/layout-review.spec.ts). The [earlier review](landscape-bb034d8.md) covers the previous build.
+
+Read the frames from left to right, then down. The first five reels show the settled result after the effects clear. See the [win effects walkthrough](../walkthroughs/AA-144.md) for the celebrations in motion.
 
 Every case started with $1,250 and a $1 stake. For cases 16 through 24 the $2 trigger win is already included in WIN. The wallet stays at $1,249 while the bonus is unfinished. The local harness advanced animation time and checked the five landing sounds against the symbols. We reviewed the pictures and checked decoded playback events. No physical handset, speaker listening or frame-rate measurement was involved.
 

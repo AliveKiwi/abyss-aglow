@@ -1,6 +1,6 @@
 # Abyss Aglow
 
-[**Play Abyss Aglow**](https://abyss.alivekiwi.com) · [Hosting guide](docs/hosting.md)
+[**Play Abyss Aglow**](https://abyss.alivekiwi.com) · [**Open the debug sandbox**](https://abyss.alivekiwi.com/?debug=1) · [Hosting guide](docs/hosting.md)
 
 A five-reel browser slot with 20 paylines and a free-spin bonus called Deep Dive.
 **Practice only.** The balance is simulated. There are no deposits, withdrawals
@@ -10,6 +10,12 @@ balance. The browser draws the reels and explains the payout.
 The public game runs on Cloudflare. Each guest has a separate save. Use the
 same browser and keep its guest cookie to resume. Clearing it starts a new
 game. The Node.js setup below runs locally with its own practice balance.
+
+For quick tests, add `?debug=1` to the game URL. Pick **Epic win** for all
+three celebration tiers or **Twin lures** for a Deep Dive. Use **Replay last**
+to repeat the animation without changing the test balance. **New session**
+clears the sandbox. **Exit sandbox** returns to regular play. Test rounds
+stay in the tab and never contact the guest game API. [How it works](docs/walkthroughs/AA-143.md).
 
 [Set up](#set-up) · [Run locally](#run-locally) · [Try one round](#try-one-round) ·
 [Play the package](#package-the-practice-game) · [Release status](docs/release.md) ·
@@ -148,10 +154,9 @@ To check a specific archive, set `AA_PACKAGE` to its path.
 
 ## Check a release candidate
 
-For the public game, run `npm run check:release -- bb034d8`. The
-[release notes](docs/release.md#identify-the-game) pin that build to the
-verified archive. A subsequent fix to the Linux monitor installer advances
-the ID used for the next package. The public Worker still serves `bb034d8`.
+Run `npm run check:release -- 5bb9c56` to check the latest review. The
+[release notes](docs/release.md#identify-the-game) pin the build to the
+verified archive.
 
 Check the [release decision and limits](docs/release.md) before sharing a build.
 Run the following from a clean clone after setup. Give the checker the same
@@ -190,7 +195,7 @@ run or a link to its measurements. Keep large profiles outside Git.
 To repeat the recovery and paytable checks after installing Chromium, run
 the [six focused checks](docs/release.md#repeat-the-checks).
 The release command checks all 48 verdicts and four supporting records.
-The release owner explicitly skipped endurance for `bb034d8`. The checker
+The release owner explicitly skipped endurance for `5bb9c56`. The checker
 reports that exception separately. It requires a build-specific waiver and
 accepts no measurement fields on a skipped check. Mobile performance and
 long-session stability remain unverified.

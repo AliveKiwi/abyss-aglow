@@ -161,7 +161,7 @@ below. The existing domain registration is separate. Track account usage across 
 
 | Free allowance | What to measure |
 |---|---|
-| [Static Assets](https://developers.cloudflare.com/workers/platform/limits/) · 20,000 files per version, 25 MiB per file | Build `bb034d8` has 183 client files. The largest is 1,278,299 bytes. [Direct asset requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) are free. |
+| [Static Assets](https://developers.cloudflare.com/workers/platform/limits/) · 20,000 files per version, 25 MiB per file | Build `5bb9c56` has 185 client files. The largest is 1,278,299 bytes. [Direct asset requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) are free. |
 | [Workers](https://developers.cloudflare.com/workers/platform/limits/) · 100,000 requests per day, 10 ms of CPU per HTTP request | Count every API request, including health probes and retries. Measure the time spent executing code on the deployed preview. |
 | [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) · 100,000 requests and 13,000 GB-seconds per day | A visit can make several calls. Time billed depends on memory and how long objects stay active. |
 | [SQLite](https://developers.cloudflare.com/durable-objects/platform/pricing/) · 5 million rows read and 100,000 written per day, 5 GB stored in total | Count index updates and cleanup too. A single spin can write several rows. |
@@ -279,17 +279,17 @@ For a private outage drill start the bridge, run `node --import tsx tools/monito
 
 ## Close play or roll back
 
-The launch archive is `bb034d8`. Its last clean release checkout was `fbaf13f`, before the desktop installer fix. If the maintenance version is unavailable, first verify the archive from this checkout. Start in the main repository with the account and preview variables exported. The following command sequence ends with a dry run. It leaves the live site unchanged.
+The verified archive is `5bb9c56`. The [release notes](release.md) give the archive and Worker hashes. If the maintenance version is unavailable, first verify the archive from this checkout. Start in the main repository with the account and preview variables exported. The following command sequence ends with a dry run. It leaves the live site unchanged.
 
 ```sh
 export AA_RELEASE_DIR="$PWD/releases/verified"
 checkout=$(mktemp -d)
 git clone --no-hardlinks --no-checkout . "$checkout/review"
 cd "$checkout/review"
-git checkout --detach fbaf13f
+git checkout --detach HEAD
 npm ci
-build=bb034d8
-sha=e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162
+build=5bb9c56
+sha=022490536cb362df403885c9dc4e3d5ae1128940b60456c258eccc12ded2891b
 export AA_CUSTOM_DOMAIN=abyss.alivekiwi.com
 unset AA_OPEN_BUILD
 npm run deploy:release -- production "$build" "$sha" --promote --dry-run

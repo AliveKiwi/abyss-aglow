@@ -1,6 +1,6 @@
 {
   "recovery": {
-    "build": "bb034d8",
+    "build": "5bb9c56",
     "verdict": "Passed",
     "checkpoints": [
       "trigger",
@@ -12,7 +12,7 @@
     "summary": "All five Chromium reloads matched the uninterrupted 20-spin bonus. The reel image, ×6 multiplier, $15.00 win and $1,264.00 balance were identical. The busy test host used a 30-second assertion deadline."
   },
   "paytable": {
-    "build": "bb034d8",
+    "build": "5bb9c56",
     "verdict": "Passed",
     "lineBets": [
       1,
@@ -22,22 +22,23 @@
     "summary": "Checked 11 symbols at four match lengths and three stakes ($0.20, $1.00 and $100.00). All 132 cells, including non-paying combinations, matched the math."
   },
   "soak": {
-    "build": "bb034d8",
+    "build": "5bb9c56",
     "verdict": "Skipped",
     "summary": "No 1,000-spin run on phone or desktop. Long-session frame rate, memory use and mobile performance remain unverified for this build.",
-    "waiver": "Release owner skipped the 1,000-spin test for bb034d8"
+    "waiver": "Release owner skipped the 1,000-spin test for 5bb9c56"
   },
   "simulation": {
-    "build": "bb034d8",
+    "build": "5bb9c56",
     "verdict": "Passed",
     "rounds": 100000000,
     "rtp": 0.9608335425,
-    "summary": "40 consecutive batches of 2,500,000 paid rounds with seed 20261219. Verified the free-spin count at every boundary. The combined report exactly matched docs/walkthroughs/measurements/AA-122.json. No component flags."
+    "summary": "Reused the 100,000,000-round report in docs/walkthroughs/measurements/AA-122.json from the previous review. Compared the rules, game data, protocol, server, simulation tools and locked dependencies against bb034d8 with git diff. No input changed. The packaged Worker also matches byte for byte. No new simulation was run."
   },
   "archive": {
-    "build": "bb034d8",
-    "sha256": "e7571a9cec6c5fc193b493bffcb80a9b8df6d97f5f1157838e3d98b797af9162",
-    "playthrough": "AA-140/playthrough.json",
-    "layouts": "AA-139/checks.json"
+    "build": "5bb9c56",
+    "sha256": "022490536cb362df403885c9dc4e3d5ae1128940b60456c258eccc12ded2891b",
+    "workerSha256": "249c92a18cd681f53903db8efb760b1a7748be72cfb9da591cec5e91820bc5d5",
+    "clientSha256": "6ba12b388c54c75fdb3c461e6826d0801480d7ca6dbf7f98184d4d7415debe48",
+    "layouts": "AA-144/checks.json"
   }
 }

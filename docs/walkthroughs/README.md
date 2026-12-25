@@ -39,6 +39,7 @@ If this is your first slot game, start with [card 001](AA-001.md). If you've rea
 | What should the two-Wild win look and sound like in both layouts? | [139 · Review both layouts](AA-139.md) |
 | Which evidence supports this exact package? | [140 · Check the hosted candidate](AA-140.md) |
 | Can a healthy site still prevent play? | [141 · Connect the domain and verify HTTPS](AA-141.md) |
+| How can I see a specific win, replay it or check the lighting? | [143 · Sandbox](AA-143.md) · [144 · Ocean effects](AA-144.md) |
 | How do we know the public game preserves the right balance? | [142 · Launch the practice game](AA-142.md) |
 
 Each card starts with **Understand what we're building**. Follow the example by hand, then compare it with the test, the first failure and the working code. The same spin appears throughout the base rules so you can see how the pieces fit together.
@@ -356,6 +357,8 @@ Try following the number **21** through the last few cards. In [autoplay](AA-096
 | AA-140 | [Check the hosted candidate](AA-140.md) | Five reloads led to $1,264. All 132 paytable cells matched. The endurance check was explicitly skipped. |
 | AA-141 | [Connect the domain and verify HTTPS](AA-141.md) | HTTP redirected to HTTPS. Maintenance returned 503 and health returned 200. |
 | AA-142 | [Launch the practice game](AA-142.md) | The live game restored $1,249 and one round for the first guest. The second kept $1,250 and no rounds. [Play](https://abyss.alivekiwi.com) |
+| AA-143 | [Open the QA sandbox](AA-143.md) | Repeated a $139.75 win and retried a lost reply with one simulated stake. |
+| AA-144 | [Follow the ocean lights](AA-144.md) | Traced winning symbols and checked Big, Mega and Epic bursts across two layouts. |
 
 ## Find a card in Git
 
