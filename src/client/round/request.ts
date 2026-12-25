@@ -13,6 +13,7 @@ import { postRound } from '../session/retry'
 import { createPresentation, type Phase, type ResultView } from './present'
 
 export type SpinView = ResultView & {
+  replaying?: () => boolean
   visibility?: Pick<ReturnType<typeof connectVisibility>, 'hidden' | 'whenVisible'>
   menu?: ReturnType<typeof createMenu>
   button: EventTarget & Pick<HTMLButtonElement, 'disabled' | 'ariaLabel' | 'dataset'>
@@ -49,7 +50,7 @@ async function postSpin(sessionId: string, turn: Turn, request: typeof fetch): P
   return reply
 }
 
-/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097, AA-102, AA-103, AA-107, AA-118. */
+/** Created by AA-053. Modified by AA-054, AA-059, AA-061, AA-066, AA-067, AA-068, AA-071, AA-081, AA-088, AA-090, AA-091, AA-096, AA-097, AA-102, AA-103, AA-107, AA-118, AA-144. */
 export function connectSpin(
   view: SpinView,
   session: InitReply,
@@ -111,11 +112,11 @@ export function connectSpin(
     if (pay() && tap) lastTap = tap.timeStamp
   }
 
-  /** Created by AA-096. Modified by AA-107. */
+  /** Created by AA-096. Modified by AA-107, AA-144. */
   function pay() {
     if (visibility?.hidden) return false
     const { lineBet, totalBet } = bet
-    if (view.menu?.open || view.autoplay?.open || !presentation.begin(totalBet)) return false
+    if (view.menu?.open || view.autoplay?.open || !presentation.begin(view.replaying?.() ? 0 : totalBet)) return false
     void requestTurn({ lineBet })
     return true
   }

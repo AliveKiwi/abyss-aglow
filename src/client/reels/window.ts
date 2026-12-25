@@ -2,6 +2,7 @@ import type { Sprite, Texture } from 'pixi.js'
 import math from '../../game-data/abyss-aglow.math.json' with { type: 'json' }
 import type { PaidSpin } from '../../protocol/round'
 import layout from '../data/layout.json' with { type: 'json' }
+import type { createReef } from '../effects/reef'
 import { createHighlights } from '../wins/highlight'
 import { createLines } from '../wins/lines'
 import { type Orientation, reelLayout } from './frame'
@@ -9,7 +10,7 @@ import { createStrip } from './strip'
 
 export type ReelWindow = Awaited<ReturnType<typeof createReelWindow>>
 
-/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068, AA-079, AA-118. */
+/** Created by AA-051. Modified by AA-055, AA-059, AA-065, AA-068, AA-079, AA-118, AA-144. */
 export async function createReelWindow(set: keyof typeof math.reelSets = 'base') {
   const { Assets, Container, Graphics, Sprite } = await import('pixi.js')
   const sea = new Sprite({ label: 'sea' })
@@ -100,6 +101,7 @@ export async function createReelWindow(set: keyof typeof math.reelSets = 'base')
   }
 
   return {
+    effects: undefined as Awaited<ReturnType<typeof createReef>> | undefined,
     layer, arrange, paint, highlights, lines, moving, strips, cells, glow, glowAt, sea, arrangeSea, selectScene,
     /** Created by AA-079. */
     get set() { return set },

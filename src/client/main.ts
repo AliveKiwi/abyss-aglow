@@ -17,6 +17,7 @@ import { createHudControls } from './deep-dive/hud-controls'
 import { createHudLayer } from './deep-dive/hud-view'
 import { createIntroLayer } from './deep-dive/intro-view'
 import { createTransitionLayer } from './deep-dive/transition-view'
+import { createReef } from './effects/reef'
 import { connectReduced } from './motion/reduced'
 import { createMotionClock } from './motion/clock'
 import { createReelMotion } from './reels/start'
@@ -51,7 +52,7 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107, AA-114, AA-143.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107, AA-114, AA-143, AA-144.
 void showBalance(view, async report => {
   const qa = debug ? (await import('./qa/panel')).createQA() : undefined
   const session = loadSession(practiceSession, qa?.request)
@@ -68,6 +69,8 @@ void showBalance(view, async report => {
     const reels = await createReelWindow()
     const clock = createMotionClock(qa?.rate)
     const reduced = connectReduced(document.querySelector<HTMLButtonElement>('#menu-reduced')!, testPreferences)
+    const reef = await createReef(reels, clock, reduced)
+    reels.effects = reef
     const overlay = await createBigWinLayer(reduced)
     const controls = document.getElementById('game')!
     const intro = await createIntroLayer(controls)
@@ -120,7 +123,7 @@ void showBalance(view, async report => {
     connectPreferences(controls, preferences)
     const info = connectInfo(controls, bet, createMoneyFormatter(result.session.currency))
     const presentation = connectSpin({
-      visibility,
+      visibility, replaying: qa?.replaying,
       autoplay: createAutoplay(clock, result.session.settings.autoplayAllowed, { root: controls, currency: result.session.currency }),
       menu: createMenu(menuButton, panel, info),
       turbo: createTurbo(document.querySelector<HTMLButtonElement>('#turbo')!, result.session.settings.quickSpinAllowed),
@@ -180,8 +183,11 @@ void showBalance(view, async report => {
           }
         },
       },
-      // Callback created by AA-068.
-      showLines: (lines, winners) => reels.lines.show(clock, lines, winners),
+      // Callback created by AA-068. Modified by AA-144.
+      showLines: (lines, winners) => {
+        reef.win(lines, winners)
+        return reels.lines.show(clock, lines, winners)
+      },
     }, result.session, bet, qa?.request)
     connectHistory(panel, clock, result.session, play, presentation.expire, qa?.request)
     qa?.attach(clock, bet, presentation)

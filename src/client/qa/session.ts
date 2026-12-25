@@ -25,7 +25,7 @@ function displayStep(step: ReplayStep, { id, bet }: RecordRef): ReplayStep {
   return { round, spin }
 }
 
-/** A closed transport with no network fallback, shared guest ID or writable server state. Created by AA-143. */
+/** A closed transport with no network fallback, shared guest ID or writable server state. Created by AA-143. Modified by AA-144. */
 export function createSandbox(deck: Deck, snapshot?: string) {
   // Callback created by AA-143.
   const clips = new Map(deck.clips.map(c => [c.key, c]))
@@ -165,6 +165,8 @@ export function createSandbox(deck: Deck, snapshot?: string) {
     },
     /** Created by AA-143. */
     get canReplay() { return !!state.rounds.length && !state.active },
+    /** Created by AA-144. */
+    replaying() { return repeating },
     /** Created by AA-143. */
     save() { return JSON.stringify(state) },
   }

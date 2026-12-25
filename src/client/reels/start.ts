@@ -31,7 +31,7 @@ export function startAt(reel: number, elapsedMs: number, quick = false, step = {
   return step
 }
 
-/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095, AA-117, AA-118. */
+/** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-082, AA-095, AA-117, AA-118, AA-144. */
 export function createReelMotion(
   clock: ReturnType<typeof createMotionClock>,
   view: ReelWindow,
@@ -54,7 +54,7 @@ export function createReelMotion(
   let landings: Landing[] | undefined
   let complete: (() => void) | undefined
 
-  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095, AA-117, AA-118. */
+  /** Created by AA-059. Modified by AA-060, AA-061, AA-063, AA-064, AA-065, AA-066, AA-067, AA-095, AA-117, AA-118, AA-144. */
   function frame(deltaMs: number) {
     elapsed += deltaMs
     // Keep the first reel's start free of payline work.
@@ -95,6 +95,7 @@ export function createReelMotion(
       if (!landing.hit && elapsed >= landing.impact) {
         if (landing.holdAt !== undefined) anticipation.end()
         landing.hit = true
+        view.effects?.impact(i, landing.column)
         sounds.impact(i, specials.hit(i, landing.column, elapsed - landing.impact), slammed)
       }
       if (elapsed >= landing.settleAt) {
@@ -109,12 +110,13 @@ export function createReelMotion(
     }
   }
 
-  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067, AA-095, AA-118. */
+  /** Created by AA-059. Modified by AA-063, AA-064, AA-066, AA-067, AA-095, AA-118, AA-144. */
   function start(selected: Pace = normalPace) {
     pace = selected
     skipWindUp = pace.quick || !!options.reduced?.active
     slammed = false
     specials.reset()
+    view.effects?.clear()
     sounds.start()
     view.moving.visible = true
     elapsed = 0

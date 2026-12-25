@@ -8,7 +8,7 @@ import './panel.css'
 
 const slot = 'abyss.qa.1'
 
-/** Created by AA-143. */
+/** Created by AA-143. Modified by AA-144. */
 export function createQA() {
   let snapshot: string | undefined
   try { snapshot = sessionStorage.getItem(slot) ?? undefined } catch { /* Private browsing. */ }
@@ -202,7 +202,7 @@ export function createQA() {
     update()
     clock.onFrame(update)
   }
-  return { attach, request: lab.request,
+  return { attach, request: lab.request, replaying: lab.replaying,
     /** Created by AA-143. */
     rate: () => speed,
   }

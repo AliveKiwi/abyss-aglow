@@ -26,7 +26,7 @@ export function reelLayout(orientation: Orientation) {
   }
 }
 
-/** Created by AA-050. Modified by AA-051, AA-055, AA-059, AA-068, AA-079. */
+/** Created by AA-050. Modified by AA-051, AA-055, AA-059, AA-068, AA-079, AA-144. */
 export async function createReelFrame(background: Container, game: Container, reels: ReelWindow) {
   const { Assets, Sprite } = await import('pixi.js')
   const logo = new Sprite({ label: 'logo', anchor: 0.5 })
@@ -36,6 +36,7 @@ export async function createReelFrame(background: Container, game: Container, re
   // Lift the winning pictures above the paths, reel border and cell glows.
   game.addChild(logo, panel, reels.layer, reels.moving, reels.lines.layer, frame,
     reels.highlights.frames, reels.highlights.winners)
+  if (reels.effects) game.addChild(reels.effects.layer)
 
   /** Created by AA-050. Modified by AA-079. */
   return function arrange(orientation: Orientation) {

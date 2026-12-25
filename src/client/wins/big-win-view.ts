@@ -3,6 +3,8 @@ import type { fitLayout } from '../app/layout'
 import layout from '../data/layout.json' with { type: 'json' }
 import motion from '../data/motion.json' with { type: 'json' }
 import presentation from '../data/presentation.json' with { type: 'json' }
+import { lightField } from '../effects/lights'
+import { drawBurst } from '../effects/ocean'
 import type { BigWinTitle } from './big-win-tiers'
 import type { CoinField } from './coins'
 
@@ -16,7 +18,7 @@ const font = '/assets/art/fonts/abyss_gold.fnt'
 // Keep the taller EPIC artwork clear of the fixed amount below it.
 const titleWidth = { big: 820, mega: 940, epic: 700 }
 
-/** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-095. */
+/** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-095, AA-144. */
 export async function createBigWinLayer(reduced = { active: false }) {
   const { Assets, BitmapText, Container, Sprite, Texture } = await import('pixi.js')
   const layer = new Container({ label: 'bigWin', visible: false })
@@ -51,7 +53,7 @@ export async function createBigWinLayer(reduced = { active: false }) {
     coins.amount = { x: group.x / unit + x * scale, y: group.y / unit + y * scale, scale }
   }
 
-  /** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-095. */
+  /** Created by AA-073. Modified by AA-074, AA-075, AA-076, AA-095, AA-144. */
   async function load(controls: HTMLElement) {
     const [, sheet] = await Promise.all([
       Assets.load([...Object.values(lettering), rays, font]),
@@ -63,6 +65,7 @@ export async function createBigWinLayer(reduced = { active: false }) {
       texture: Assets.get(rays), anchor: 0.5, blendMode: 'add', alpha: 0.6,
     }))
     burst.scale.set(1.6)
+    const tide = await lightField(group)
     const title = group.addChild(new Sprite({ anchor: 0.5 }))
     const amount = group.addChild(new BitmapText({
       text: '', style: { fontFamily: 'abyss_gold', fontSize: 120 }, anchor: 0.5,
@@ -83,7 +86,7 @@ export async function createBigWinLayer(reduced = { active: false }) {
       titleScale = titleWidth[name] / title.texture.width
     }
 
-    /** Created by AA-073. Modified by AA-074, AA-095. */
+    /** Created by AA-073. Modified by AA-074, AA-095, AA-144. */
     function draw(text: string, elapsed: number, opacity: number) {
       layer.visible = true
       layer.alpha = opacity
@@ -96,6 +99,10 @@ export async function createBigWinLayer(reduced = { active: false }) {
         : 0.015 * Math.sin(2 * Math.PI * (age - entrance) / loop)
       title.scale.set(reduced.active ? titleScale : titleScale * (0.75 + 0.25 * opacity + wave))
       burst.rotation = reduced.active ? 0 : elapsed * 0.0001
+      burst.tint = active === 'big' ? 0x5effef : active === 'mega' ? 0xec70ff : 0xffdc89
+      burst.alpha = 0.32
+      drawBurst(tide.paint, active, age, reduced.active)
+      tide.finish()
       amount.text = text
     }
 
