@@ -9,8 +9,8 @@ type Timing = {
   cues?: Record<string, number>
 }
 
-/** Created by AA-057. Modified by AA-059, AA-108, AA-118. */
-export function createMotionClock() {
+/** Created by AA-057. Modified by AA-059, AA-108, AA-118, AA-143. */
+export function createMotionClock(rate?: () => number) {
   const active = new Map<Step, Motion>()
   let snapshot: Motion[] | undefined
 
@@ -52,9 +52,10 @@ export function createMotionClock() {
     }
   }
 
-  /** Created by AA-057. Modified by AA-108, AA-118. */
+  /** Created by AA-057. Modified by AA-108, AA-118, AA-143. */
   function advance(deltaMs: number) {
     if (!active.size || !Number.isFinite(deltaMs) || deltaMs <= 0) return
+    if (rate) deltaMs *= rate()
     // Reuse the list until a cue adds or cancels a motion. New entries wait for the next tick.
     const frame = snapshot ??= [...active.values()]
     for (const motion of frame) {

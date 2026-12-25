@@ -51,8 +51,9 @@ test('the regular server rejects forced paid and free stops before drawing or ch
   })
 })
 
-/** Created by AA-123. */
+/** Created by AA-123. Modified by AA-143. */
 function checkBrowserModule(id: string) {
+  if (id === '\0virtual:abyss-clips') return
   if (id.startsWith('\0')) {
     expect(id).toMatch(/^\0(?:vite|rolldown)\//)
     return
@@ -62,7 +63,7 @@ function checkBrowserModule(id: string) {
   expect(path).not.toMatch(/\.(test|spec)\.|\/(fixtures|tests|vitest)\/|qa-forcing|test-vectors|forced-stops|test-listener/)
 }
 
-// Created by AA-123.
+// Created by AA-123. Modified by AA-143.
 test('the Vite release ships the client and its media without private code or stray public files', async ({ onTestFinished }) => {
   using folder = mkdtempDisposableSync(join(tmpdir(), 'abyss-release-'))
   const publicDir = join(folder.path, 'public')
@@ -94,9 +95,14 @@ test('the Vite release ships the client and its media without private code or st
     if (file.type !== 'chunk') continue
     for (const id of file.moduleIds) {
       checkBrowserModule(id)
+      if (id === '\0virtual:abyss-clips') {
+        expect(file.isDynamicEntry).toBe(true)
+        expect(file.moduleIds).toContain(normalizePath(resolve('src/client/qa/panel.ts')))
+      }
       modules.add(normalizePath(id))
     }
   }
+  expect(modules).toContain('\0virtual:abyss-clips')
   expect(modules).toContain(normalizePath(resolve('src/client/main.ts')))
   expect(modules).toContain(normalizePath(resolve('src/game-data/abyss-aglow.math.json')))
 

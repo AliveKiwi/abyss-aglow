@@ -1,0 +1,68 @@
+#qa, #qa-open {
+  --foam: #73f5df;
+  --ink: #071725;
+  position: fixed;
+  z-index: 1000;
+  right: max(10px, env(safe-area-inset-right));
+  top: max(10px, env(safe-area-inset-top));
+  color: #ebf8ff;
+  background: linear-gradient(155deg, #0e2d42, var(--ink) 45%);
+  border: 1px solid #35637a;
+  box-shadow: 0 8px 32px #0008;
+  border-radius: 15px;
+  font: 13px/1.4 system-ui, sans-serif;
+  text-align: left;
+}
+#qa:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  width: min(310px, calc(100vw - 22px));
+  max-height: calc(100dvh - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+#qa * { box-sizing: border-box }
+#qa header, #qa footer, #qa .qa-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+#qa header, #qa footer { padding: 10px 14px; border-bottom: 1px solid #254256 }
+#qa footer { border-top: 1px solid #254256; border-bottom: 0 }
+#qa strong { font-size: 17px; letter-spacing: -.3px }
+#qa i { display: inline-block; border-radius: 50%; background: var(--foam); box-shadow: 0 0 12px #3cffe5; width: 8px; height: 8px; margin-right: 4px }
+#qa span, #qa p { color: #a6c1d4; font-size: 12px }
+#qa p { margin: 9px 0 3px }
+#qa b { color: var(--foam); text-transform: capitalize }
+#qa-fps { margin-left: auto; font-variant-numeric: tabular-nums }
+#qa .qa-scroll { overflow: auto; padding: 10px 14px; scrollbar-width: thin; scrollbar-color: #31526b transparent; overscroll-behavior: contain }
+#qa h2 { font: 700 10.5px/1.3 system-ui, sans-serif; letter-spacing: 1.45px; text-transform: uppercase; color: #90c3d8; margin: 14px 0 7px }
+#qa button, #qa-open {
+  font: 600 12px/1.3 system-ui, sans-serif;
+  padding: 8px 5px;
+  cursor: pointer;
+  border-radius: 8px;
+  color: #e0f3ff;
+  background: #153148;
+  border: 1px solid #2b5168;
+  touch-action: manipulation;
+}
+#qa button:enabled:hover, #qa-open:hover { background: #224969; border-color: var(--foam) }
+#qa button:focus-visible, #qa :focus-visible, #qa-open:focus-visible { outline: 2px solid #fbcd72; outline-offset: 1px }
+#qa button:disabled { opacity: .5; cursor: default }
+#qa #qa-hide { padding: 0; width: 30px; height: 28px; font-size: 17px }
+#qa #qa-reset, #qa-open { padding: 8px 12px; color: var(--foam); border-color: #47938f }
+#qa .qa-grid, #qa-speed { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px }
+#qa-speed { grid-template-columns: repeat(5, 1fr); gap: 4px }
+#qa #qa-tiers { grid-template-columns: repeat(3, 1fr) }
+#qa-tiers small { display: block; color: inherit; font-weight: 500; opacity: .85; margin-top: 2px }
+#qa-tiers button:nth-child(1) { color: #79ffe3; background: #104346; border-color: #286760 }
+#qa-tiers button:nth-child(2) { color: #e3baff; background: #322958; border-color: #624589 }
+#qa-tiers button:nth-child(3) { color: #ffda83; background: #463322; border-color: #846036 }
+#qa button[aria-pressed=true] { background: var(--foam); color: var(--ink); opacity: 1; border-color: var(--foam) }
+#qa a { color: var(--foam); text-decoration: none; font-weight: 600 }
+#qa-summary, #qa pre { display: block; padding: 8px; background: #04111e; border-radius: 8px; margin: 0 0 7px; color: #c1e6ff; font: 11px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text }
+#qa pre { max-height: 180px; overflow: auto }
+#qa details { border-bottom: 1px solid #254256 }
+#qa summary { padding: 10px 0; color: #c0d9ee; font-weight: 600; cursor: pointer }
+#qa input { width: 100%; margin: 8px 0; accent-color: var(--foam) }
+#qa-ms { float: right }

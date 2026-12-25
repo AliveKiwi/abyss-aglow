@@ -1,5 +1,5 @@
 import { bindButton } from '../controls/button'
-import { preference } from '../controls/preferences'
+import { preference, type Memory } from '../controls/preferences'
 import strings from '../data/strings.en.json' with { type: 'json' }
 
 /** Created by AA-095. */
@@ -10,9 +10,9 @@ export function motionChoice(os: { matches: boolean }, choice: { active: boolean
   }
 }
 
-/** Created by AA-095. */
-export function connectReduced(button: HTMLButtonElement) {
-  const choice = preference('reduced')
+/** Created by AA-095. Modified by AA-143. */
+export function connectReduced(button: HTMLButtonElement, memory?: Memory) {
+  const choice = preference('reduced', memory)
   const os = matchMedia('(prefers-reduced-motion: reduce)')
   const reduced = motionChoice(os, choice)
   button.textContent = strings.ui.reduced

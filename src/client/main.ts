@@ -34,7 +34,15 @@ document.title = getGameTitle()
 const mixer = connectMixer(document, openAudio)
 const visibility = connectVisibility(document, mixer)
 const { play, musicLevel, music, prepare } = mixer
-const preferences = createPreferences(mixer)
+const debug = new URLSearchParams(location.search).get('debug') === '1'
+// Start with the player's choices. QA toggles stay in this document.
+const testPreferences = debug ? {
+  /** Created by AA-143. */
+  getItem(key: string) { return localStorage.getItem(key) },
+  /** Created by AA-143. */
+  setItem() {},
+} : undefined
+const preferences = createPreferences(mixer, testPreferences)
 let mounted = false
 
 const view = {
@@ -43,9 +51,10 @@ const view = {
   progress: document.querySelector<HTMLProgressElement>('#artwork-progress')!,
 }
 
-// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107, AA-114.
+// Callback created by AA-012. Modified by AA-049, AA-051, AA-052, AA-053, AA-054, AA-055, AA-059, AA-063, AA-066, AA-068, AA-069, AA-071, AA-073, AA-074, AA-077, AA-078, AA-079, AA-080, AA-082, AA-083, AA-086, AA-087, AA-088, AA-091, AA-093, AA-094, AA-095, AA-096, AA-098, AA-100, AA-103, AA-104, AA-107, AA-114, AA-143.
 void showBalance(view, async report => {
-  const session = loadSession(practiceSession)
+  const qa = debug ? (await import('./qa/panel')).createQA() : undefined
+  const session = loadSession(practiceSession, qa?.request)
 
   try {
     await loadBaseArtwork(report)
@@ -57,8 +66,8 @@ void showBalance(view, async report => {
   const result = await session
   if (result.status === 'ready') {
     const reels = await createReelWindow()
-    const clock = createMotionClock()
-    const reduced = connectReduced(document.querySelector<HTMLButtonElement>('#menu-reduced')!)
+    const clock = createMotionClock(qa?.rate)
+    const reduced = connectReduced(document.querySelector<HTMLButtonElement>('#menu-reduced')!, testPreferences)
     const overlay = await createBigWinLayer(reduced)
     const controls = document.getElementById('game')!
     const intro = await createIntroLayer(controls)
@@ -173,8 +182,9 @@ void showBalance(view, async report => {
       },
       // Callback created by AA-068.
       showLines: (lines, winners) => reels.lines.show(clock, lines, winners),
-    }, result.session, bet)
-    connectHistory(panel, clock, result.session, play, presentation.expire)
+    }, result.session, bet, qa?.request)
+    connectHistory(panel, clock, result.session, play, presentation.expire, qa?.request)
+    qa?.attach(clock, bet, presentation)
   }
   return result
 // A failed startup has no stage to release the visibility listener.
